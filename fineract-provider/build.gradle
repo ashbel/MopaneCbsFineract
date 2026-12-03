@@ -408,6 +408,7 @@ test {
 	filter {
         //includeTestsMatching "org.apache.fineract.infrastructure.configuration.spring.SpringConfigurationTest.*"
         includeTestsMatching "org.apache.fineract.template.TemplateMergeServiceTest.*"
+        includeTestsMatching "org.apache.fineract.mopane.whatsapp.service.*"
     }
 }
 
