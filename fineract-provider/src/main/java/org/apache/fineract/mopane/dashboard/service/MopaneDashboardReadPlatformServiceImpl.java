@@ -193,6 +193,10 @@ public class MopaneDashboardReadPlatformServiceImpl implements MopaneDashboardRe
                 "SELECT COUNT(l.id) AS active_loans, "
                         + "COALESCE(SUM(l.principal_outstanding_derived),0) AS gross_loan_book, "
                         + "COALESCE(SUM(l.interest_outstanding_derived),0) AS interest_outstanding, "
+                        + "COALESCE(SUM(GREATEST("
+                        + "IFNULL(l.interest_charged_derived,0) - IFNULL(l.interest_repaid_derived,0) "
+                        + "- IFNULL(l.interest_waived_derived,0) - IFNULL(l.interest_writtenoff_derived,0)"
+                        + ", 0)),0) AS interest_remaining, "
                         + "COALESCE(SUM(CASE WHEN l.is_npa = 1 THEN 1 ELSE 0 END),0) AS npl_count, "
                         + "COALESCE(SUM(CASE WHEN l.is_npa = 1 THEN l.principal_outstanding_derived ELSE 0 END),0) AS npl_outstanding "
                         + "FROM m_loan l " + loanOfficeJoins()
@@ -202,6 +206,9 @@ public class MopaneDashboardReadPlatformServiceImpl implements MopaneDashboardRe
         final BigDecimal grossLoanBook = toBd(active.get("gross_loan_book"));
         portfolio.setGrossLoanBook(grossLoanBook);
         portfolio.setInterestOutstanding(toBd(active.get("interest_outstanding")));
+        final BigDecimal interestRemaining = toBd(active.get("interest_remaining"));
+        portfolio.setInterestRemaining(interestRemaining);
+        portfolio.setTotalLoanBook(grossLoanBook.add(interestRemaining));
         portfolio.setNplCount(toLong(active.get("npl_count")));
         portfolio.setNplOutstanding(toBd(active.get("npl_outstanding")));
 
