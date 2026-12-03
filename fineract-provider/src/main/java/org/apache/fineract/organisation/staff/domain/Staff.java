@@ -71,6 +71,9 @@ public class Staff extends AbstractPersistableCustom<Long> {
     @Column(name = "is_loan_officer", nullable = false)
     private boolean loanOfficer;
 
+    @Column(name = "notify_via_whatsapp", nullable = false)
+    private boolean notifyViaWhatsApp;
+
     @Column(name = "organisational_role_enum", nullable = true)
     private Integer organisationalRoleType;
 
@@ -106,6 +109,8 @@ public class Staff extends AbstractPersistableCustom<Long> {
         final String isLoanOfficerParamName = "isLoanOfficer";
         final boolean isLoanOfficer = command.booleanPrimitiveValueOfParameterNamed(isLoanOfficerParamName);
 
+        final boolean notifyViaWhatsApp = command.booleanPrimitiveValueOfParameterNamed("notifyViaWhatsApp");
+
         final String isActiveParamName = "isActive";
         final Boolean isActive = command.booleanObjectValueOfParameterNamed(isActiveParamName);
 
@@ -116,7 +121,7 @@ public class Staff extends AbstractPersistableCustom<Long> {
             joiningDate = command.localDateValueOfParameterNamed(joiningDateParamName);
         }
 
-        return new Staff(staffOffice, firstname, lastname, externalId, mobileNo, isLoanOfficer, isActive, joiningDate);
+        return new Staff(staffOffice, firstname, lastname, externalId, mobileNo, isLoanOfficer, isActive, joiningDate, notifyViaWhatsApp);
     }
 
     protected Staff() {
@@ -124,13 +129,14 @@ public class Staff extends AbstractPersistableCustom<Long> {
     }
 
     private Staff(final Office staffOffice, final String firstname, final String lastname, final String externalId, final String mobileNo,
-            final boolean isLoanOfficer, final Boolean isActive, final LocalDate joiningDate) {
+            final boolean isLoanOfficer, final Boolean isActive, final LocalDate joiningDate, final boolean notifyViaWhatsApp) {
         this.office = staffOffice;
         this.firstname = StringUtils.defaultIfEmpty(firstname, null);
         this.lastname = StringUtils.defaultIfEmpty(lastname, null);
         this.externalId = StringUtils.defaultIfEmpty(externalId, null);
         this.mobileNo = StringUtils.defaultIfEmpty(mobileNo, null);
         this.loanOfficer = isLoanOfficer;
+        this.notifyViaWhatsApp = notifyViaWhatsApp;
         this.active = (isActive == null) ? true : isActive;
         deriveDisplayName(firstname);
         if (joiningDate != null) {
@@ -203,6 +209,13 @@ public class Staff extends AbstractPersistableCustom<Long> {
             this.loanOfficer = newValue;
         }
 
+        final String notifyViaWhatsAppParamName = "notifyViaWhatsApp";
+        if (command.isChangeInBooleanParameterNamed(notifyViaWhatsAppParamName, this.notifyViaWhatsApp)) {
+            final boolean newValue = command.booleanPrimitiveValueOfParameterNamed(notifyViaWhatsAppParamName);
+            actualChanges.put(notifyViaWhatsAppParamName, newValue);
+            this.notifyViaWhatsApp = newValue;
+        }
+
         final String isActiveParamName = "isActive";
         if (command.isChangeInBooleanParameterNamed(isActiveParamName, this.active)) {
             final boolean newValue = command.booleanPrimitiveValueOfParameterNamed(isActiveParamName);
@@ -263,6 +276,14 @@ public class Staff extends AbstractPersistableCustom<Long> {
 
     public String mobileNo() {
         return this.mobileNo;
+    }
+
+    public boolean isNotifyViaWhatsApp() {
+        return this.notifyViaWhatsApp;
+    }
+
+    public void disableWhatsAppNotifications() {
+        this.notifyViaWhatsApp = false;
     }
 
     public Office office() {

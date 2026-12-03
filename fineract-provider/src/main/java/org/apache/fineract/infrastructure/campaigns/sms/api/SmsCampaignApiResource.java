@@ -72,7 +72,7 @@ public class SmsCampaignApiResource {
     private final DefaultToApiJsonSerializer<CampaignPreviewData> previewCampaignMessageDefaultToApiJsonSerializer;
     private final SmsCampaignWritePlatformService smsCampaignWritePlatformService;
 
-    private final String resourceNameForPermissions = "SMS_CAMPAIGN";
+    private final String resourceNameForPermissions = "SMSCAMPAIGN";
     private final PlatformSecurityContext context;
 
     @Autowired

@@ -115,7 +115,9 @@ public class FineractSecurityConfiguration {
                                     new AntPathRequestMatcher("/api/*/self/authentication", HttpMethod.POST.name()),
                                     new AntPathRequestMatcher("/api/*/self/registration", HttpMethod.POST.name()),
                                     new AntPathRequestMatcher("/api/*/self/registration/user", HttpMethod.POST.name()),
-                                    new AntPathRequestMatcher("/api/*/staffmobiledevices/activate", HttpMethod.POST.name()))
+                                    new AntPathRequestMatcher("/api/*/staffmobiledevices/activate", HttpMethod.POST.name()),
+                                    new AntPathRequestMatcher("/api/*/whatsapp/webhook", HttpMethod.GET.name()),
+                                    new AntPathRequestMatcher("/api/*/whatsapp/webhook", HttpMethod.POST.name()))
                             .permitAll()
                             .requestMatchers(new AntPathRequestMatcher("/api/*/twofactor"),
                                     new AntPathRequestMatcher("/api/*/twofactor/validate"))
@@ -156,6 +158,9 @@ public class FineractSecurityConfiguration {
                     .authorizeHttpRequests(auth -> auth
                             .requestMatchers(new AntPathRequestMatcher("/api/**", HttpMethod.OPTIONS.name())).permitAll()
                             .requestMatchers(new AntPathRequestMatcher("/api/oauth/token", HttpMethod.POST.name())).permitAll()
+                            .requestMatchers(new AntPathRequestMatcher("/api/*/whatsapp/webhook", HttpMethod.GET.name()),
+                                    new AntPathRequestMatcher("/api/*/whatsapp/webhook", HttpMethod.POST.name()))
+                            .permitAll()
                             .requestMatchers(new AntPathRequestMatcher("/api/*/twofactor"),
                                     new AntPathRequestMatcher("/api/*/twofactor/validate"))
                             .authenticated().anyRequest().hasAuthority("TWOFACTOR_AUTHENTICATED"))

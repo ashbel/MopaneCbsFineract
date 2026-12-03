@@ -127,6 +127,10 @@ public class MopaneDashboardLoanMetricsData {
         private long loansInArrears;
         private BigDecimal principalOverdue = BigDecimal.ZERO;
         private BigDecimal interestOutstanding = BigDecimal.ZERO;
+        /** Remaining scheduled interest (charged − repaid − waived − written off), not overdue-only. */
+        private BigDecimal interestRemaining = BigDecimal.ZERO;
+        /** Principal outstanding + remaining scheduled interest. */
+        private BigDecimal totalLoanBook = BigDecimal.ZERO;
         private BigDecimal interestCollectedMtd = BigDecimal.ZERO;
         private long nplCount;
         private BigDecimal nplOutstanding = BigDecimal.ZERO;
@@ -203,6 +207,22 @@ public class MopaneDashboardLoanMetricsData {
 
         public void setInterestOutstanding(final BigDecimal interestOutstanding) {
             this.interestOutstanding = interestOutstanding;
+        }
+
+        public BigDecimal getInterestRemaining() {
+            return this.interestRemaining;
+        }
+
+        public void setInterestRemaining(final BigDecimal interestRemaining) {
+            this.interestRemaining = interestRemaining;
+        }
+
+        public BigDecimal getTotalLoanBook() {
+            return this.totalLoanBook;
+        }
+
+        public void setTotalLoanBook(final BigDecimal totalLoanBook) {
+            this.totalLoanBook = totalLoanBook;
         }
 
         public BigDecimal getInterestCollectedMtd() {

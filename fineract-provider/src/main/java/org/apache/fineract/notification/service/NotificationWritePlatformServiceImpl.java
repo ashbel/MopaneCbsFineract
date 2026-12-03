@@ -19,6 +19,7 @@
 package org.apache.fineract.notification.service;
 
 import org.apache.fineract.mopane.mobiledevice.service.StaffMobilePushNotificationService;
+import org.apache.fineract.mopane.whatsapp.service.WhatsAppStaffNotificationService;
 import org.apache.fineract.notification.domain.Notification;
 import org.apache.fineract.notification.domain.NotificationMapper;
 import org.apache.fineract.useradministration.domain.AppUser;
@@ -49,18 +50,22 @@ public class NotificationWritePlatformServiceImpl implements NotificationWritePl
 
     private final StaffMobilePushNotificationService staffMobilePushNotificationService;
 
+    private final WhatsAppStaffNotificationService whatsAppStaffNotificationService;
+
     @Autowired
     public NotificationWritePlatformServiceImpl(
             final NotificationGeneratorWritePlatformService notificationGeneratorWritePlatformService,
             final NotificationGeneratorReadRepositoryWrapper notificationGeneratorReadRepositoryWrapper,
             final AppUserRepository appUserRepository,
             final NotificationMapperWritePlatformService notificationMapperWritePlatformService,
-            final StaffMobilePushNotificationService staffMobilePushNotificationService) {
+            final StaffMobilePushNotificationService staffMobilePushNotificationService,
+            final WhatsAppStaffNotificationService whatsAppStaffNotificationService) {
         this.notificationGeneratorWritePlatformService = notificationGeneratorWritePlatformService;
         this.notificationGeneratorReadRepositoryWrapper = notificationGeneratorReadRepositoryWrapper;
         this.appUserRepository = appUserRepository;
         this.notificationMapperWritePlatformService = notificationMapperWritePlatformService;
         this.staffMobilePushNotificationService = staffMobilePushNotificationService;
+        this.whatsAppStaffNotificationService = whatsAppStaffNotificationService;
     }
 
 
@@ -123,6 +128,11 @@ public class NotificationWritePlatformServiceImpl implements NotificationWritePl
             this.staffMobilePushNotificationService.sendPushToUsers(userIds, objectType, action, notificationContent);
         } catch (final Exception e) {
             logger.warn("Staff mobile push notification failed: {}", e.getMessage());
+        }
+        try {
+            this.whatsAppStaffNotificationService.sendToUsers(userIds, objectType, action, notificationContent);
+        } catch (final Exception e) {
+            logger.warn("Staff WhatsApp notification failed: {}", e.getMessage());
         }
     }
 

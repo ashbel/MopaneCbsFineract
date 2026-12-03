@@ -48,7 +48,7 @@ import org.springframework.stereotype.Component;
 @Profile("twofactor")
 public class TwoFactorConfigurationApiResource {
 
-    private final String resourceNameForPermissions = "TWOFACTOR_CONFIG";
+    private final String resourceNameForPermissions = "TWOFACTOR_CONFIGURATION";
 
     private final PlatformSecurityContext context;
     private final TwoFactorConfigurationService configurationService;

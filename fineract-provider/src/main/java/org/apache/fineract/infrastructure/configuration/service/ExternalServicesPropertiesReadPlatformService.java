@@ -25,6 +25,7 @@ import org.apache.fineract.infrastructure.configuration.data.ExternalServicesPro
 import org.apache.fineract.infrastructure.configuration.data.S3CredentialsData;
 import org.apache.fineract.infrastructure.configuration.data.SMTPCredentialsData;
 import org.apache.fineract.infrastructure.gcm.domain.NotificationConfigurationData;
+import org.apache.fineract.infrastructure.configuration.data.WhatsAppConfigurationData;
 
 public interface ExternalServicesPropertiesReadPlatformService {
 
@@ -37,5 +38,7 @@ public interface ExternalServicesPropertiesReadPlatformService {
     Collection<ExternalServicesPropertiesData> retrieveOne(String serviceName);
     
     NotificationConfigurationData getNotificationConfiguration();
+
+    WhatsAppConfigurationData getWhatsAppConfiguration();
 
 }

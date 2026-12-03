@@ -91,6 +91,7 @@
 	<jpa:repositories base-package="org.apache.fineract.infrastructure.campaigns.email.domain"/>
 	<jpa:repositories base-package="org.apache.fineract.mopane.mobiledevice.domain"/>
 	<jpa:repositories base-package="org.apache.fineract.mopane.stafftarget.domain"/>
+	<jpa:repositories base-package="org.apache.fineract.mopane.whatsapp.domain"/>
 	
 	
 	<import resource="infrastructure.xml" />

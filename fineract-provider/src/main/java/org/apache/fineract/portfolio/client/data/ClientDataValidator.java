@@ -216,6 +216,12 @@ public final class ClientDataValidator {
             final Boolean isStaffFlag = this.fromApiJsonHelper.extractBooleanNamed("isStaff", element);
             baseDataValidator.reset().parameter("isStaff").value(isStaffFlag).notNull();
         }
+
+        if (this.fromApiJsonHelper.parameterExists(ClientApiConstants.notifyViaWhatsAppParamName, element)) {
+            final Boolean notifyViaWhatsApp = this.fromApiJsonHelper.extractBooleanNamed(ClientApiConstants.notifyViaWhatsAppParamName,
+                    element);
+            baseDataValidator.reset().parameter(ClientApiConstants.notifyViaWhatsAppParamName).value(notifyViaWhatsApp).notNull();
+        }
 		
         List<ApiParameterError> dataValidationErrorsForClientNonPerson = getDataValidationErrorsForCreateOnClientNonPerson(element.getAsJsonObject().get(ClientApiConstants.clientNonPersonDetailsParamName));
         dataValidationErrors.addAll(dataValidationErrorsForClientNonPerson);
@@ -487,6 +493,13 @@ public final class ClientDataValidator {
 		if (this.fromApiJsonHelper.parameterExists("isStaff", element)) {
             final Boolean isStaffFlag = this.fromApiJsonHelper.extractBooleanNamed("isStaff", element);
             baseDataValidator.reset().parameter("isStaff").value(isStaffFlag).notNull();
+        }
+
+        if (this.fromApiJsonHelper.parameterExists(ClientApiConstants.notifyViaWhatsAppParamName, element)) {
+            atLeastOneParameterPassedForUpdate = true;
+            final Boolean notifyViaWhatsApp = this.fromApiJsonHelper.extractBooleanNamed(ClientApiConstants.notifyViaWhatsAppParamName,
+                    element);
+            baseDataValidator.reset().parameter(ClientApiConstants.notifyViaWhatsAppParamName).value(notifyViaWhatsApp).notNull();
         }
 
         Map<String, Object> parameterUpdateStatusDetails = getParameterUpdateStatusAndDataValidationErrorsForUpdateOnClientNonPerson(element.getAsJsonObject().get(ClientApiConstants.clientNonPersonDetailsParamName));

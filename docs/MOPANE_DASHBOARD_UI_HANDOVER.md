@@ -98,11 +98,13 @@ Top-level object:
 | `activeGroups` | number | Groups card |
 | `activeLoans` | number | Recommended extra card or subtitle |
 | `grossLoanBook` | number | Gross Loan Book — principal outstanding (active) |
+| `interestRemaining` | number | Remaining scheduled interest (charged − repaid − waived − written off), floored at 0. Not overdue-only. |
+| `totalLoanBook` | number | Principal + remaining scheduled interest (`grossLoanBook` + `interestRemaining`) |
 | `portfolioAtRiskPercent` | number | PAR % (principal overdue / principal outstanding × 100) |
 | `valueAtRisk` | number | Value at Risk — principal overdue total |
 | `loansInArrears` | number | In Arrears count |
 | `principalOverdue` | number | Detail / tooltip |
-| `interestOutstanding` | number | LMS addition |
+| `interestOutstanding` | number | Overdue interest on overdue installments — do **not** use for Total Loan Book |
 | `interestCollectedMtd` | number | LMS addition — interest portion of repayments MTD |
 | `nplCount` | number | LMS addition — `is_npa = 1` |
 | `nplOutstanding` | number | LMS addition |
@@ -191,6 +193,8 @@ Display like classic: `{maker} - {actionName}` / `{entityName}` with date.
     "activeGroups": 0,
     "activeLoans": 48,
     "grossLoanBook": 10283.05,
+    "interestRemaining": 3177.01,
+    "totalLoanBook": 13460.06,
     "portfolioAtRiskPercent": 100.0,
     "valueAtRisk": 10283.05,
     "loansInArrears": 48,
@@ -243,23 +247,29 @@ Display like classic: `{maker} - {actionName}` / `{entityName}` with date.
 
 ## Suggested UI layout (map from classic home)
 
-### Row 1 — Portfolio Performance
+### Row 1 — Portfolio Performance (6-column grid)
+
+**Volume and book**
 
 | Card | Field |
 |------|--------|
 | Clients | `portfolio.activeClients` |
 | Groups | `portfolio.activeGroups` |
-| Gross Loan Book | `portfolio.grossLoanBook` + `currencyCode` |
-| Portfolio at Risk | `portfolio.portfolioAtRiskPercent` (format as `%`) |
-| Value at Risk | `portfolio.valueAtRisk` |
-| In Arrears | `portfolio.loansInArrears` |
+| Active Loans | `portfolio.activeLoans` |
+| Gross Loan Book (Principal) | `portfolio.grossLoanBook` + `currencyCode` |
+| Interest Remaining | `portfolio.interestRemaining` + `currencyCode` |
+| Total Loan Book (P+I) | `portfolio.totalLoanBook` + stacked bar of principal vs interest share |
 
-**Recommended additions (same row or second strip):**
+The Total Loan Book card is the hero KPI (red left accent). Composition bar: `grossLoanBook / totalLoanBook` vs `interestRemaining / totalLoanBook`. PAR and Value at Risk stay principal-based.
+
+**Risk and collections**
 
 | Card | Field |
 |------|--------|
-| Active Loans | `portfolio.activeLoans` |
+| In Arrears | `portfolio.loansInArrears` |
 | NPL | `portfolio.nplCount` / `nplOutstanding` |
+| Portfolio at Risk | `portfolio.portfolioAtRiskPercent` (format as `%`) |
+| Value at Risk | `portfolio.valueAtRisk` |
 | Interest Collected (MTD) | `portfolio.interestCollectedMtd` |
 | Collection Rate (MTD) | `portfolio.collectionRateMtdPercent` |
 
@@ -373,6 +383,7 @@ Do not expect these fields yet:
 - [ ] Office change refetches metrics  
 - [ ] Day / Week / Month trend toggle works  
 - [ ] All classic KPI cards populated from `portfolio` / `pipeline`  
+- [ ] Gross Loan Book (principal), Interest Remaining, and Total Loan Book (P+I) all shown  
 - [ ] At least NPL + collection rate MTD shown  
 - [ ] Aging chart uses all five buckets  
 - [ ] Recent activity renders maker / action / entity / date  
