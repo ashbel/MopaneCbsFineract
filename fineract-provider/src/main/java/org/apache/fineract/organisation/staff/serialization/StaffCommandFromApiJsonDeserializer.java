@@ -48,7 +48,7 @@ public final class StaffCommandFromApiJsonDeserializer {
      * The parameters supported for this command.
      */
     private final Set<String> supportedParameters = new HashSet<>(Arrays.asList("firstname", "lastname", "officeId", "externalId",
-            "mobileNo", "isLoanOfficer", "isActive", "joiningDate", "dateFormat", "locale", "forceStatus"));
+            "mobileNo", "isLoanOfficer", "notifyViaWhatsApp", "isActive", "joiningDate", "dateFormat", "locale", "forceStatus"));
 
     private final FromJsonHelper fromApiJsonHelper;
     
@@ -91,6 +91,11 @@ public final class StaffCommandFromApiJsonDeserializer {
         if (this.fromApiJsonHelper.parameterExists("isLoanOfficer", element)) {
             final Boolean loanOfficerFlag = this.fromApiJsonHelper.extractBooleanNamed("isLoanOfficer", element);
             baseDataValidator.reset().parameter("isLoanOfficer").value(loanOfficerFlag).notNull();
+        }
+
+        if (this.fromApiJsonHelper.parameterExists("notifyViaWhatsApp", element)) {
+            final Boolean notifyViaWhatsApp = this.fromApiJsonHelper.extractBooleanNamed("notifyViaWhatsApp", element);
+            baseDataValidator.reset().parameter("notifyViaWhatsApp").value(notifyViaWhatsApp).notNull();
         }
 
         if (this.fromApiJsonHelper.parameterExists("isActive", element)) {
@@ -151,6 +156,11 @@ public final class StaffCommandFromApiJsonDeserializer {
         if (this.fromApiJsonHelper.parameterExists("isLoanOfficer", element)) {
             final Boolean loanOfficerFlag = this.fromApiJsonHelper.extractBooleanNamed("isLoanOfficer", element);
             baseDataValidator.reset().parameter("isLoanOfficer").value(loanOfficerFlag).notNull();
+        }
+
+        if (this.fromApiJsonHelper.parameterExists("notifyViaWhatsApp", element)) {
+            final Boolean notifyViaWhatsApp = this.fromApiJsonHelper.extractBooleanNamed("notifyViaWhatsApp", element);
+            baseDataValidator.reset().parameter("notifyViaWhatsApp").value(notifyViaWhatsApp).notNull();
         }
 
         if (this.fromApiJsonHelper.parameterExists("isActive", element)) {

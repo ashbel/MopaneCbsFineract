@@ -26,19 +26,19 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.FetchType;
-import javax.persistence.JoinColumn;
-import javax.persistence.JoinTable;
-import javax.persistence.ManyToMany;
-import javax.persistence.ManyToOne;
-import javax.persistence.OneToOne;
-import javax.persistence.Table;
-import javax.persistence.Temporal;
-import javax.persistence.TemporalType;
-import javax.persistence.Transient;
-import javax.persistence.UniqueConstraint;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToOne;
+import jakarta.persistence.Table;
+import jakarta.persistence.Temporal;
+import jakarta.persistence.TemporalType;
+import jakarta.persistence.Transient;
+import jakarta.persistence.UniqueConstraint;
 
 import org.apache.commons.lang.ObjectUtils;
 import org.apache.commons.lang.StringUtils;
@@ -120,6 +120,9 @@ public final class Client extends AbstractPersistableCustom<Long> {
 
 	@Column(name = "is_staff", nullable = false)
     private boolean isStaff;
+
+    @Column(name = "notify_via_whatsapp", nullable = false)
+    private boolean notifyViaWhatsApp;
 
     @Column(name = "external_id", length = 100, nullable = true, unique = true)
     private String externalId;
@@ -247,6 +250,7 @@ public final class Client extends AbstractPersistableCustom<Long> {
         final String fullname = command.stringValueOfParameterNamed(ClientApiConstants.fullnameParamName);
 		
 		final boolean isStaff = command.booleanPrimitiveValueOfParameterNamed(ClientApiConstants.isStaffParamName);
+        final boolean notifyViaWhatsApp = command.booleanPrimitiveValueOfParameterNamed(ClientApiConstants.notifyViaWhatsAppParamName);
 
         final LocalDate dataOfBirth = command.localDateValueOfParameterNamed(ClientApiConstants.dateOfBirthParamName);
 
@@ -274,7 +278,7 @@ public final class Client extends AbstractPersistableCustom<Long> {
         final Long savingsAccountId = null;
         return new Client(currentUser, status, clientOffice, clientParentGroup, accountNo, firstname, middlename, lastname, fullname,
                 activationDate, officeJoiningDate, externalId, mobileNo, emailAddress, staff, submittedOnDate, savingsProductId, savingsAccountId, dataOfBirth,
-                gender, clientType, clientClassification, legalForm, isStaff);
+                gender, clientType, clientClassification, legalForm, isStaff, notifyViaWhatsApp);
     }
 
     protected Client() {
@@ -285,7 +289,8 @@ public final class Client extends AbstractPersistableCustom<Long> {
             final String accountNo, final String firstname, final String middlename, final String lastname, final String fullname,
             final LocalDate activationDate, final LocalDate officeJoiningDate, final String externalId, final String mobileNo, final String emailAddress,
             final Staff staff, final LocalDate submittedOnDate, final Long savingsProductId, final Long savingsAccountId,
-            final LocalDate dateOfBirth, final CodeValue gender, final CodeValue clientType, final CodeValue clientClassification, final Integer legalForm, final Boolean isStaff) {
+            final LocalDate dateOfBirth, final CodeValue gender, final CodeValue clientType, final CodeValue clientClassification, final Integer legalForm, final Boolean isStaff,
+            final Boolean notifyViaWhatsApp) {
 
         if (StringUtils.isBlank(accountNo)) {
             this.accountNumber = new RandomPasswordGenerator(19).generate();
@@ -366,6 +371,8 @@ public final class Client extends AbstractPersistableCustom<Long> {
         this.clientType = clientType;
         this.clientClassification = clientClassification;
         this.setLegalForm(legalForm);
+        this.isStaff = isStaff == null ? false : isStaff.booleanValue();
+        this.notifyViaWhatsApp = notifyViaWhatsApp == null ? false : notifyViaWhatsApp.booleanValue();
 
         deriveDisplayName();
         validate();
@@ -513,6 +520,12 @@ public final class Client extends AbstractPersistableCustom<Long> {
             final String newValue = command.stringValueOfParameterNamed(ClientApiConstants.emailAddressParamName);
             actualChanges.put(ClientApiConstants.emailAddressParamName, newValue);
             this.emailAddress = StringUtils.defaultIfEmpty(newValue, null);
+        }
+
+        if (command.isChangeInBooleanParameterNamed(ClientApiConstants.notifyViaWhatsAppParamName, this.notifyViaWhatsApp)) {
+            final boolean newValue = command.booleanPrimitiveValueOfParameterNamed(ClientApiConstants.notifyViaWhatsAppParamName);
+            actualChanges.put(ClientApiConstants.notifyViaWhatsAppParamName, newValue);
+            this.notifyViaWhatsApp = newValue;
         }
 
         if (command.isChangeInStringParameterNamed(ClientApiConstants.firstnameParamName, this.firstname)) {
@@ -801,6 +814,14 @@ public final class Client extends AbstractPersistableCustom<Long> {
 
     public boolean isStaff() {
         return this.isStaff;
+    }
+
+    public boolean isNotifyViaWhatsApp() {
+        return this.notifyViaWhatsApp;
+    }
+
+    public void disableWhatsAppNotifications() {
+        this.notifyViaWhatsApp = false;
     }
 
 	public String getExternalId() {
