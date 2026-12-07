@@ -75,7 +75,11 @@
 
 	<bean id="auditorAware"
 		class="org.apache.fineract.infrastructure.core.domain.AuditorAwareImpl" />
-	<jpa:auditing auditor-aware-ref="auditorAware" />
+	<!-- Spring Data's own <jpa:auditing> needs AspectJ load-time weaving to reach
+	     its AuditingHandler from the JPA-instantiated AuditingEntityListener; no
+	     weaver is configured here, so it silently no-ops on Spring Boot 3/Spring 6
+	     instead of throwing. orm.xml registers FineractAuditingEntityListener,
+	     which reaches "auditorAware" above through AuditingHandlerHolder instead. -->
 	<jpa:repositories base-package="org.apache.fineract.commands.domain" />
 	<jpa:repositories base-package="org.apache.fineract.infrastructure.*.domain" />
 	<jpa:repositories base-package="org.apache.fineract.accounting.*.domain" />
