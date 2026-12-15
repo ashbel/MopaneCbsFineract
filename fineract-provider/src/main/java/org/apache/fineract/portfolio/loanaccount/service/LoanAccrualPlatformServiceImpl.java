@@ -28,11 +28,17 @@ import org.apache.fineract.infrastructure.jobs.exception.JobExecutionException;
 import org.apache.fineract.infrastructure.jobs.service.JobName;
 import org.apache.fineract.portfolio.loanaccount.data.LoanScheduleAccrualData;
 import org.joda.time.LocalDate;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 @Service
 public class LoanAccrualPlatformServiceImpl implements LoanAccrualPlatformService {
+
+    // The jobs below keep going past a failing loan and report only e.toString(), which for platform exceptions has no
+    // message; log the exception so the actual cause can be found.
+    private static final Logger LOG = LoggerFactory.getLogger(LoanAccrualPlatformServiceImpl.class);
 
     private final LoanReadPlatformService loanReadPlatformService;
     private final LoanAccrualWritePlatformService loanAccrualWritePlatformService;
@@ -68,6 +74,7 @@ public class LoanAccrualPlatformServiceImpl implements LoanAccrualPlatformServic
                 if (e.getCause() != null) {
                     realCause = e.getCause();
                 }
+                LOG.error("Failed to add accrual transaction for loan {}", mapEntry.getKey(), e);
                 sb.append("failed to add accural transaction for loan " + mapEntry.getKey() + " with message " + e.toString());
             }
         }
@@ -110,6 +117,7 @@ public class LoanAccrualPlatformServiceImpl implements LoanAccrualPlatformServic
                 if (e.getCause() != null) {
                     realCause = e.getCause();
                 }
+                LOG.error("Failed to add accrual transaction for loan {}", mapEntry.getKey(), e);
                 sb.append("failed to add accural transaction for loan " + mapEntry.getKey() + " with message " + e.toString());
             }
         }
@@ -131,6 +139,7 @@ public class LoanAccrualPlatformServiceImpl implements LoanAccrualPlatformServic
                     if (e.getCause() != null) {
                         realCause = e.getCause();
                     }
+                    LOG.error("Failed to add income and accrual transactions for loan {}", loanId, e);
                     sb.append("failed to add income and accrual transaction for loan " + loanId + " with message " + realCause.getMessage());
                 }
             }
