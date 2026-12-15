@@ -30,6 +30,7 @@ import java.util.concurrent.Executors;
 
 import jakarta.annotation.PostConstruct;
 
+import org.apache.fineract.infrastructure.core.service.OutboundRestTemplates;
 import org.apache.fineract.infrastructure.campaigns.helper.SmsConfigUtils;
 import org.apache.fineract.infrastructure.campaigns.sms.constants.SmsCampaignConstants;
 import org.apache.fineract.infrastructure.campaigns.sms.domain.SmsCampaign;
@@ -73,7 +74,7 @@ public class SmsMessageScheduledJobServiceImpl implements SmsMessageScheduledJob
     private final SmsMessageRepository smsMessageRepository;
     private final SmsReadPlatformService smsReadPlatformService;
     private static final Logger logger = LoggerFactory.getLogger(SmsMessageScheduledJobServiceImpl.class);
-    private final RestTemplate restTemplate = new RestTemplate();
+    private final RestTemplate restTemplate = OutboundRestTemplates.withDefaultTimeouts();
     private  ExecutorService genericExecutorService ;
     private ExecutorService triggeredExecutorService ;
     private final SmsConfigUtils smsConfigUtils ;

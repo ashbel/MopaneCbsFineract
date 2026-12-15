@@ -23,6 +23,7 @@ import java.util.List;
 import java.util.Map;
 
 import org.apache.commons.lang.StringUtils;
+import org.apache.fineract.infrastructure.core.service.OutboundRestTemplates;
 import org.apache.fineract.infrastructure.configuration.data.WhatsAppConfigurationData;
 import org.apache.fineract.mopane.whatsapp.data.WhatsAppSendResult;
 import org.apache.fineract.mopane.whatsapp.domain.WhatsAppOutboundMessage;
@@ -46,7 +47,7 @@ public class WhatsAppApiClient {
 
     private static final Logger logger = LoggerFactory.getLogger(WhatsAppApiClient.class);
 
-    private final RestTemplate restTemplate = new RestTemplate();
+    private final RestTemplate restTemplate = OutboundRestTemplates.withDefaultTimeouts();
 
     public WhatsAppSendResult sendTemplate(final WhatsAppConfigurationData config, final WhatsAppOutboundMessage message,
             final List<String> bodyParameters) {
