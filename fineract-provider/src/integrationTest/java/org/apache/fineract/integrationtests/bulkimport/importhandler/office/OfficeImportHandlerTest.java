@@ -74,12 +74,7 @@ public class OfficeImportHandlerTest {
         firstOfficeRow.createCell(OfficeConstants.OPENED_ON_COL).setCellValue(date);
         firstOfficeRow.createCell(OfficeConstants.SHORT_CODE_COL).setCellValue(Utils.randomStringGenerator("", 3));
 
-        String currentdirectory = new File("").getAbsolutePath();
-        File directory=new File(currentdirectory+"\\src\\integrationTest\\" +
-                "resources\\bulkimport\\importhandler\\office");
-        if (!directory.exists())
-            directory.mkdirs();
-        File file= new File(directory+"\\Office.xls");
+        File file = File.createTempFile("Office", ".xls");
         OutputStream outputStream=new FileOutputStream(file);
         workbook.write(outputStream);
         outputStream.close();
@@ -92,8 +87,7 @@ public class OfficeImportHandlerTest {
         Thread.sleep(3000);
 
         //check  status column of output excel
-        String location=officeHelper.getOutputTemplateLocation(importDocumentId);
-        FileInputStream fileInputStream = new FileInputStream(location);
+        InputStream fileInputStream = Utils.performServerOutputTemplateGet(requestSpec, responseSpec, importDocumentId);
         Workbook outputWorkbook=new HSSFWorkbook(fileInputStream);
         Sheet officeSheet = outputWorkbook.getSheet(TemplatePopulateImportConstants.OFFICE_SHEET_NAME);
         Row row= officeSheet.getRow(1);

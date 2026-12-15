@@ -25,6 +25,7 @@ import static org.junit.Assert.assertThat;
 import static org.junit.Assert.fail;
 
 import java.io.File;
+import java.io.InputStream;
 import java.text.DateFormat;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
@@ -36,6 +37,7 @@ import org.joda.time.DateTimeZone;
 import org.joda.time.LocalDate;
 
 import io.restassured.RestAssured;
+import io.restassured.http.ContentType;
 import io.restassured.path.json.JsonPath;
 import io.restassured.specification.RequestSpecification;
 import io.restassured.specification.ResponseSpecification;
@@ -200,5 +202,18 @@ public class Utils {
                 .log().ifError().when().get(getURL)
                 .andReturn().asString();
         return templateLocation.substring(1,templateLocation.length()-1);
+    }
+
+    /**
+     * Downloads the workbook an import wrote back, with each row's status. Reading it from the path returned by
+     * getOutputTemplateLocation only works when the tests and the server share a filesystem, which they don't when the
+     * server runs in Docker.
+     */
+    public static InputStream performServerOutputTemplateGet(final RequestSpecification requestSpec,
+            final ResponseSpecification responseSpec, final String importDocumentId) {
+        return given().spec(requestSpec).contentType(ContentType.TEXT).queryParam("importDocumentId", importDocumentId)
+                .expect().spec(responseSpec).log().ifError()
+                .when().get("/fineract-provider/api/v1/imports/downloadOutputTemplate?" + TENANT_IDENTIFIER)
+                .andReturn().asInputStream();
     }
 }
