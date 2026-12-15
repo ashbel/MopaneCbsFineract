@@ -97,6 +97,9 @@ public class TenantDatabaseUpgradeService {
         if (copied) {
             flyway.repair();
         }
+        if (location.endsWith("core_db")) {
+            FlywayChecksumRealignment.realignCoreDb(dataSource);
+        }
         flyway.migrate();
     }
 }

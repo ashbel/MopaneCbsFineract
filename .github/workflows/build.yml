@@ -1,6 +1,6 @@
 # Builds the provider war and runs the unit test suite on the JDK the project
-# targets. src/integrationTest is deliberately not run here: it needs a deployed
-# server and a MySQL tenant, neither of which exists on a runner.
+# targets. src/integrationTest needs a deployed server and a MySQL tenant, so it
+# runs in integration-tests.yml instead.
 name: Build
 
 on:

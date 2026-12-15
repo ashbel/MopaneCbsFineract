@@ -52,10 +52,16 @@ public class Utils {
 
     private static final String LOGIN_URL = "/fineract-provider/api/v1/authentication?username=mifos&password=password&" + TENANT_IDENTIFIER;
 
+    /**
+     * Targets the embedded HTTPS server on localhost:8443 unless {@code fineract.it.baseURI} / {@code fineract.it.port}
+     * are set, as CI does to reach the production Tomcat image over plain HTTP.
+     */
     public static void initializeRESTAssured() {
-        RestAssured.baseURI = "https://localhost";
-        RestAssured.port = 8443;
-        RestAssured.keyStore("src/main/resources/keystore.jks", "openmf");
+        RestAssured.baseURI = System.getProperty("fineract.it.baseURI", "https://localhost");
+        RestAssured.port = Integer.getInteger("fineract.it.port", 8443);
+        if (RestAssured.baseURI.startsWith("https")) {
+            RestAssured.keyStore("src/main/resources/keystore.jks", "openmf");
+        }
     }
 
     public static String loginIntoServerAndGetBase64EncodedAuthenticationKey() {
