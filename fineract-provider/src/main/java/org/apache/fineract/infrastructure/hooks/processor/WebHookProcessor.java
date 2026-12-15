@@ -28,9 +28,8 @@ import java.util.Set;
 import org.apache.fineract.infrastructure.hooks.domain.Hook;
 import org.apache.fineract.infrastructure.hooks.domain.HookConfiguration;
 import org.apache.fineract.useradministration.domain.AppUser;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-
-import retrofit.Callback;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
@@ -38,6 +37,13 @@ import com.google.gson.JsonParser;
 
 @Service
 public class WebHookProcessor implements HookProcessor {
+
+	private final HookHttpClient hookHttpClient;
+
+	@Autowired
+	public WebHookProcessor(final HookHttpClient hookHttpClient) {
+		this.hookHttpClient = hookHttpClient;
+	}
 
 	@Override
 	public void process(final Hook hook,
@@ -73,23 +79,17 @@ public class WebHookProcessor implements HookProcessor {
 			@SuppressWarnings("unused") final String authToken) {
 
 		final String fineractEndpointUrl = System.getProperty("baseUrl");
-		final WebHookService service = ProcessorHelper
-				.createWebHookService(url);
-
-		@SuppressWarnings("rawtypes")
-		final Callback callback = ProcessorHelper.createCallback(url);
-
 		if (contentType.equalsIgnoreCase("json")
 				|| contentType.contains("json")) {
 			final JsonObject json = new JsonParser().parse(payload)
 					.getAsJsonObject();
-			service.sendJsonRequest(entityName, actionName, tenantIdentifier,
-					fineractEndpointUrl, json, callback);
+			this.hookHttpClient.sendJsonRequest(url, entityName, actionName,
+					tenantIdentifier, fineractEndpointUrl, json);
 		} else {
 			Map<String, String> map = new HashMap<>();
 			map = new Gson().fromJson(payload, map.getClass());
-			service.sendFormRequest(entityName, actionName, tenantIdentifier,
-					fineractEndpointUrl, map, callback);
+			this.hookHttpClient.sendFormRequest(url, entityName, actionName,
+					tenantIdentifier, fineractEndpointUrl, map);
 		}
 
 	}
