@@ -30,7 +30,7 @@ import com.google.common.cache.CacheBuilder;
 
 /**
  * Always-on in-memory cache for dashboard loan-metrics. Independent of Fineract's
- * runtime EhCache toggle (which defaults to no-op).
+ * runtime cache toggle (which defaults to no-op).
  */
 @Component
 public class MopaneDashboardMetricsCache {
