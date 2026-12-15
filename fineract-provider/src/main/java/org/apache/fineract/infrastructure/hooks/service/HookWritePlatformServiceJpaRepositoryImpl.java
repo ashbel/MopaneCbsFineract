@@ -55,8 +55,7 @@ import org.apache.fineract.infrastructure.hooks.domain.HookTemplateRepository;
 import org.apache.fineract.infrastructure.hooks.domain.Schema;
 import org.apache.fineract.infrastructure.hooks.exception.HookNotFoundException;
 import org.apache.fineract.infrastructure.hooks.exception.HookTemplateNotFoundException;
-import org.apache.fineract.infrastructure.hooks.processor.ProcessorHelper;
-import org.apache.fineract.infrastructure.hooks.processor.WebHookService;
+import org.apache.fineract.infrastructure.hooks.processor.HookHttpClient;
 import org.apache.fineract.infrastructure.hooks.serialization.HookCommandFromApiJsonDeserializer;
 import org.apache.fineract.infrastructure.security.service.PlatformSecurityContext;
 import org.apache.fineract.template.domain.Template;
@@ -71,8 +70,6 @@ import org.springframework.transaction.annotation.Transactional;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 
-import retrofit.RetrofitError;
-
 @Service
 public class HookWritePlatformServiceJpaRepositoryImpl
         implements
@@ -84,6 +81,7 @@ public class HookWritePlatformServiceJpaRepositoryImpl
     private final TemplateRepository ugdTemplateRepository;
     private final HookCommandFromApiJsonDeserializer fromApiJsonDeserializer;
     private final FromJsonHelper fromApiJsonHelper;
+    private final HookHttpClient hookHttpClient;
 
     @Autowired
     public HookWritePlatformServiceJpaRepositoryImpl(
@@ -92,13 +90,15 @@ public class HookWritePlatformServiceJpaRepositoryImpl
             final HookTemplateRepository hookTemplateRepository,
             final TemplateRepository ugdTemplateRepository,
             final HookCommandFromApiJsonDeserializer fromApiJsonDeserializer,
-            final FromJsonHelper fromApiJsonHelper) {
+            final FromJsonHelper fromApiJsonHelper,
+            final HookHttpClient hookHttpClient) {
         this.context = context;
         this.hookRepository = hookRepository;
         this.hookTemplateRepository = hookTemplateRepository;
         this.ugdTemplateRepository = ugdTemplateRepository;
         this.fromApiJsonDeserializer = fromApiJsonDeserializer;
         this.fromApiJsonHelper = fromApiJsonHelper;
+        this.hookHttpClient = hookHttpClient;
     }
 
     @Transactional
@@ -325,20 +325,13 @@ public class HookWritePlatformServiceJpaRepositoryImpl
             }
 
             if (conf.getFieldName().equals(payloadURLName)) {
-                try {
-                    final WebHookService service = ProcessorHelper
-                            .createWebHookService(fieldValue);
-                    service.sendEmptyRequest();
-                } catch (RetrofitError re) {
-                    // Swallow error if it's because of method not supported or
-                    // if url throws 404 - required for integration test,
-                    // url generated on 1st POST request
-                    if (re.getResponse() == null) {
-                        String errorMessage = "url.invalid";
-                        baseDataValidator.reset()
-                                .failWithCodeNoParameterAddedToErrorCode(
-                                        errorMessage);
-                    }
+                // Any HTTP status counts as reachable: the receiver may only
+                // accept POST, or 404 until its first POST (integration test).
+                if (!this.hookHttpClient.isReachable(fieldValue)) {
+                    String errorMessage = "url.invalid";
+                    baseDataValidator.reset()
+                            .failWithCodeNoParameterAddedToErrorCode(
+                                    errorMessage);
                 }
             }
         }

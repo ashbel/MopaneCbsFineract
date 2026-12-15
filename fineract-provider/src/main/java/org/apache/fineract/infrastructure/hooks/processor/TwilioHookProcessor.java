@@ -36,8 +36,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import retrofit.Callback;
-
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -48,15 +46,18 @@ public class TwilioHookProcessor implements HookProcessor {
     private final HookConfigurationRepository hookConfigurationRepository;
     private final TemplateMergeService templateMergeService;
     private final ClientRepositoryWrapper clientRepositoryWrapper;
+    private final HookHttpClient hookHttpClient;
 
     @Autowired
     public TwilioHookProcessor(
             final HookConfigurationRepository hookConfigurationRepository,
             final TemplateMergeService templateMergeService,
-            final ClientRepositoryWrapper clientRepositoryWrapper) {
+            final ClientRepositoryWrapper clientRepositoryWrapper,
+            final HookHttpClient hookHttpClient) {
         this.hookConfigurationRepository = hookConfigurationRepository;
         this.templateMergeService = templateMergeService;
         this.clientRepositoryWrapper = clientRepositoryWrapper;
+        this.hookHttpClient = hookHttpClient;
     }
 
     @Override
@@ -73,18 +74,12 @@ public class TwilioHookProcessor implements HookProcessor {
                 tenantIdentifier, authToken, hook);
     }
 
-    @SuppressWarnings("unchecked")
     private void sendRequest(final SmsProviderData smsProviderData,
             final String payload, String entityName, String actionName,
             final String tenantIdentifier, final String authToken,
             final Hook hook) {
 
-        final WebHookService service = ProcessorHelper
-                .createWebHookService(smsProviderData.getUrl());
-
-        @SuppressWarnings("rawtypes")
-        final Callback callback = ProcessorHelper
-                .createCallback(smsProviderData.getUrl());
+        final String url = smsProviderData.getUrl();
 
         String apiKey = this.hookConfigurationRepository
                 .findOneByHookIdAndFieldName(hook.getId(), apiKeyName);
@@ -93,7 +88,7 @@ public class TwilioHookProcessor implements HookProcessor {
             smsProviderData.setEndpoint(System.getProperty("baseUrl"));
             smsProviderData.setTenantId(tenantIdentifier);
             smsProviderData.setMifosToken(authToken);
-            apiKey = service.sendSmsBridgeConfigRequest(smsProviderData);
+            apiKey = this.hookHttpClient.sendSmsBridgeConfigRequest(url, smsProviderData);
             final HookConfiguration apiKeyEntry = HookConfiguration.createNew(
                     hook, "string", apiKeyName, apiKey);
             this.hookConfigurationRepository.save(apiKeyEntry);
@@ -111,8 +106,8 @@ public class TwilioHookProcessor implements HookProcessor {
             } else {
                 json = new JsonParser().parse(payload).getAsJsonObject();
             }
-            service.sendSmsBridgeRequest(entityName, actionName,
-                    tenantIdentifier, apiKey, json, callback);
+            this.hookHttpClient.sendSmsBridgeRequest(url, entityName, actionName,
+                    tenantIdentifier, apiKey, json);
         }
 
     }
