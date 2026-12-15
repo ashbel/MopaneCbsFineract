@@ -319,7 +319,9 @@ public class LoanApplicationWritePlatformServiceJpaRepositoryImpl implements Loa
                     newLoanApplication.setTopupLoanDetails(topupDetails);
                 }
             }
-            this.loanRepositoryWrapper.save(newLoanApplication);
+            // Flush so the loan and its cascaded children get their IDENTITY ids now: EclipseLink only assigns them on
+            // flush, and the calendar instances, datatable checks and result below all read getId().
+            this.loanRepositoryWrapper.saveAndFlush(newLoanApplication);
 
             if (loanProduct.isInterestRecalculationEnabled()) {
                 this.fromApiJsonDeserializer.validateLoanForInterestRecalculation(newLoanApplication);
@@ -455,6 +457,11 @@ public class LoanApplicationWritePlatformServiceJpaRepositoryImpl implements Loa
     }
 
     private void createAndPersistCalendarInstanceForInterestRecalculation(final Loan loan) {
+
+        // The calendar instance is keyed on the recalculation details' id, which EclipseLink assigns only on flush.
+        if (loan.loanInterestRecalculationDetails().getId() == null) {
+            this.loanRepositoryWrapper.saveAndFlush(loan);
+        }
 
         LocalDate calendarStartDate = loan.getExpectedDisbursedOnLocalDate();
         Integer repeatsOnDay = null;
