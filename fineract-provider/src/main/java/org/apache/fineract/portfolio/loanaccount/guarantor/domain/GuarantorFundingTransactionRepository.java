@@ -28,7 +28,8 @@ import org.springframework.data.repository.query.Param;
 public interface GuarantorFundingTransactionRepository extends JpaRepository<GuarantorFundingTransaction, Long>,
         JpaSpecificationExecutor<GuarantorFundingTransaction> {
 
-    @Query("select ft from GuarantorFundingTransaction ft where ft.loanTransaction.id in (:loanTransactions)")
+    // No parentheses: EclipseLink binds "in (:x)" as a single value and rejects the list.
+    @Query("select ft from GuarantorFundingTransaction ft where ft.loanTransaction.id in :loanTransactions")
     List<GuarantorFundingTransaction> fetchGuarantorFundingTransactions(@Param("loanTransactions") List<Long> loanTransactions);
 
 }
