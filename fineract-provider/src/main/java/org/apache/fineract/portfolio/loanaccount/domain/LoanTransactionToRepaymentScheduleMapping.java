@@ -35,6 +35,10 @@ import org.apache.fineract.organisation.monetary.domain.Money;
 @Table(name = "m_loan_transaction_repayment_schedule_mapping")
 public class LoanTransactionToRepaymentScheduleMapping extends AbstractPersistableCustom<Long> {
 
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "loan_transaction_id", nullable = false)
+    private LoanTransaction loanTransaction;
+
     @ManyToOne(optional = false, cascade = CascadeType.PERSIST)
     @JoinColumn(name = "loan_repayment_schedule_id", nullable = false)
     private LoanRepaymentScheduleInstallment installment;
@@ -90,6 +94,14 @@ public class LoanTransactionToRepaymentScheduleMapping extends AbstractPersistab
             result = BigDecimal.ZERO;
         }
         return result;
+    }
+
+    public LoanTransaction getLoanTransaction() {
+        return this.loanTransaction;
+    }
+
+    void setLoanTransaction(final LoanTransaction loanTransaction) {
+        this.loanTransaction = loanTransaction;
     }
 
     public LoanRepaymentScheduleInstallment getLoanRepaymentScheduleInstallment() {
