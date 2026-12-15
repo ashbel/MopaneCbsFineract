@@ -244,11 +244,19 @@ configurations {
 }
 
 task integrationTest(type:Test){
-    description = "Run integration tests (located in src/integrationTest/java). Starts tomcat in daemon mode before executing the tests."
+    description = "Run integration tests (src/integrationTest/java) against an already running server; see .github/workflows/integration-tests.yml"
     it.dependsOn war
 
     testClassesDirs = project.sourceSets.integrationTest.output.classesDirs
     classpath = project.sourceSets.integrationTest.runtimeClasspath
+    // Point the suite at a running server, e.g. -Pfineract.it.baseURI=http://localhost -Pfineract.it.port=8080
+    ['fineract.it.baseURI', 'fineract.it.port'].each { key ->
+        if (project.hasProperty(key)) { systemProperty key, project.property(key) }
+    }
+    testLogging {
+        events 'failed'
+        exceptionFormat 'short'
+    }
 }
 
 
