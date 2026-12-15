@@ -24,7 +24,7 @@ import java.security.MessageDigest;
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.fineract.infrastructure.configuration.data.WhatsAppConfigurationData;
 import org.apache.fineract.mopane.whatsapp.domain.WhatsAppMessageStatusType;
 import org.apache.fineract.mopane.whatsapp.domain.WhatsAppOutboundMessage;
