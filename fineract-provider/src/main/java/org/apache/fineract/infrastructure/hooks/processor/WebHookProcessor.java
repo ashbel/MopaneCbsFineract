@@ -25,6 +25,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 
+import org.apache.fineract.infrastructure.core.service.FineractBaseUrlProvider;
 import org.apache.fineract.infrastructure.hooks.domain.Hook;
 import org.apache.fineract.infrastructure.hooks.domain.HookConfiguration;
 import org.apache.fineract.useradministration.domain.AppUser;
@@ -39,10 +40,13 @@ import com.google.gson.JsonParser;
 public class WebHookProcessor implements HookProcessor {
 
 	private final HookHttpClient hookHttpClient;
+	private final FineractBaseUrlProvider baseUrlProvider;
 
 	@Autowired
-	public WebHookProcessor(final HookHttpClient hookHttpClient) {
+	public WebHookProcessor(final HookHttpClient hookHttpClient,
+			final FineractBaseUrlProvider baseUrlProvider) {
 		this.hookHttpClient = hookHttpClient;
+		this.baseUrlProvider = baseUrlProvider;
 	}
 
 	@Override
@@ -78,7 +82,7 @@ public class WebHookProcessor implements HookProcessor {
 			final String actionName, final String tenantIdentifier,
 			@SuppressWarnings("unused") final String authToken) {
 
-		final String fineractEndpointUrl = System.getProperty("baseUrl");
+		final String fineractEndpointUrl = this.baseUrlProvider.getBaseUrl();
 		if (contentType.equalsIgnoreCase("json")
 				|| contentType.contains("json")) {
 			final JsonObject json = new JsonParser().parse(payload)

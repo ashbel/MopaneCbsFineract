@@ -24,6 +24,7 @@ import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
 
+import org.apache.fineract.infrastructure.core.service.FineractBaseUrlProvider;
 import org.apache.fineract.infrastructure.hooks.domain.Hook;
 import org.apache.fineract.infrastructure.hooks.domain.HookConfiguration;
 import org.apache.fineract.infrastructure.hooks.domain.HookConfigurationRepository;
@@ -47,17 +48,20 @@ public class TwilioHookProcessor implements HookProcessor {
     private final TemplateMergeService templateMergeService;
     private final ClientRepositoryWrapper clientRepositoryWrapper;
     private final HookHttpClient hookHttpClient;
+    private final FineractBaseUrlProvider baseUrlProvider;
 
     @Autowired
     public TwilioHookProcessor(
             final HookConfigurationRepository hookConfigurationRepository,
             final TemplateMergeService templateMergeService,
             final ClientRepositoryWrapper clientRepositoryWrapper,
-            final HookHttpClient hookHttpClient) {
+            final HookHttpClient hookHttpClient,
+            final FineractBaseUrlProvider baseUrlProvider) {
         this.hookConfigurationRepository = hookConfigurationRepository;
         this.templateMergeService = templateMergeService;
         this.clientRepositoryWrapper = clientRepositoryWrapper;
         this.hookHttpClient = hookHttpClient;
+        this.baseUrlProvider = baseUrlProvider;
     }
 
     @Override
@@ -85,7 +89,7 @@ public class TwilioHookProcessor implements HookProcessor {
                 .findOneByHookIdAndFieldName(hook.getId(), apiKeyName);
         if (apiKey == null) {
             smsProviderData.setUrl(null);
-            smsProviderData.setEndpoint(System.getProperty("baseUrl"));
+            smsProviderData.setEndpoint(this.baseUrlProvider.getBaseUrl());
             smsProviderData.setTenantId(tenantIdentifier);
             smsProviderData.setMifosToken(authToken);
             apiKey = this.hookHttpClient.sendSmsBridgeConfigRequest(url, smsProviderData);
@@ -119,7 +123,7 @@ public class TwilioHookProcessor implements HookProcessor {
             @SuppressWarnings("unchecked")
             final HashMap<String, Object> map = new ObjectMapper().readValue(
                     payload, HashMap.class);
-            map.put("BASE_URI", System.getProperty("baseUrl"));
+            map.put("BASE_URI", this.baseUrlProvider.getBaseUrl());
             if (map.containsKey("clientId")) {
                 final Long clientId = new Long(Integer.toString((int) map
                         .get("clientId")));
