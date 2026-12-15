@@ -20,6 +20,7 @@ package org.apache.fineract.portfolio.loanaccount.guarantor.domain;
 
 import java.math.BigDecimal;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.JoinColumn;
@@ -43,7 +44,11 @@ public class GuarantorFundingTransaction extends AbstractPersistableCustom<Long>
     @JoinColumn(name = "loan_transaction_id", nullable = true)
     private LoanTransaction loanTransaction;
 
-    @OneToOne
+    // The on-hold transaction is created together with this one (holding or releasing guarantee funds) and belongs to
+    // it alone. Without the cascade, approving a loan with two or more guarantors failed with a 500 under EclipseLink:
+    // saving the first on-hold transaction flushes (FlushingIdentityJpaRepository), the flush cascades to the second
+    // guarantor's new funding transaction, and its on-hold transaction was not persisted yet.
+    @OneToOne(cascade = { CascadeType.PERSIST, CascadeType.MERGE })
     @JoinColumn(name = "deposit_on_hold_transaction_id", nullable = false)
     private DepositAccountOnHoldTransaction depositAccountOnHoldTransaction;
 
