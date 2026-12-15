@@ -33,7 +33,7 @@
 
 	<!-- global-method-security and the versioned security XSD were both removed in
 	     Spring Security 6; method-security is the replacement for @PreAuthorize. -->
-	<sec:method-security pre-post-enabled="true" />
+	<import resource="methodSecurityContext.xml" />
 
 	<tx:annotation-driven />
 

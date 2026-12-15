@@ -19,6 +19,7 @@
 package org.apache.fineract.infrastructure.documentmanagement.contentrepository;
 
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.List;
 import java.util.Random;
 
@@ -123,6 +124,15 @@ public class ContentRepositoryUtils {
      * 
      * @param dataURL mimeType
      */
+    /**
+     * Decodes an uploaded image leniently, skipping line breaks as the iText decoder used before the upgrade did.
+     * Clients (and the integration tests) send MIME-style base64 wrapped at 76 characters, which the strict
+     * {@code Base64.getDecoder()} rejects with "Illegal base64 character a".
+     */
+    public static byte[] decodeBase64Image(final String base64EncodedString) {
+        return Base64.getMimeDecoder().decode(base64EncodedString);
+    }
+
     public static Base64EncodedImage extractImageFromDataURL(final String dataURL) {
         String fileExtension = "";
         String base64EncodedString = null;
