@@ -219,6 +219,8 @@ public class InterestRateChartReadPlatformServiceImpl implements InterestRateCha
             InterestRateChartData chartData = null;
             Long interestRateChartId = null;
             int ircIndex = 0;// Interest rate chart index
+            InterestRateChartSlabData chartSlabData = null;
+            Long chartSlabId = null;
 
             while (rs.next()) {
                 Long tempIrcId = rs.getLong("ircId");
@@ -228,12 +230,20 @@ public class InterestRateChartReadPlatformServiceImpl implements InterestRateCha
                     interestRateChartId = tempIrcId;
                     chartData = chartMapper.mapRow(rs, ircIndex++);
                     chartDataList.add(chartData);
-
+                    chartSlabData = null;
                 }
-                final InterestRateChartSlabData chartSlabsData = chartSlabsMapper.extractData(rs);
-                if (chartSlabsData != null) {
-                    chartData.addChartSlab(chartSlabsData);
+                // Rows are ordered by chart, then slab; each row carries at most one incentive.
+                // Read strictly forward: MySQL Connector/J 8 rejects ResultSet.previous() on the
+                // forward-only result sets JdbcTemplate creates.
+                final Long tempIrcdId = rs.getLong("ircdId");
+                if (chartSlabData == null || !tempIrcdId.equals(chartSlabId)) {
+                    chartSlabId = tempIrcdId;
+                    chartSlabData = chartSlabsMapper.mapSlab(rs);
+                    if (chartSlabData != null) {
+                        chartData.addChartSlab(chartSlabData);
+                    }
                 }
+                chartSlabsMapper.addIncentive(rs, chartSlabData);
             }
             return chartDataList;
         }
@@ -340,7 +350,7 @@ public class InterestRateChartReadPlatformServiceImpl implements InterestRateCha
 
     }
 
-    private static final class InterestRateChartSlabExtractor implements ResultSetExtractor<InterestRateChartSlabData> {
+    private static final class InterestRateChartSlabExtractor {
 
         InterestRateChartSlabsMapper chartSlabsMapper = new InterestRateChartSlabsMapper();
         InterestIncentiveMapper incentiveMapper = new InterestIncentiveMapper();
@@ -356,32 +366,17 @@ public class InterestRateChartReadPlatformServiceImpl implements InterestRateCha
             this.schemaSql = chartSlabsMapper.schema();
         }
 
-        @Override
-        public InterestRateChartSlabData extractData(ResultSet rs) throws SQLException, DataAccessException {
+        // Maps the slab columns of the current row; null when the chart has no slabs (left join).
+        InterestRateChartSlabData mapSlab(ResultSet rs) throws SQLException {
+            return chartSlabsMapper.mapRow(rs, 0);
+        }
 
-            InterestRateChartSlabData chartSlabData = null;
-            Long interestRateChartSlabId = null;
-            int ircIndex = 0;// Interest rate chart index
-            int ircdIndex = 0;// Interest rate chart Slabs index
-            rs.previous();
-            while (rs.next()) {
-                Long tempIrcdId = rs.getLong("ircdId");
-                if (interestRateChartSlabId == null || interestRateChartSlabId.equals(tempIrcdId)) {
-                    if (chartSlabData == null) {
-                        interestRateChartSlabId = tempIrcdId;
-                        chartSlabData = chartSlabsMapper.mapRow(rs, ircIndex++);
-                    }
-                    final InterestIncentiveData incentiveData = incentiveMapper.mapRow(rs, ircdIndex++);
-                    if (incentiveData != null) {
-                        chartSlabData.addIncentives(incentiveData);
-                    }
-                } else {
-                    rs.previous();
-                    break;
-                }
-
+        // Adds the current row's incentive, if any, to its slab.
+        void addIncentive(ResultSet rs, InterestRateChartSlabData chartSlabData) throws SQLException {
+            final InterestIncentiveData incentiveData = incentiveMapper.mapRow(rs, 0);
+            if (incentiveData != null && chartSlabData != null) {
+                chartSlabData.addIncentives(incentiveData);
             }
-            return chartSlabData;
         }
 
         private static final class InterestIncentiveMapper implements RowMapper<InterestIncentiveData> {
