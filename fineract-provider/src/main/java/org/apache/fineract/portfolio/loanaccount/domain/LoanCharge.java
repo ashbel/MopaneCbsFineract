@@ -548,7 +548,9 @@ public class LoanCharge extends AbstractPersistableCustom<Long> {
                 if (index == loanChargePerInstallmentArray.length) {
                     remove.add(chargePerInstallment);
                     logger.debug("Removing " + chargePerInstallment.getAmount());  
-                    chargePerInstallment.updateInstallment(null);
+                    // Leave its installment alone: the row is deleted as an orphan below. Nulling it made EclipseLink
+                    // write the change first ("Column 'loan_schedule_id' cannot be null") whenever a reschedule left
+                    // fewer installments than before.
                 } else {
                     chargePerInstallment.copyFrom(loanChargePerInstallmentArray[index++]);
                 }
