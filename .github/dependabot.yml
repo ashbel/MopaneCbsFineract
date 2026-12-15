@@ -1,0 +1,18 @@
+# Dependabot reads this file from the default branch only, so it takes effect
+# once the Java 21 line is merged there; target-branch keeps its PRs on that line.
+version: 2
+updates:
+  - package-ecosystem: gradle
+    directory: /fineract-provider
+    target-branch: upgrade/java-21
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    # Major versions (Spring Boot 4, Jersey 4, POI 6, ...) are planned work, not
+    # routine bumps.
+    ignore:
+      - dependency-name: '*'
+        update-types: ['version-update:semver-major']
+    groups:
+      patch-and-minor:
+        update-types: ['minor', 'patch']

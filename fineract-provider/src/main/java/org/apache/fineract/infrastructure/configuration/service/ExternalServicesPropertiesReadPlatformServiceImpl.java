@@ -29,6 +29,7 @@ import org.apache.fineract.infrastructure.configuration.data.SMTPCredentialsData
 import org.apache.fineract.infrastructure.configuration.exception.ExternalServiceConfigurationNotFoundException;
 import org.apache.fineract.infrastructure.core.service.RoutingDataSource;
 import org.apache.fineract.infrastructure.gcm.domain.NotificationConfigurationData;
+import org.apache.fineract.infrastructure.configuration.data.WhatsAppConfigurationData;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -100,8 +101,8 @@ public class ExternalServicesPropertiesReadPlatformServiceImpl implements Extern
             // TODO Auto-generated method stub
             final String name = rs.getString("name");
             String value = rs.getString("value");
-            // Masking the password as we should not send the password back
-            if (name != null && "password".equalsIgnoreCase(name)) {
+            if (name != null && ("password".equalsIgnoreCase(name) || "access_token".equalsIgnoreCase(name)
+                    || "app_secret".equalsIgnoreCase(name) || "webhook_verify_token".equalsIgnoreCase(name))) {
                 value = "XXXX";
             }
             return new ExternalServicesPropertiesData(name, value);
@@ -181,6 +182,10 @@ public class ExternalServicesPropertiesReadPlatformServiceImpl implements Extern
                 serviceNameToUse = ExternalServicesConstants.NOTIFICATION_SERVICE_NAME;
             break;
 
+            case "WHATSAPP":
+                serviceNameToUse = ExternalServicesConstants.WHATSAPP_SERVICE_NAME;
+            break;
+
             default:
                 throw new ExternalServiceConfigurationNotFoundException(serviceName);
         }
@@ -220,5 +225,48 @@ public class ExternalServicesPropertiesReadPlatformServiceImpl implements Extern
         final NotificationConfigurationData notificationConfigurationData = this.jdbcTemplate.query(sql, resultSetExtractor, new Object[] {});
         return notificationConfigurationData;
 	}
+
+    private static final class WhatsAppDataExtractor implements ResultSetExtractor<WhatsAppConfigurationData> {
+
+        @Override
+        public WhatsAppConfigurationData extractData(final ResultSet rs) throws SQLException, DataAccessException {
+            String phoneNumberId = null;
+            String accessToken = null;
+            String graphApiBaseUrl = "https://graph.facebook.com";
+            String graphApiVersion = "v21.0";
+            String webhookVerifyToken = null;
+            String appSecret = null;
+            String defaultCountryCode = "263";
+            while (rs.next()) {
+                final String name = rs.getString("name");
+                final String value = rs.getString("value");
+                if (ExternalServicesConstants.WHATSAPP_PHONE_NUMBER_ID.equalsIgnoreCase(name)) {
+                    phoneNumberId = value;
+                } else if (ExternalServicesConstants.WHATSAPP_ACCESS_TOKEN.equalsIgnoreCase(name)) {
+                    accessToken = value;
+                } else if (ExternalServicesConstants.WHATSAPP_GRAPH_API_BASE_URL.equalsIgnoreCase(name)) {
+                    graphApiBaseUrl = value;
+                } else if (ExternalServicesConstants.WHATSAPP_GRAPH_API_VERSION.equalsIgnoreCase(name)) {
+                    graphApiVersion = value;
+                } else if (ExternalServicesConstants.WHATSAPP_WEBHOOK_VERIFY_TOKEN.equalsIgnoreCase(name)) {
+                    webhookVerifyToken = value;
+                } else if (ExternalServicesConstants.WHATSAPP_APP_SECRET.equalsIgnoreCase(name)) {
+                    appSecret = value;
+                } else if (ExternalServicesConstants.WHATSAPP_DEFAULT_COUNTRY_CODE.equalsIgnoreCase(name)) {
+                    defaultCountryCode = value;
+                }
+            }
+            return new WhatsAppConfigurationData(phoneNumberId, accessToken, graphApiBaseUrl, graphApiVersion, webhookVerifyToken,
+                    appSecret, defaultCountryCode);
+        }
+    }
+
+    @Override
+    public WhatsAppConfigurationData getWhatsAppConfiguration() {
+        final ResultSetExtractor<WhatsAppConfigurationData> resultSetExtractor = new WhatsAppDataExtractor();
+        final String sql = "SELECT esp.name, esp.value FROM c_external_service_properties esp inner join c_external_service es on esp.external_service_id = es.id where es.name = '"
+                + ExternalServicesConstants.WHATSAPP_SERVICE_NAME + "'";
+        return this.jdbcTemplate.query(sql, resultSetExtractor, new Object[] {});
+    }
 
 }

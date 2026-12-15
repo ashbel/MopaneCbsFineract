@@ -44,7 +44,6 @@
 	<logger name="org.apache.fineract" level="debug" />
 	<logger name="org.springframework.web" level="info" />
 	<logger name="org.springframework.beans" level="info" />
-	<logger name="net.sf.ehcache" level="error" />
 	<logger name="org.hibernate.cache" level="error" />
 
 	<root level="info">

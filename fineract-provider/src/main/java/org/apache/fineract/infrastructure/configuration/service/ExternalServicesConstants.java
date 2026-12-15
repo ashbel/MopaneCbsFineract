@@ -45,6 +45,15 @@ public class ExternalServicesConstants {
     public static final String NOTIFICATION_SERVER_KEY = "server_key";
     public static final String NOTIFICATION_GCM_END_POINT = "gcm_end_point";
     public static final String NOTIFICATION_FCM_END_POINT = "fcm_end_point";
+
+    public static final String WHATSAPP_SERVICE_NAME = "WHATSAPP";
+    public static final String WHATSAPP_PHONE_NUMBER_ID = "phone_number_id";
+    public static final String WHATSAPP_ACCESS_TOKEN = "access_token";
+    public static final String WHATSAPP_GRAPH_API_BASE_URL = "graph_api_base_url";
+    public static final String WHATSAPP_GRAPH_API_VERSION = "graph_api_version";
+    public static final String WHATSAPP_WEBHOOK_VERIFY_TOKEN = "webhook_verify_token";
+    public static final String WHATSAPP_APP_SECRET = "app_secret";
+    public static final String WHATSAPP_DEFAULT_COUNTRY_CODE = "default_country_code";
     
     public static enum EXTERNALSERVICEPROPERTIES_JSON_INPUT_PARAMS {
         EXTERNAL_SERVICE_ID("external_service_id"), NAME("name"), VALUE("value");
@@ -183,6 +192,39 @@ public class ExternalServicesConstants {
 
         static {
             for (final NOTIFICATION_JSON_INPUT_PARAMS type : NOTIFICATION_JSON_INPUT_PARAMS.values()) {
+                values.add(type.value);
+            }
+        }
+
+        public static Set<String> getAllValues() {
+            return values;
+        }
+
+        @Override
+        public String toString() {
+            return name().toString().replaceAll("_", " ");
+        }
+
+        public String getValue() {
+            return this.value;
+        }
+    }
+
+    public static enum WHATSAPP_JSON_INPUT_PARAMS {
+        PHONE_NUMBER_ID("phone_number_id"), ACCESS_TOKEN("access_token"), GRAPH_API_BASE_URL("graph_api_base_url"), GRAPH_API_VERSION(
+                "graph_api_version"), WEBHOOK_VERIFY_TOKEN("webhook_verify_token"), APP_SECRET("app_secret"), DEFAULT_COUNTRY_CODE(
+                        "default_country_code");
+
+        private final String value;
+
+        private WHATSAPP_JSON_INPUT_PARAMS(final String value) {
+            this.value = value;
+        }
+
+        private static final Set<String> values = new HashSet<>();
+
+        static {
+            for (final WHATSAPP_JSON_INPUT_PARAMS type : WHATSAPP_JSON_INPUT_PARAMS.values()) {
                 values.add(type.value);
             }
         }

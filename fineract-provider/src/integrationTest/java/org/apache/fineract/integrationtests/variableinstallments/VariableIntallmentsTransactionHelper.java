@@ -23,14 +23,14 @@ import java.util.Map;
 
 import org.apache.fineract.integrationtests.common.Utils;
 
-import com.jayway.restassured.specification.RequestSpecification;
-import com.jayway.restassured.specification.ResponseSpecification;
+import io.restassured.specification.RequestSpecification;
+import io.restassured.specification.ResponseSpecification;
 
 
 @SuppressWarnings("rawtypes")
 public class VariableIntallmentsTransactionHelper {
 
-    private final String URL = "https://localhost:8443/fineract-provider/api/v1/loans/" ;
+    private final String URL = "/fineract-provider/api/v1/loans/" ;
     
     private final RequestSpecification requestSpec;
     private final ResponseSpecification responseSpec;

@@ -25,12 +25,12 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 
+import org.apache.fineract.infrastructure.core.service.FineractBaseUrlProvider;
 import org.apache.fineract.infrastructure.hooks.domain.Hook;
 import org.apache.fineract.infrastructure.hooks.domain.HookConfiguration;
 import org.apache.fineract.useradministration.domain.AppUser;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-
-import retrofit.Callback;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
@@ -38,6 +38,16 @@ import com.google.gson.JsonParser;
 
 @Service
 public class WebHookProcessor implements HookProcessor {
+
+	private final HookHttpClient hookHttpClient;
+	private final FineractBaseUrlProvider baseUrlProvider;
+
+	@Autowired
+	public WebHookProcessor(final HookHttpClient hookHttpClient,
+			final FineractBaseUrlProvider baseUrlProvider) {
+		this.hookHttpClient = hookHttpClient;
+		this.baseUrlProvider = baseUrlProvider;
+	}
 
 	@Override
 	public void process(final Hook hook,
@@ -72,24 +82,18 @@ public class WebHookProcessor implements HookProcessor {
 			final String actionName, final String tenantIdentifier,
 			@SuppressWarnings("unused") final String authToken) {
 
-		final String fineractEndpointUrl = System.getProperty("baseUrl");
-		final WebHookService service = ProcessorHelper
-				.createWebHookService(url);
-
-		@SuppressWarnings("rawtypes")
-		final Callback callback = ProcessorHelper.createCallback(url);
-
+		final String fineractEndpointUrl = this.baseUrlProvider.getBaseUrl();
 		if (contentType.equalsIgnoreCase("json")
 				|| contentType.contains("json")) {
 			final JsonObject json = new JsonParser().parse(payload)
 					.getAsJsonObject();
-			service.sendJsonRequest(entityName, actionName, tenantIdentifier,
-					fineractEndpointUrl, json, callback);
+			this.hookHttpClient.sendJsonRequest(url, entityName, actionName,
+					tenantIdentifier, fineractEndpointUrl, json);
 		} else {
 			Map<String, String> map = new HashMap<>();
 			map = new Gson().fromJson(payload, map.getClass());
-			service.sendFormRequest(entityName, actionName, tenantIdentifier,
-					fineractEndpointUrl, map, callback);
+			this.hookHttpClient.sendFormRequest(url, entityName, actionName,
+					tenantIdentifier, fineractEndpointUrl, map);
 		}
 
 	}

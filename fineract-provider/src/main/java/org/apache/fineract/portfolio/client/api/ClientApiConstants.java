@@ -97,6 +97,7 @@ public class ClientApiConstants {
     public static final String reactivationDateParamName = "reactivationDate";
     public static final String staffIdParamName = "staffId";
 	public static final String isStaffParamName = "isStaff";
+    public static final String notifyViaWhatsAppParamName = "notifyViaWhatsApp";
     public static final String closureDateParamName = "closureDate";
     public static final String closureReasonIdParamName = "closureReasonId";
     public static final String reopenedDateParamName = "reopenedDate";
@@ -200,7 +201,7 @@ public class ClientApiConstants {
             transferToOfficeIdParamName, transferToOfficeNameParamName, hierarchyParamName, imageIdParamName, imagePresentParamName,
             staffIdParamName, staffNameParamName, timelineParamName, groupsParamName, officeOptionsParamName, staffOptionsParamName,
             dateOfBirthParamName, genderParamName, clientTypeParamName, clientClassificationParamName, legalFormParamName, 
-            clientNonPersonDetailsParamName, isStaffParamName));
+            clientNonPersonDetailsParamName, isStaffParamName, notifyViaWhatsAppParamName));
 
     protected static final Set<String> CLIENT_CHARGES_RESPONSE_DATA_PARAMETERS = new HashSet<>(Arrays.asList
             (chargeIdParamName,

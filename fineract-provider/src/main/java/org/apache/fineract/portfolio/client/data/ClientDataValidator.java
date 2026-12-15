@@ -28,7 +28,7 @@ import java.util.Map;
 import java.util.Set;
 
 import com.google.gson.JsonArray;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.fineract.infrastructure.core.api.JsonCommand;
 import org.apache.fineract.infrastructure.core.data.ApiParameterError;
 import org.apache.fineract.infrastructure.core.data.DataValidatorBuilder;
@@ -215,6 +215,12 @@ public final class ClientDataValidator {
 		if (this.fromApiJsonHelper.parameterExists("isStaff", element)) {
             final Boolean isStaffFlag = this.fromApiJsonHelper.extractBooleanNamed("isStaff", element);
             baseDataValidator.reset().parameter("isStaff").value(isStaffFlag).notNull();
+        }
+
+        if (this.fromApiJsonHelper.parameterExists(ClientApiConstants.notifyViaWhatsAppParamName, element)) {
+            final Boolean notifyViaWhatsApp = this.fromApiJsonHelper.extractBooleanNamed(ClientApiConstants.notifyViaWhatsAppParamName,
+                    element);
+            baseDataValidator.reset().parameter(ClientApiConstants.notifyViaWhatsAppParamName).value(notifyViaWhatsApp).notNull();
         }
 		
         List<ApiParameterError> dataValidationErrorsForClientNonPerson = getDataValidationErrorsForCreateOnClientNonPerson(element.getAsJsonObject().get(ClientApiConstants.clientNonPersonDetailsParamName));
@@ -487,6 +493,13 @@ public final class ClientDataValidator {
 		if (this.fromApiJsonHelper.parameterExists("isStaff", element)) {
             final Boolean isStaffFlag = this.fromApiJsonHelper.extractBooleanNamed("isStaff", element);
             baseDataValidator.reset().parameter("isStaff").value(isStaffFlag).notNull();
+        }
+
+        if (this.fromApiJsonHelper.parameterExists(ClientApiConstants.notifyViaWhatsAppParamName, element)) {
+            atLeastOneParameterPassedForUpdate = true;
+            final Boolean notifyViaWhatsApp = this.fromApiJsonHelper.extractBooleanNamed(ClientApiConstants.notifyViaWhatsAppParamName,
+                    element);
+            baseDataValidator.reset().parameter(ClientApiConstants.notifyViaWhatsAppParamName).value(notifyViaWhatsApp).notNull();
         }
 
         Map<String, Object> parameterUpdateStatusDetails = getParameterUpdateStatusAndDataValidationErrorsForUpdateOnClientNonPerson(element.getAsJsonObject().get(ClientApiConstants.clientNonPersonDetailsParamName));

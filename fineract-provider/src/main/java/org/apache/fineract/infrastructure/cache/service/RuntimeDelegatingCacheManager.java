@@ -28,10 +28,9 @@ import org.apache.fineract.infrastructure.cache.CacheEnumerations;
 import org.apache.fineract.infrastructure.cache.data.CacheData;
 import org.apache.fineract.infrastructure.cache.domain.CacheType;
 import org.apache.fineract.infrastructure.core.data.EnumOptionData;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cache.Cache;
 import org.springframework.cache.CacheManager;
-import org.springframework.cache.ehcache.EhCacheCacheManager;
+import org.springframework.cache.caffeine.CaffeineCacheManager;
 import org.springframework.cache.support.NoOpCacheManager;
 import org.springframework.stereotype.Component;
 
@@ -41,18 +40,24 @@ import org.springframework.stereotype.Component;
  * 
  * By default it is {@link NoOpCacheManager} but we can change that by checking
  * some persisted configuration in the database on startup and allow user to
- * switch implementation through UI/API
+ * switch implementation through UI/API. The single node implementation is a
+ * Caffeine-backed {@link CaffeineCacheManager} whose caches are declared in
+ * {@link FineractCacheSpecs}. It is deliberately not a Spring bean, so it never
+ * competes with this manager for the {@link CacheManager} role.
  */
 @Component(value = "runtimeDelegatingCacheManager")
 public class RuntimeDelegatingCacheManager implements CacheManager {
 
-    private final EhCacheCacheManager ehcacheCacheManager;
+    private final CaffeineCacheManager localCacheManager;
     private final CacheManager noOpCacheManager = new NoOpCacheManager();
     private CacheManager currentCacheManager;
 
-    @Autowired
-    public RuntimeDelegatingCacheManager(final EhCacheCacheManager ehCacheCacheManager) {
-        this.ehcacheCacheManager = ehCacheCacheManager;
+    public RuntimeDelegatingCacheManager() {
+        this(FineractCacheSpecs.create());
+    }
+
+    RuntimeDelegatingCacheManager(final CaffeineCacheManager localCacheManager) {
+        this.localCacheManager = localCacheManager;
         this.currentCacheManager = this.noOpCacheManager;
     }
 
@@ -69,7 +74,7 @@ public class RuntimeDelegatingCacheManager implements CacheManager {
     public Collection<CacheData> retrieveAll() {
 
         final boolean noCacheEnabled = this.currentCacheManager instanceof NoOpCacheManager;
-        final boolean ehcacheEnabled = this.currentCacheManager instanceof EhCacheCacheManager;
+        final boolean ehcacheEnabled = this.currentCacheManager instanceof CaffeineCacheManager;
 
         // final boolean distributedCacheEnabled = false;
 
@@ -106,9 +111,9 @@ public class RuntimeDelegatingCacheManager implements CacheManager {
             case SINGLE_NODE:
                 if (!ehcacheEnabled) {
                     changes.put(CacheApiConstants.cacheTypeParameter, toCacheType.getValue());
-                    clearEhCache();
+                    clearLocalCaches();
                 }
-                this.currentCacheManager = this.ehcacheCacheManager;
+                this.currentCacheManager = this.localCacheManager;
             break;
             case MULTI_NODE:
                 if (!distributedCacheEnabled) {
@@ -120,7 +125,12 @@ public class RuntimeDelegatingCacheManager implements CacheManager {
         return changes;
     }
 
-    private void clearEhCache() {
-        this.ehcacheCacheManager.getCacheManager().clearAll();
+    private void clearLocalCaches() {
+        for (final String name : this.localCacheManager.getCacheNames()) {
+            final Cache cache = this.localCacheManager.getCache(name);
+            if (cache != null) {
+                cache.clear();
+            }
+        }
     }
 }

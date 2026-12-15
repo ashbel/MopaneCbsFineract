@@ -21,9 +21,6 @@ package org.apache.fineract.infrastructure.core.data;
 import java.util.ArrayList;
 import java.util.List;
 
-import javax.xml.bind.annotation.XmlElement;
-import javax.xml.bind.annotation.XmlElementWrapper;
-
 /**
  *
  */
@@ -174,6 +171,22 @@ public class ApiGlobalErrorResponse {
         return globalErrorResponse;
     }
 
+    public static ApiGlobalErrorResponse conflict(final String globalisationMessageCode, final String defaultUserMessage,
+            final Object... defaultUserMessageArgs) {
+
+        final ApiGlobalErrorResponse globalErrorResponse = new ApiGlobalErrorResponse();
+        globalErrorResponse.setHttpStatusCode("409");
+        globalErrorResponse.setDeveloperMessage("The request conflicted with another request changing the same data at the same time.");
+        globalErrorResponse.setUserMessageGlobalisationCode(globalisationMessageCode);
+        globalErrorResponse.setDefaultUserMessage(defaultUserMessage);
+
+        final List<ApiParameterError> errors = new ArrayList<>();
+        errors.add(ApiParameterError.generalError(globalisationMessageCode, defaultUserMessage, defaultUserMessageArgs));
+        globalErrorResponse.setErrors(errors);
+
+        return globalErrorResponse;
+    }
+
     public static ApiGlobalErrorResponse serviceUnavailable(final String globalisationMessageCode, final String defaultUserMessage,
             final Object... defaultUserMessageArgs) {
 
@@ -198,8 +211,10 @@ public class ApiGlobalErrorResponse {
         this.errors = errors;
     }
 
-    @XmlElementWrapper(name = "errors")
-    @XmlElement(name = "errorResponse")
+    /**
+     * Serialised as {@code "errors"}. Jersey's Jackson provider reads JAXB annotations, so an {@code @XmlElement} here
+     * would rename the JSON field and break every API client that reads {@code errors}.
+     */
     public List<ApiParameterError> getErrors() {
         return this.errors;
     }

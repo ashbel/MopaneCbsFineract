@@ -28,9 +28,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import javax.persistence.PersistenceException;
+import jakarta.persistence.PersistenceException;
 
-import org.apache.commons.lang.exception.ExceptionUtils;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.apache.fineract.accounting.producttoaccountmapping.service.ProductToGLAccountMappingWritePlatformService;
 import org.apache.fineract.infrastructure.core.api.JsonCommand;
 import org.apache.fineract.infrastructure.core.data.ApiParameterError;
@@ -150,7 +150,7 @@ public class SavingsProductWritePlatformServiceJpaRepositoryImpl implements Savi
 
         try {
             this.context.authenticatedUser();
-            final SavingsProduct product = this.savingProductRepository.findOne(productId);
+            final SavingsProduct product = this.savingProductRepository.findById(productId).orElse(null);
             if (product == null) { throw new SavingsProductNotFoundException(productId); }
 
             this.fromApiJsonDataValidator.validateForUpdate(command.json(), product);
@@ -208,7 +208,7 @@ public class SavingsProductWritePlatformServiceJpaRepositoryImpl implements Savi
     public CommandProcessingResult delete(final Long productId) {
 
         this.context.authenticatedUser();
-        final SavingsProduct product = this.savingProductRepository.findOne(productId);
+        final SavingsProduct product = this.savingProductRepository.findById(productId).orElse(null);
         if (product == null) { throw new SavingsProductNotFoundException(productId); }
 
         this.savingProductRepository.delete(product);

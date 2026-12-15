@@ -30,10 +30,10 @@ import org.springframework.util.Assert;
 
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
-import com.jayway.restassured.specification.RequestSpecification;
-import com.jayway.restassured.specification.ResponseSpecification;
+import io.restassured.specification.RequestSpecification;
+import io.restassured.specification.ResponseSpecification;
 
-import static com.jayway.restassured.RestAssured.given;
+import static io.restassured.RestAssured.given;
 
 public class CurrencyHelper {
 
@@ -67,12 +67,12 @@ public class CurrencyHelper {
         final String json = given().spec(requestSpec).expect().spec(responseSpec).log().ifError().when()
                 .get(getUrl).andReturn().asString();
         final Gson gson = new Gson();
-        Assert.notNull(json);
+        Assert.notNull(json, "[Assertion failed] - this argument is required; it must not be null");
         final ArrayList<Currency> currencyList = new ArrayList<Currency>();
         final Type typeOfHashMap = new TypeToken<Map<String, List<Currency>>>() { }.getType();
         final Map<String, List<Currency>> responseMap = gson.fromJson(json, typeOfHashMap);
         for(Map.Entry<String, List<Currency>> entry : responseMap.entrySet()) {
-            Assert.isTrue(permittedCurrencyArrays.contains(entry.getKey()));
+            Assert.isTrue(permittedCurrencyArrays.contains(entry.getKey()), "[Assertion failed] - this expression must be true");
             for(Currency currency : entry.getValue()) {
                 currencyList.add(currency);
             }
@@ -85,7 +85,7 @@ public class CurrencyHelper {
         final String json = given().spec(requestSpec).body(getUpdateJSON(currencies)).expect().spec(responseSpec).log().ifError().when()
                 .put(CURRENCY_URL).andReturn().asString();
         final Gson gson = new Gson();
-        Assert.notNull(json);
+        Assert.notNull(json, "[Assertion failed] - this argument is required; it must not be null");
         final Type typeOfHashMap = new TypeToken<Map<String,Map<String, List<String>>>>() { }.getType();
         final Map<String,Map<String, List<String>>> responseMap = gson.fromJson(json, typeOfHashMap);
         return responseMap.get("changes").get("currencies");

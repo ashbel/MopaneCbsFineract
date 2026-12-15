@@ -18,8 +18,8 @@
  */
 package org.apache.fineract.integrationtests.common.organisation;
 
-import static com.jayway.restassured.RestAssured.given;
-import static com.jayway.restassured.path.json.JsonPath.from;
+import static io.restassured.RestAssured.given;
+import static io.restassured.path.json.JsonPath.from;
 import static org.junit.Assert.assertEquals;
 
 import java.lang.reflect.Type;
@@ -34,8 +34,8 @@ import org.springframework.util.Assert;
 
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
-import com.jayway.restassured.specification.RequestSpecification;
-import com.jayway.restassured.specification.ResponseSpecification;
+import io.restassured.specification.RequestSpecification;
+import io.restassured.specification.ResponseSpecification;
 
 public class CampaignsHelper {
 
@@ -170,14 +170,14 @@ public class CampaignsHelper {
 
     private ArrayList<ReportData> getReports(String jsonAttributeToGetBack) {
         System.out.println("--------------------------------- GET REPORTS OPTIONS -------------------------------");
-        Assert.notNull(jsonAttributeToGetBack);
+        Assert.notNull(jsonAttributeToGetBack, "[Assertion failed] - this argument is required; it must not be null");
         final String templateUrl = SMS_CAMPAIGNS_URL + "/template?" + Utils.TENANT_IDENTIFIER;
         final String json = given().spec(requestSpec).expect().spec(responseSpec).log().ifError().when().get(templateUrl).andReturn()
                 .asString();
-        Assert.notNull(json);
+        Assert.notNull(json, "[Assertion failed] - this argument is required; it must not be null");
         ArrayList<ReportData> reportsList = new ArrayList<>();
         String reportsString = new Gson().toJson(from(json).get(jsonAttributeToGetBack));
-        Assert.notNull(reportsString);
+        Assert.notNull(reportsString, "[Assertion failed] - this argument is required; it must not be null");
         final Gson gson = new Gson();
         final Type typeOfHashMap = new TypeToken<List<ReportData>>() {}.getType();
         reportsList = gson.fromJson(reportsString, typeOfHashMap);
@@ -192,7 +192,7 @@ public class CampaignsHelper {
                 if (reportName.equals(reportData.getReportName())) { return reportData.getReportId(); }
             }
         }
-        Assert.notNull(null);
+        Assert.notNull(null, "[Assertion failed] - this argument is required; it must not be null");
         return null;
     }
 }
