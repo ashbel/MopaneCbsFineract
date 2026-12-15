@@ -80,22 +80,22 @@
 	     weaver is configured here, so it silently no-ops on Spring Boot 3/Spring 6
 	     instead of throwing. orm.xml registers FineractAuditingEntityListener,
 	     which reaches "auditorAware" above through AuditingHandlerHolder instead. -->
-	<jpa:repositories base-package="org.apache.fineract.commands.domain" />
-	<jpa:repositories base-package="org.apache.fineract.infrastructure.*.domain" />
-	<jpa:repositories base-package="org.apache.fineract.accounting.*.domain" />
-	<jpa:repositories base-package="org.apache.fineract.useradministration.domain" />
-	<jpa:repositories base-package="org.apache.fineract.organisation.*.domain" />
-	<jpa:repositories base-package="org.apache.fineract.portfolio.*" />
-	<jpa:repositories base-package="org.apache.fineract.mix.domain" />
-	<jpa:repositories base-package="org.apache.fineract.scheduledjobs.domain" />
-	<jpa:repositories base-package="org.apache.fineract.template.domain" />
-	<jpa:repositories base-package="org.apache.fineract.infrastructure.campaigns.sms.domain" />
-	<jpa:repositories base-package="org.apache.fineract.adhocquery.domain" />
-	<jpa:repositories base-package="org.apache.fineract.notification.domain"/>
-	<jpa:repositories base-package="org.apache.fineract.infrastructure.campaigns.email.domain"/>
-	<jpa:repositories base-package="org.apache.fineract.mopane.mobiledevice.domain"/>
-	<jpa:repositories base-package="org.apache.fineract.mopane.stafftarget.domain"/>
-	<jpa:repositories base-package="org.apache.fineract.mopane.whatsapp.domain"/>
+	<jpa:repositories base-package="org.apache.fineract.commands.domain" base-class="org.apache.fineract.infrastructure.core.domain.FlushingIdentityJpaRepository" />
+	<jpa:repositories base-package="org.apache.fineract.infrastructure.*.domain" base-class="org.apache.fineract.infrastructure.core.domain.FlushingIdentityJpaRepository" />
+	<jpa:repositories base-package="org.apache.fineract.accounting.*.domain" base-class="org.apache.fineract.infrastructure.core.domain.FlushingIdentityJpaRepository" />
+	<jpa:repositories base-package="org.apache.fineract.useradministration.domain" base-class="org.apache.fineract.infrastructure.core.domain.FlushingIdentityJpaRepository" />
+	<jpa:repositories base-package="org.apache.fineract.organisation.*.domain" base-class="org.apache.fineract.infrastructure.core.domain.FlushingIdentityJpaRepository" />
+	<jpa:repositories base-package="org.apache.fineract.portfolio.*" base-class="org.apache.fineract.infrastructure.core.domain.FlushingIdentityJpaRepository" />
+	<jpa:repositories base-package="org.apache.fineract.mix.domain" base-class="org.apache.fineract.infrastructure.core.domain.FlushingIdentityJpaRepository" />
+	<jpa:repositories base-package="org.apache.fineract.scheduledjobs.domain" base-class="org.apache.fineract.infrastructure.core.domain.FlushingIdentityJpaRepository" />
+	<jpa:repositories base-package="org.apache.fineract.template.domain" base-class="org.apache.fineract.infrastructure.core.domain.FlushingIdentityJpaRepository" />
+	<jpa:repositories base-package="org.apache.fineract.infrastructure.campaigns.sms.domain" base-class="org.apache.fineract.infrastructure.core.domain.FlushingIdentityJpaRepository" />
+	<jpa:repositories base-package="org.apache.fineract.adhocquery.domain" base-class="org.apache.fineract.infrastructure.core.domain.FlushingIdentityJpaRepository" />
+	<jpa:repositories base-package="org.apache.fineract.notification.domain" base-class="org.apache.fineract.infrastructure.core.domain.FlushingIdentityJpaRepository" />
+	<jpa:repositories base-package="org.apache.fineract.infrastructure.campaigns.email.domain" base-class="org.apache.fineract.infrastructure.core.domain.FlushingIdentityJpaRepository" />
+	<jpa:repositories base-package="org.apache.fineract.mopane.mobiledevice.domain" base-class="org.apache.fineract.infrastructure.core.domain.FlushingIdentityJpaRepository" />
+	<jpa:repositories base-package="org.apache.fineract.mopane.stafftarget.domain" base-class="org.apache.fineract.infrastructure.core.domain.FlushingIdentityJpaRepository" />
+	<jpa:repositories base-package="org.apache.fineract.mopane.whatsapp.domain" base-class="org.apache.fineract.infrastructure.core.domain.FlushingIdentityJpaRepository" />
 	
 	
 	<import resource="infrastructure.xml" />

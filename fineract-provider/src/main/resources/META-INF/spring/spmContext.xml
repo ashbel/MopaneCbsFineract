@@ -32,6 +32,6 @@
 
     <context:component-scan base-package="org.apache.fineract.spm.**"/>
 
-    <jpa:repositories base-package="org.apache.fineract.spm.repository"/>
+    <jpa:repositories base-package="org.apache.fineract.spm.repository" base-class="org.apache.fineract.infrastructure.core.domain.FlushingIdentityJpaRepository" />
 
 </beans>
