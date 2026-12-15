@@ -25,6 +25,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
+import org.apache.fineract.infrastructure.core.service.ScrollableQueries;
 import org.apache.fineract.infrastructure.codes.data.CodeValueData;
 import org.apache.fineract.infrastructure.core.data.EnumOptionData;
 import org.apache.fineract.infrastructure.core.domain.JdbcSupport;
@@ -75,7 +76,7 @@ public class GuarantorReadPlatformServiceImpl implements GuarantorReadPlatformSe
         final GuarantorMapper rm = new GuarantorMapper();
         String sql = "select " + rm.schema();
         sql += " where loan_id = ?  group by g.id,gfd.id";
-        final List<GuarantorData> guarantorDatas = this.jdbcTemplate.query(sql, rm,
+        final List<GuarantorData> guarantorDatas = ScrollableQueries.query(this.jdbcTemplate, sql, rm,
                 new Object[] { AccountAssociationType.GUARANTOR_ACCOUNT_ASSOCIATION.getValue(),
                         loanId });
 
@@ -92,7 +93,7 @@ public class GuarantorReadPlatformServiceImpl implements GuarantorReadPlatformSe
         final GuarantorMapper rm = new GuarantorMapper();
         String sql = "select " + rm.schema();
         sql += " where g.loan_id = ? and g.id = ? group by g.id,gfd.id";
-        final GuarantorData guarantorData = this.jdbcTemplate.queryForObject(sql, rm,
+        final GuarantorData guarantorData = ScrollableQueries.queryForObject(this.jdbcTemplate, sql, rm,
                 new Object[] { AccountAssociationType.GUARANTOR_ACCOUNT_ASSOCIATION.getValue(),
                         loanId, guarantorId });
 
