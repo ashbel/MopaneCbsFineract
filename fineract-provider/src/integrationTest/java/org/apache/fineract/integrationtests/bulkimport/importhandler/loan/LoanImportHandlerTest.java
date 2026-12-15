@@ -27,6 +27,7 @@ import org.apache.fineract.infrastructure.bulkimport.constants.LoanConstants;
 import org.apache.fineract.infrastructure.bulkimport.constants.TemplatePopulateImportConstants;
 import org.apache.fineract.integrationtests.common.*;
 import org.apache.fineract.integrationtests.common.funds.FundsResourceHandler;
+import org.apache.fineract.integrationtests.common.Utils;
 import org.apache.fineract.integrationtests.common.loans.LoanProductTestBuilder;
 import org.apache.fineract.integrationtests.common.loans.LoanTransactionHelper;
 import org.apache.fineract.integrationtests.common.organisation.StaffHelper;
@@ -144,10 +145,7 @@ public class LoanImportHandlerTest {
         firstLoanRow.createCell(LoanConstants.LAST_REPAYMENT_DATE_COL).setCellValue(date);
         firstLoanRow.createCell(LoanConstants.REPAYMENT_TYPE_COL).setCellValue(extrasSheet.getRow(1).getCell(3).getStringCellValue());
 
-        File directory=new File(System.getProperty("user.home")+"\\Fineract\\bulkimport\\integration_tests\\importhandler\\loan") ;
-        if (!directory.exists())
-            directory.mkdirs();
-        File file= new File(directory+"\\Loan.xls");
+        File file = File.createTempFile("Loan", ".xls");
         OutputStream outputStream=new FileOutputStream(file);
         workbook.write(outputStream);
         outputStream.close();
@@ -160,8 +158,7 @@ public class LoanImportHandlerTest {
         Thread.sleep(3000);
 
         //check status column of output excel
-        String location=loanTransactionHelper.getOutputTemplateLocation(importDocumentId);
-        FileInputStream fileInputStream = new FileInputStream(location);
+        InputStream fileInputStream = Utils.performServerOutputTemplateGet(requestSpec, responseSpec, importDocumentId);
         Workbook Outputworkbook=new HSSFWorkbook(fileInputStream);
         Sheet outputLoanSheet = Outputworkbook.getSheet(TemplatePopulateImportConstants.LOANS_SHEET_NAME);
         Row row= outputLoanSheet.getRow(1);

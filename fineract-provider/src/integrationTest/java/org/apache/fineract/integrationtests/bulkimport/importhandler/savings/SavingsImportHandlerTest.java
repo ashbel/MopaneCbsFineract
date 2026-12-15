@@ -125,10 +125,7 @@ public class SavingsImportHandlerTest {
         firstSavingsRow.createCell(SavingsConstants.ALLOW_OVER_DRAFT_COL).setCellValue("False");
         firstSavingsRow.createCell(SavingsConstants.OVER_DRAFT_LIMIT_COL).setCellValue(savingsProductSheet.getRow(1).getCell(15).getNumericCellValue());
 
-        File directory=new File(System.getProperty("user.home")+"\\Fineract\\bulkimport\\integration_tests\\importhandler\\savings") ;
-        if (!directory.exists())
-            directory.mkdirs();
-        File file= new File(directory+"\\Savings.xls");
+        File file = File.createTempFile("Savings", ".xls");
         OutputStream outputStream=new FileOutputStream(file);
         workbook.write(outputStream);
         outputStream.close();
@@ -141,8 +138,7 @@ public class SavingsImportHandlerTest {
         Thread.sleep(3000);
 
         //check status column of output excel
-        String location=savingsAccountHelper.getOutputTemplateLocation(importDocumentId);
-        FileInputStream fileInputStream = new FileInputStream(location);
+        InputStream fileInputStream = Utils.performServerOutputTemplateGet(requestSpec, responseSpec, importDocumentId);
         Workbook Outputworkbook=new HSSFWorkbook(fileInputStream);
         Sheet OutputSavingsSheet = Outputworkbook.getSheet(TemplatePopulateImportConstants.SAVINGS_ACCOUNTS_SHEET_NAME);
         Row row= OutputSavingsSheet.getRow(1);
