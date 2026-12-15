@@ -1432,7 +1432,7 @@ public class ReadWriteNonCoreDataServiceImpl implements ReadWriteNonCoreDataServ
                     pValueWrite = "null";
                 } else {
                     if ("bit".equalsIgnoreCase(pColumnHeader.getColumnType())) {
-                        pValueWrite = BooleanUtils.toString(BooleanUtils.toBooleanObject(pValue), "1", "0", "null");
+                        pValueWrite = BooleanUtils.toString(DatatableBooleanParser.parse(pValue), "1", "0", "null");
                     } else {
                         pValueWrite = singleQuote + this.genericDataService.replace(pValue, singleQuote, singleQuote + singleQuote)
                                 + singleQuote;
@@ -1536,7 +1536,7 @@ public class ReadWriteNonCoreDataServiceImpl implements ReadWriteNonCoreDataServ
                     pValueWrite = "null";
                 } else {
                     if ("bit".equalsIgnoreCase(pColumnHeader.getColumnType())) {
-                        pValueWrite = BooleanUtils.toString(BooleanUtils.toBooleanObject(pValue), "1", "0", "null");
+                        pValueWrite = BooleanUtils.toString(DatatableBooleanParser.parse(pValue), "1", "0", "null");
                     } else {
                         pValueWrite = singleQuote + this.genericDataService.replace(pValue, singleQuote, singleQuote + singleQuote)
                                 + singleQuote;
@@ -1720,7 +1720,7 @@ public class ReadWriteNonCoreDataServiceImpl implements ReadWriteNonCoreDataServ
                 }
             } else if (columnHeader.isBooleanDisplayType()) {
 
-                final Boolean tmpBoolean = BooleanUtils.toBooleanObject(paramValue);
+                final Boolean tmpBoolean = DatatableBooleanParser.parse(paramValue);
                 if (tmpBoolean == null) {
                     final ApiParameterError error = ApiParameterError
                             .parameterError(
