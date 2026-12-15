@@ -18,6 +18,12 @@
  */
 package org.apache.fineract.infrastructure.core.data;
 
+import java.util.Arrays;
+
+import org.joda.time.LocalDate;
+import org.joda.time.LocalDateTime;
+import org.joda.time.ReadableInstant;
+
 public class ApiErrorMessageArg {
 
     /**
@@ -34,7 +40,7 @@ public class ApiErrorMessageArg {
     }
 
     public ApiErrorMessageArg(final Object object) {
-        this.value = object;
+        this.value = jsonSafe(object);
     }
 
     public Object getValue() {
@@ -42,6 +48,25 @@ public class ApiErrorMessageArg {
     }
 
     public void setValue(final Object value) {
-        this.value = value;
+        this.value = jsonSafe(value);
+    }
+
+    /**
+     * Error bodies are written by Jersey's Jackson, which has no Joda support: a Joda value here turned a 400/403 into
+     * a 500. Write Joda values the way Jackson 1 did under Jersey 1, which is also how the API's Gson adapters write
+     * dates: {@code [year, month, day]} for a {@link LocalDate}.
+     */
+    static Object jsonSafe(final Object value) {
+        if (value instanceof LocalDate) {
+            final LocalDate date = (LocalDate) value;
+            return Arrays.asList(date.getYear(), date.getMonthOfYear(), date.getDayOfMonth());
+        }
+        if (value instanceof LocalDateTime) {
+            final LocalDateTime dateTime = (LocalDateTime) value;
+            return Arrays.asList(dateTime.getYear(), dateTime.getMonthOfYear(), dateTime.getDayOfMonth(), dateTime.getHourOfDay(),
+                    dateTime.getMinuteOfHour(), dateTime.getSecondOfMinute(), dateTime.getMillisOfSecond());
+        }
+        if (value instanceof ReadableInstant) { return ((ReadableInstant) value).getMillis(); }
+        return value;
     }
 }

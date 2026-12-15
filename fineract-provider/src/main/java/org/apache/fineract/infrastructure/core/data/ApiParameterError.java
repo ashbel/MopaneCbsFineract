@@ -140,7 +140,7 @@ public class ApiParameterError {
     }
 
     public void setValue(final Object value) {
-        this.value = value;
+        this.value = ApiErrorMessageArg.jsonSafe(value);
     }
 
     public List<ApiErrorMessageArg> getArgs() {
