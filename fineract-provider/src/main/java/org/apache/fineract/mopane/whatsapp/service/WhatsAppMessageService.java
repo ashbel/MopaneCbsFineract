@@ -21,7 +21,7 @@ package org.apache.fineract.mopane.whatsapp.service;
 import java.util.List;
 import java.util.Map;
 
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.fineract.infrastructure.configuration.service.ExternalServicesPropertiesReadPlatformService;
 import org.apache.fineract.infrastructure.configuration.data.WhatsAppConfigurationData;
 import org.apache.fineract.mopane.whatsapp.data.WhatsAppConstants;
