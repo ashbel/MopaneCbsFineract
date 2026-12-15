@@ -40,9 +40,11 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
 
-      - name: Build the WAR
+      # Compiling the integration sources here, outside the report-only test step,
+      # means a change that breaks them still fails the job.
+      - name: Build the WAR and compile the integration tests
         run: |
-          ./gradlew war
+          ./gradlew war integrationTestClasses
           cp build/libs/fineract-provider-plain.war deploy/docker/tomcat/fineract-provider.war
 
       # Not a services: container, because those cannot take server arguments and the
