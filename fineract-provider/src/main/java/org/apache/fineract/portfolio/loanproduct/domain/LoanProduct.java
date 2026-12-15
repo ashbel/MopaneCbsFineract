@@ -184,8 +184,6 @@ public class LoanProduct extends AbstractPersistableCustom<Long> {
     @Column(name = "can_use_for_topup", nullable = false)
     private boolean canUseForTopup = false;
     
-    @Column(name = "is_equal_amortization", nullable = false)
-    private boolean isEqualAmortization = false;
 
     public static LoanProduct assembleFromJson(final Fund fund, final LoanTransactionProcessingStrategy loanTransactionProcessingStrategy,
             final List<Charge> productCharges, final JsonCommand command, final AprCalculator aprCalculator, FloatingRate floatingRate) {
@@ -665,7 +663,6 @@ public class LoanProduct extends AbstractPersistableCustom<Long> {
         this.syncExpectedWithDisbursementDate = 
         		syncExpectedWithDisbursementDate;
         this.canUseForTopup = canUseForTopup;
-        this.isEqualAmortization = isEqualAmortization;
     }
 
     public MonetaryCurrency getCurrency() {
@@ -1383,12 +1380,13 @@ public class LoanProduct extends AbstractPersistableCustom<Long> {
         return this.canUseForTopup;
     }
 
+    // is_equal_amortization is mapped once, on the embedded LoanProductRelatedDetail.
     public boolean isEqualAmortization() {
-        return isEqualAmortization;
+        return this.loanProductRelatedDetail.isEqualAmortization();
     }
 
     public void setEqualAmortization(boolean isEqualAmortization) {
-        this.isEqualAmortization = isEqualAmortization;
+        this.loanProductRelatedDetail.setEqualAmortization(isEqualAmortization);
     }
 
 }
