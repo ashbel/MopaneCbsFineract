@@ -43,6 +43,8 @@ import org.apache.poi.ss.usermodel.Workbook;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.ApplicationListener;
+import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -68,6 +70,20 @@ public class BulkImportEventListener implements ApplicationListener<BulkImportEv
 
     @Override
     public void onApplicationEvent(final BulkImportEvent event) {
+        // Events are delivered on a new thread (SimpleAsyncTaskExecutor in appContext.xml): run the import as the
+        // uploader, and leave the thread as it was found.
+        final SecurityContext context = SecurityContextHolder.createEmptyContext();
+        context.setAuthentication(event.getAuthentication());
+        SecurityContextHolder.setContext(context);
+        try {
+            importWorkbook(event);
+        } finally {
+            SecurityContextHolder.clearContext();
+            ThreadLocalContextUtil.clearTenant();
+        }
+    }
+
+    private void importWorkbook(final BulkImportEvent event) {
 
         final String tenantIdentifier = event.getTenantIdentifier();
         final FineractPlatformTenant tenant = this.tenantDetailsService

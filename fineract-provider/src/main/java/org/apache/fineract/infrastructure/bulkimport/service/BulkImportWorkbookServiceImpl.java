@@ -186,8 +186,6 @@ public class BulkImportWorkbookServiceImpl implements BulkImportWorkbookService 
 
         final String fileName = fileDetail.getFileName();
 
-        SecurityContextHolder.setStrategyName(SecurityContextHolder.MODE_INHERITABLETHREADLOCAL);
-
         final Long documentId = this.documentWritePlatformService.createInternalDocument(
                 DocumentWritePlatformServiceJpaRepositoryImpl.DOCUMENT_MANAGEMENT_ENTITY.IMPORT.name(),
                 this.securityContext.authenticatedUser().getId(), null, clonedInputStreamWorkbook,
@@ -201,7 +199,10 @@ public class BulkImportWorkbookServiceImpl implements BulkImportWorkbookService 
                         primaryColumn));
         this.importDocumentRepository.saveAndFlush(importDocument);
         BulkImportEvent event = BulkImportEvent.instance(ThreadLocalContextUtil.getTenant()
-                .getTenantIdentifier(), workbook, importDocument.getId(), locale, dateFormat);
+                .getTenantIdentifier(), workbook, importDocument.getId(), locale, dateFormat,
+                // Handed over explicitly: switching SecurityContextHolder to MODE_INHERITABLETHREADLOCAL here replaced
+                // the holder for the whole JVM, logging out this request (401) and every later one (403).
+                SecurityContextHolder.getContext().getAuthentication());
         applicationContext.publishEvent(event);
         return importDocument.getId();
     }

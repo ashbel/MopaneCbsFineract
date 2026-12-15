@@ -20,6 +20,7 @@ package org.apache.fineract.infrastructure.bulkimport.data;
 
 import org.apache.poi.ss.usermodel.Workbook;
 import org.springframework.context.ApplicationEvent;
+import org.springframework.security.core.Authentication;
 
 public class BulkImportEvent extends ApplicationEvent {
 
@@ -33,19 +34,25 @@ public class BulkImportEvent extends ApplicationEvent {
 
     private final String dateFormat;
 
+    /**
+     * The uploader's login. Imports run on an event thread, which has no security context of its own.
+     */
+    private final Authentication authentication;
+
     private BulkImportEvent(final String tenantIdentifier, final Workbook workbook,
-            final Long importId, final String locale, final String dateFormat) {
+            final Long importId, final String locale, final String dateFormat, final Authentication authentication) {
         super(BulkImportEvent.class);
         this.tenantIdentifier = tenantIdentifier;
         this.workbook = workbook;
         this.importId = importId;
         this.locale = locale;
         this.dateFormat = dateFormat;
+        this.authentication = authentication;
     }
 
     public static BulkImportEvent instance(final String tenantIdentifier, final Workbook workbook,
-            final Long importId, final String locale, final String dateFormat) {
-        return new BulkImportEvent(tenantIdentifier, workbook, importId, locale, dateFormat);
+            final Long importId, final String locale, final String dateFormat, final Authentication authentication) {
+        return new BulkImportEvent(tenantIdentifier, workbook, importId, locale, dateFormat, authentication);
     }
 
     public String getTenantIdentifier() {
@@ -66,6 +73,10 @@ public class BulkImportEvent extends ApplicationEvent {
 
     public String getLocale() {
         return locale;
+    }
+
+    public Authentication getAuthentication() {
+        return authentication;
     }
 
 }
