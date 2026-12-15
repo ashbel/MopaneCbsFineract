@@ -22,7 +22,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.fineract.infrastructure.core.service.OutboundRestTemplates;
 import org.apache.fineract.infrastructure.configuration.data.WhatsAppConfigurationData;
 import org.apache.fineract.mopane.whatsapp.data.WhatsAppSendResult;

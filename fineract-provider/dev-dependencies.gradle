@@ -29,7 +29,6 @@ dependencies {
                 [group: 'org.glassfish.jersey.media', name: 'jersey-media-multipart', version: jerseyVersion],
                 [group: 'org.glassfish.jersey.ext', name: 'jersey-spring6', version: jerseyVersion],
                 [group: 'org.eclipse.persistence', name: 'eclipselink', version: '4.0.4'],
-                [group: 'commons-lang', name: 'commons-lang', version: '2.6'],
                 [group: 'net.sf.jasperreports', name: 'jasperreports', version: '7.0.8'],
                 [group: 'net.sf.jasperreports', name: 'jasperreports-metadata', version: '7.0.8'],
                 [group: 'net.sf.jasperreports', name: 'jasperreports-jdt', version: '7.0.8'],
