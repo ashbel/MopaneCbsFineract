@@ -149,8 +149,12 @@ public abstract class AbstractWorkbookPopulator implements WorkbookPopulator {
                         row = sheet.createRow(rowIndex);
                     writeString(nameCol, row, group.getName().replaceAll("[ )(] ", "_"));
 
-                    date = inputFormat.parse(group.getActivationDate().toString());
-                    writeDate(activationDateCol, row, outputFormat.format(date), dateCellStyle,dateFormat);
+                    // A pending group has no activation date yet; without this guard a single pending group made the
+                    // loan and savings import templates fail with a NullPointerException (500) for every user.
+                    if (group.getActivationDate() != null) {
+                        date = inputFormat.parse(group.getActivationDate().toString());
+                        writeDate(activationDateCol, row, outputFormat.format(date), dateCellStyle,dateFormat);
+                    }
                     }
                 }
             } catch (ParseException e) {
