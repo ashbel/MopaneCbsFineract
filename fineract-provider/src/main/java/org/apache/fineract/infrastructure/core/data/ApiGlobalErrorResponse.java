@@ -21,9 +21,6 @@ package org.apache.fineract.infrastructure.core.data;
 import java.util.ArrayList;
 import java.util.List;
 
-import jakarta.xml.bind.annotation.XmlElement;
-import jakarta.xml.bind.annotation.XmlElementWrapper;
-
 /**
  *
  */
@@ -214,8 +211,10 @@ public class ApiGlobalErrorResponse {
         this.errors = errors;
     }
 
-    @XmlElementWrapper(name = "errors")
-    @XmlElement(name = "errorResponse")
+    /**
+     * Serialised as {@code "errors"}. Jersey's Jackson provider reads JAXB annotations, so an {@code @XmlElement} here
+     * would rename the JSON field and break every API client that reads {@code errors}.
+     */
     public List<ApiParameterError> getErrors() {
         return this.errors;
     }
