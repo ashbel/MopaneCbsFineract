@@ -30,7 +30,7 @@
 		<persistence-unit-defaults>
 			<entity-listeners>
 				<entity-listener
-					class="org.springframework.data.jpa.domain.support.AuditingEntityListener" />
+					class="org.apache.fineract.infrastructure.core.domain.FineractAuditingEntityListener" />
 			</entity-listeners>
 		</persistence-unit-defaults>
 	</persistence-unit-metadata>
