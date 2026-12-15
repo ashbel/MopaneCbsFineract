@@ -18,7 +18,7 @@
  */
 package org.apache.fineract.mopane.whatsapp.service;
 
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
 
 @Component
