@@ -25,6 +25,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
+import org.apache.fineract.infrastructure.core.service.ScrollableQueries;
 import org.apache.fineract.infrastructure.codes.data.CodeValueData;
 import org.apache.fineract.infrastructure.codes.service.CodeValueReadPlatformService;
 import org.apache.fineract.infrastructure.core.domain.JdbcSupport;
@@ -231,7 +232,7 @@ public class LoanRescheduleRequestReadPlatformServiceImpl implements LoanResched
         this.loanRepositoryWrapper.findOneWithNotFoundDetection(loanId);
         final String sql = "select " + this.loanRescheduleRequestRowMapper.schema() + " where lr.loan_id = ?";
 
-        return this.jdbcTemplate.query(sql, this.loanRescheduleRequestRowMapper, new Object[] { loanId });
+        return ScrollableQueries.query(this.jdbcTemplate, sql, this.loanRescheduleRequestRowMapper, new Object[] { loanId });
     }
 
     @Override
@@ -240,7 +241,7 @@ public class LoanRescheduleRequestReadPlatformServiceImpl implements LoanResched
         try {
             final String sql = "select " + this.loanRescheduleRequestRowMapper.schema() + " where lr.id = ?";
 
-            return this.jdbcTemplate.queryForObject(sql, this.loanRescheduleRequestRowMapper, new Object[] { requestId });
+            return ScrollableQueries.queryForObject(this.jdbcTemplate, sql, this.loanRescheduleRequestRowMapper, new Object[] { requestId });
         }
 
         catch (final EmptyResultDataAccessException e) {
@@ -252,7 +253,7 @@ public class LoanRescheduleRequestReadPlatformServiceImpl implements LoanResched
     public List<LoanRescheduleRequestData> readLoanRescheduleRequests(Long loanId, Integer statusEnum) {
         this.loanRepositoryWrapper.findOneWithNotFoundDetection(loanId);
         final String sql = "select " + this.loanRescheduleRequestRowMapper.schema() + " where lr.loan_id = ?" + " and lr.status_enum = ?";
-        return this.jdbcTemplate.query(sql, this.loanRescheduleRequestRowMapper, new Object[] { loanId, statusEnum });
+        return ScrollableQueries.query(this.jdbcTemplate, sql, this.loanRescheduleRequestRowMapper, new Object[] { loanId, statusEnum });
     }
 
     @Override

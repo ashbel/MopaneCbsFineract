@@ -24,6 +24,7 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Collection;
 
+import org.apache.fineract.infrastructure.core.service.ScrollableQueries;
 import org.apache.fineract.accounting.common.AccountingDropdownReadPlatformService;
 import org.apache.fineract.accounting.common.AccountingEnumerations;
 import org.apache.fineract.accounting.glaccount.data.GLAccountData;
@@ -61,13 +62,13 @@ public class TaxReadPlatformServiceImpl implements TaxReadPlatformService {
     @Override
     public Collection<TaxComponentData> retrieveAllTaxComponents() {
         String sql = "select " + this.taxComponentMapper.getSchema();
-        return this.jdbcTemplate.query(sql, this.taxComponentMapper);
+        return ScrollableQueries.query(this.jdbcTemplate, sql, this.taxComponentMapper);
     }
 
     @Override
     public TaxComponentData retrieveTaxComponentData(final Long id) {
         String sql = "select " + this.taxComponentMapper.getSchema() + " where tc.id=?";
-        return this.jdbcTemplate.queryForObject(sql, this.taxComponentMapper, new Object[] { id });
+        return ScrollableQueries.queryForObject(this.jdbcTemplate, sql, this.taxComponentMapper, new Object[] { id });
     }
 
     @Override
@@ -79,13 +80,13 @@ public class TaxReadPlatformServiceImpl implements TaxReadPlatformService {
     @Override
     public Collection<TaxGroupData> retrieveAllTaxGroups() {
         String sql = "select " + this.taxGroupMapper.getSchema();
-        return this.jdbcTemplate.query(sql, this.taxGroupMapper);
+        return ScrollableQueries.query(this.jdbcTemplate, sql, this.taxGroupMapper);
     }
 
     @Override
     public TaxGroupData retrieveTaxGroupData(final Long id) {
         String sql = "select " + this.taxGroupMapper.getSchema() + " where tg.id=?";
-        return this.jdbcTemplate.queryForObject(sql, this.taxGroupMapper, new Object[] { id });
+        return ScrollableQueries.queryForObject(this.jdbcTemplate, sql, this.taxGroupMapper, new Object[] { id });
     }
 
     @Override

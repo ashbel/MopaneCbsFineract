@@ -28,6 +28,7 @@ import java.util.Map;
 
 import jakarta.annotation.PostConstruct;
 
+import org.apache.fineract.infrastructure.core.service.ScrollableQueries;
 import org.apache.fineract.infrastructure.core.domain.JdbcSupport;
 import org.apache.fineract.infrastructure.core.service.RoutingDataSource;
 import org.apache.fineract.infrastructure.core.service.ThreadLocalContextUtil;
@@ -137,7 +138,7 @@ public class LoanArrearsAgingServiceImpl implements LoanArrearsAgingService, Bus
                 Integer.class, loan.getId());
         List<String> updateStatement = new ArrayList<>();
         OriginalScheduleExtractor originalScheduleExtractor = new OriginalScheduleExtractor(loan.getId().toString());
-        Map<Long, List<LoanSchedulePeriodData>> scheduleDate = this.jdbcTemplate.query(originalScheduleExtractor.schema,
+        Map<Long, List<LoanSchedulePeriodData>> scheduleDate = ScrollableQueries.query(this.jdbcTemplate, originalScheduleExtractor.schema,
                 originalScheduleExtractor);
         if (scheduleDate.size() > 0) {
             List<Map<String, Object>> transactions = getLoanSummary(loan.getId(), loan.getLoanSummary());
@@ -213,7 +214,7 @@ public class LoanArrearsAgingServiceImpl implements LoanArrearsAgingService, Bus
             String loanIdsAsString = loanIds.toString();
             loanIdsAsString = loanIdsAsString.substring(1, loanIdsAsString.length() - 1);
             OriginalScheduleExtractor originalScheduleExtractor = new OriginalScheduleExtractor(loanIdsAsString);
-            Map<Long, List<LoanSchedulePeriodData>> scheduleDate = this.jdbcTemplate.query(originalScheduleExtractor.schema,
+            Map<Long, List<LoanSchedulePeriodData>> scheduleDate = ScrollableQueries.query(this.jdbcTemplate, originalScheduleExtractor.schema,
                     originalScheduleExtractor);
 
             List<Map<String, Object>> loanSummary = getLoanSummary(loanIdsAsString);
