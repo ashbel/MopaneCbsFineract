@@ -25,6 +25,7 @@ plugins {
   id 'org.springframework.boot' version '3.4.5'
   id 'io.spring.dependency-management' version '1.1.7'
   id 'org.flywaydb.flyway' version '10.22.0'
+  id 'org.owasp.dependencycheck' version '13.1.0'
 }
 
 description = '''\
@@ -47,6 +48,14 @@ project.ext.springVersion = '6.2.5'
 project.ext.springOauthVersion = '6.4.4'
 project.ext.jerseyVersion = '3.1.10'
 project.ext.springDataJpaVersion = '3.4.5'
+
+/* Versions the Spring Boot BOM manages, overridden here because the managed one is
+   older than what is needed. Without these the BOM silently wins over what a
+   dependency asks for: the AWS SDK requests netty 4.1.126 but got 4.1.119, and
+   activemq-broker 6.1.4 ran against a 6.1.6 client. */
+ext['netty.version'] = '4.1.142.Final'
+ext['activemq.version'] = '6.1.8'
+ext['commons-lang3.version'] = '3.22.0'
 
 project.ext.mysqlUser='root'
 project.ext.mysqlPassword='mysql'
@@ -361,4 +370,30 @@ def qualifyVersionIfNecessary(version) {
 
 springBoot {
     mainClass = 'org.apache.fineract.ServerWithMariaDB4jApplication'
+}
+
+/* Known-vulnerability report for the shipped dependencies (assessment QA-02, SEC-25).
+   Run with ./gradlew dependencyCheckAnalyze; the report lands in build/reports.
+   It reports only and never fails the build, until the existing findings have been
+   triaged. Set NVD_API_KEY to avoid the very slow anonymous NVD download. */
+dependencyCheck {
+    failBuildOnCVSS = 11
+    formats = ['HTML', 'JSON']
+    scanConfigurations = ['runtimeClasspath']
+    outputDirectory = file("${buildDir}/reports/dependency-check")
+    nvd {
+        apiKey = System.getenv('NVD_API_KEY') ?: ''
+    }
+    analyzers {
+        assemblyEnabled = false
+        nodeAudit {
+            enabled = false
+        }
+        retirejs {
+            enabled = false
+        }
+        ossIndex {
+            enabled = false
+        }
+    }
 }
