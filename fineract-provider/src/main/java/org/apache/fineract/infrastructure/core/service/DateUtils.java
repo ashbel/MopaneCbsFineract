@@ -103,6 +103,39 @@ public class DateUtils {
         return date == null ? null : Date.from(date.atStartOfDay(ZoneId.systemDefault()).toInstant());
     }
 
+    /**
+     * The calendar day a {@code java.util.Date} date column holds, read in the server's zone: the same day Joda's
+     * {@code LocalDate.fromDateFields} gives. Handles the {@code java.sql.Date} values JPA loads.
+     */
+    public static java.time.LocalDate toJavaLocalDate(final Date date) {
+        if (date == null) { return null; }
+        if (date instanceof java.sql.Date) { return ((java.sql.Date) date).toLocalDate(); }
+        return java.time.LocalDate.ofInstant(date.toInstant(), ZoneId.systemDefault());
+    }
+
+    /**
+     * Whole months from {@code start} to {@code end}, counted the way Joda's {@code Months.monthsBetween} counts them:
+     * a month ends on the same day-of-month or, when the month is shorter, on its last day. So 31 January to
+     * 29 February is one month here, where {@code ChronoUnit.MONTHS} says none. When {@code end} is before
+     * {@code start} the count is the forward count from {@code end} to {@code start}, negated, as in Joda.
+     */
+    public static int monthsBetween(final java.time.LocalDate start, final java.time.LocalDate end) {
+        if (end.isBefore(start)) { return -monthsBetween(end, start); }
+        long months = java.time.temporal.ChronoUnit.MONTHS.between(start, end);
+        while (!start.plusMonths(months + 1).isAfter(end)) {
+            months++;
+        }
+        return Math.toIntExact(months);
+    }
+
+    /**
+     * Whole years from {@code start} to {@code end}, counted the way Joda's {@code Years.yearsBetween} counts them: see
+     * {@link #monthsBetween(java.time.LocalDate, java.time.LocalDate)}.
+     */
+    public static int yearsBetween(final java.time.LocalDate start, final java.time.LocalDate end) {
+        return monthsBetween(start, end) / 12;
+    }
+
     public static LocalDateTime getLocalDateTimeOfTenant() {
 
         LocalDateTime today = new LocalDateTime();

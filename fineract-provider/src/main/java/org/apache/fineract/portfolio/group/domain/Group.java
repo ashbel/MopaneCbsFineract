@@ -664,7 +664,7 @@ public final class Group extends AbstractPersistableCustom<Long> {
         }
 
         if (getActivationLocalDate() != null) {
-            if (this.office.isOpeningDateAfter(getActivationLocalDate())) {
+            if (this.office.isOpeningDateAfter(DateUtils.toJavaLocalDate(getActivationLocalDate()))) {
                 final String defaultUserMessage = "Activation date cannot be a date before the office opening date.";
                 final ApiParameterError error = ApiParameterError.parameterError(
                         "error.msg.group.activationDate.cannot.be.before.office.activation.date", defaultUserMessage,

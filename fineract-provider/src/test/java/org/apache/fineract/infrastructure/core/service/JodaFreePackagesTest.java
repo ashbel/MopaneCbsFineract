@@ -38,7 +38,8 @@ import org.junit.Test;
  */
 public class JodaFreePackagesTest {
 
-    private static final List<String> MIGRATED = Arrays.asList("organisation/staff");
+    private static final List<String> MIGRATED = Arrays.asList("organisation/staff", "organisation/office", "infrastructure/hooks",
+            "infrastructure/survey", "spm", "adhocquery");
 
     @Test
     public void migratedPackagesDoNotUseJoda() throws IOException {

@@ -25,7 +25,6 @@ import org.apache.fineract.infrastructure.hooks.domain.Hook;
 import org.apache.fineract.infrastructure.hooks.domain.HookRepository;
 import org.apache.fineract.infrastructure.hooks.exception.HookNotFoundException;
 import org.apache.fineract.infrastructure.security.service.PlatformSecurityContext;
-import org.joda.time.LocalDate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.dao.EmptyResultDataAccessException;
@@ -35,6 +34,7 @@ import org.springframework.stereotype.Service;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
 
@@ -141,9 +141,9 @@ public class HookReadPlatformServiceImpl implements HookReadPlatformService {
             final String name = rs.getString("name");
             final String displayname = rs.getString("display_name");
             final boolean isActive = rs.getBoolean("is_active");
-            final LocalDate createdAt = JdbcSupport.getLocalDate(rs,
+            final LocalDate createdAt = JdbcSupport.getJavaLocalDate(rs,
                     "created_date");
-            final LocalDate updatedAt = JdbcSupport.getLocalDate(rs,
+            final LocalDate updatedAt = JdbcSupport.getJavaLocalDate(rs,
                     "lastmodified_date");
             final Long templateId = rs.getLong("ugd_template_id");
             final String templateName = rs.getString("ugd_template_name");
