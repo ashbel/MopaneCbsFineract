@@ -67,6 +67,10 @@ public class ApiErrorMessageArg {
                     dateTime.getMinuteOfHour(), dateTime.getSecondOfMinute(), dateTime.getMillisOfSecond());
         }
         if (value instanceof ReadableInstant) { return ((ReadableInstant) value).getMillis(); }
+        if (value instanceof java.time.LocalDate) {
+            final java.time.LocalDate date = (java.time.LocalDate) value;
+            return Arrays.asList(date.getYear(), date.getMonthValue(), date.getDayOfMonth());
+        }
         return value;
     }
 }

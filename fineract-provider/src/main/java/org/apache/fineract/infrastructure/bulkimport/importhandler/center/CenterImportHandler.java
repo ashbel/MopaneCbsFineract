@@ -217,7 +217,7 @@ public class CenterImportHandler implements ImportHandler {
     }
     private CommandProcessingResult importCenter(int rowIndex,String dateFormat) {
         GsonBuilder gsonBuilder = new GsonBuilder();
-        gsonBuilder.registerTypeAdapter(LocalDate.class, new DateSerializer(dateFormat));
+        DateSerializer.registerOn(gsonBuilder, dateFormat);
         Type groupCollectionType = new TypeToken<Collection<GroupGeneralData>>() {}.getType();
         gsonBuilder.registerTypeAdapter(groupCollectionType,new GroupIdSerializer());
         String payload= gsonBuilder.create().toJson(centers.get(rowIndex));;
@@ -239,7 +239,7 @@ public class CenterImportHandler implements ImportHandler {
         CalendarData calendarData=meetings.get(rowIndex);
         calendarData.setTitle("centers_" + result.getGroupId().toString() + "_CollectionMeeting");
         GsonBuilder gsonBuilder = new GsonBuilder();
-        gsonBuilder.registerTypeAdapter(LocalDate.class, new DateSerializer(dateFormat));
+        DateSerializer.registerOn(gsonBuilder, dateFormat);
         gsonBuilder.registerTypeAdapter(EnumOptionData.class,new EnumOptionDataValueSerializer());
 
         String payload = gsonBuilder.create().toJson(calendarData);

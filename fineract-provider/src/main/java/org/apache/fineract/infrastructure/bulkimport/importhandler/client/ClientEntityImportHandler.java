@@ -180,7 +180,7 @@ public class ClientEntityImportHandler implements ImportHandler {
         String errorMessage = "";
 
         GsonBuilder gsonBuilder = new GsonBuilder();
-        gsonBuilder.registerTypeAdapter(LocalDate.class, new DateSerializer(dateFormat));
+        DateSerializer.registerOn(gsonBuilder, dateFormat);
 
         for (ClientData client: clients) {
             try {

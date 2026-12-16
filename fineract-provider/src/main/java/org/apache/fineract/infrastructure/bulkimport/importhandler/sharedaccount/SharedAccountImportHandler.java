@@ -142,7 +142,7 @@ public class SharedAccountImportHandler implements ImportHandler {
         int errorCount=0;
         String errorMessage="";
         GsonBuilder gsonBuilder = new GsonBuilder();
-        gsonBuilder.registerTypeAdapter(LocalDate.class, new DateSerializer(dateFormat));
+        DateSerializer.registerOn(gsonBuilder, dateFormat);
 
         for (ShareAccountData shareAccountData: shareAccountDataList) {
             try {

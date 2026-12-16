@@ -78,4 +78,16 @@ public class ApiGlobalErrorResponseJsonTest {
 
         assertEquals("[2016,12,1]", json.get("value").toString());
     }
+
+    @Test
+    public void javaTimeDateParameterValueIsWrittenLikeJoda() throws Exception {
+        // Code moved off Joda-Time puts java.time dates in the same places; error bodies must not change shape.
+        ApiParameterError error = ApiParameterError.parameterError("validation.msg.staff.joiningDate.cannot.be.blank",
+                "The parameter joiningDate is mandatory", "joiningDate");
+        error.setValue(java.time.LocalDate.of(2016, 12, 1));
+
+        JsonNode json = this.jerseyLikeMapper.readTree(this.jerseyLikeMapper.writeValueAsString(error));
+
+        assertEquals("[2016,12,1]", json.get("value").toString());
+    }
 }

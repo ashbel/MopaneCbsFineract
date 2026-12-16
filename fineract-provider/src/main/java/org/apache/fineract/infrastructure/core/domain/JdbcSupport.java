@@ -52,6 +52,11 @@ public class JdbcSupport {
         }
         return localDate;
     }
+    public static java.time.LocalDate getJavaLocalDate(final ResultSet rs, final String columnName) throws SQLException {
+        final java.sql.Date dateValue = rs.getDate(columnName);
+        return dateValue == null ? null : dateValue.toLocalDate();
+    }
+
     public static LocalTime getLocalTime(final ResultSet rs, final String columnName) throws SQLException {
         LocalTime localTime = null;
         final Date timeValue = rs.getTime(columnName);

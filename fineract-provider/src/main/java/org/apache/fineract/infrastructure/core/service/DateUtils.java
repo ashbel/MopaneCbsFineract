@@ -20,6 +20,7 @@ package org.apache.fineract.infrastructure.core.service;
 
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -70,6 +71,36 @@ public class DateUtils {
         }
 
         return today;
+    }
+
+    /**
+     * The tenant's today as a {@link java.time.LocalDate}. Code moved off Joda-Time uses this instead of
+     * {@link #getLocalDateOfTenant()}.
+     */
+    public static java.time.LocalDate getJavaLocalDateOfTenant() {
+        return toJavaLocalDate(getLocalDateOfTenant());
+    }
+
+    /**
+     * Converts at a boundary between code still on Joda-Time and code moved to java.time. Remove once Joda is gone.
+     */
+    public static java.time.LocalDate toJavaLocalDate(final LocalDate date) {
+        return date == null ? null : java.time.LocalDate.of(date.getYear(), date.getMonthOfYear(), date.getDayOfMonth());
+    }
+
+    /**
+     * Converts at a boundary between code moved to java.time and code still on Joda-Time. Remove once Joda is gone.
+     */
+    public static LocalDate toJodaLocalDate(final java.time.LocalDate date) {
+        return date == null ? null : new LocalDate(date.getYear(), date.getMonthValue(), date.getDayOfMonth());
+    }
+
+    /**
+     * The start of the given day in the server's zone, as entities with {@code java.util.Date} date columns store it:
+     * the same instant Joda's {@code LocalDate.toDate()} gives.
+     */
+    public static Date toDateAtStartOfDay(final java.time.LocalDate date) {
+        return date == null ? null : Date.from(date.atStartOfDay(ZoneId.systemDefault()).toInstant());
     }
 
     public static LocalDateTime getLocalDateTimeOfTenant() {

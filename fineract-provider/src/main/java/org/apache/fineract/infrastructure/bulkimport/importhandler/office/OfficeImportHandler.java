@@ -87,7 +87,7 @@ public class OfficeImportHandler implements ImportHandler {
     public Count importEntity(String dateFormat) {
         Sheet officeSheet = workbook.getSheet(TemplatePopulateImportConstants.OFFICE_SHEET_NAME);
         GsonBuilder gsonBuilder = new GsonBuilder();
-        gsonBuilder.registerTypeAdapter(LocalDate.class, new DateSerializer(dateFormat));
+        DateSerializer.registerOn(gsonBuilder, dateFormat);
 
         int successCount = 0;
         int errorCount = 0;
