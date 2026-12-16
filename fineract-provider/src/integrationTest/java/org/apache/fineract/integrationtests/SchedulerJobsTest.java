@@ -96,26 +96,11 @@ public class SchedulerJobsTest {
             // Verifying Scheduler Job updation
             Assert.assertEquals("Verifying Scheduler Job Updation", active, changes.get("active"));
 
-            // Executing Scheduler Job
-            this.schedulerJobHelper.runSchedulerJob(this.requestSpec, jobId.toString());
-
-            // Retrieving Scheduler Job by ID
-            schedulerJob = this.schedulerJobHelper.getSchedulerJobById(this.requestSpec, this.responseSpec, jobId.toString());
-            Assert.assertNotNull(schedulerJob);
-
-            // Waiting for Job to complete
-            while ((Boolean) schedulerJob.get("currentlyRunning") == true) {
-                Thread.sleep(15000);
-                schedulerJob = this.schedulerJobHelper.getSchedulerJobById(this.requestSpec, this.responseSpec, jobId.toString());
-                Assert.assertNotNull(schedulerJob);
-                System.out.println("Job is Still Running");
-            }
-            ArrayList<HashMap> jobHistoryData = this.schedulerJobHelper.getSchedulerJobHistory(this.requestSpec, this.responseSpec,
-                    jobId.toString());
+            // Executing Scheduler Job and waiting for this run to be recorded
+            final HashMap lastRun = SchedulerJobHelper.runSchedulerJobAndWait(this.requestSpec, this.responseSpec, jobId.toString());
 
             // Verifying the Status of the Recently executed Scheduler Job
-            Assert.assertEquals("Verifying Last Scheduler Job Status", "success",
-                    jobHistoryData.get(jobHistoryData.size() - 1).get("status"));
+            Assert.assertEquals("Verifying Last Scheduler Job Status", "success", lastRun.get("status"));
         }
 
     }

@@ -106,6 +106,30 @@ public class SchedulerJobHelper {
         return runSchedulerJob;
     }
 
+    /**
+     * Runs a job and waits for that run to be recorded. Checking only "currentlyRunning" right after the trigger
+     * races the job: it may not have started yet, so the history is still empty (or shows the previous run). Wait
+     * until the history has a new entry and the job has stopped running, then return that entry.
+     */
+    public static HashMap runSchedulerJobAndWait(final RequestSpecification requestSpec, final ResponseSpecification responseSpec,
+            final String jobId) throws InterruptedException {
+        final ArrayList before = getSchedulerJobHistory(requestSpec, responseSpec, jobId);
+        final int runsBefore = before == null ? 0 : before.size();
+
+        runSchedulerJob(requestSpec, jobId);
+
+        final long deadline = System.currentTimeMillis() + 10 * 60 * 1000;
+        while (true) {
+            final HashMap job = getSchedulerJobById(requestSpec, responseSpec, jobId);
+            final ArrayList<HashMap> history = getSchedulerJobHistory(requestSpec, responseSpec, jobId);
+            if (!Boolean.TRUE.equals(job.get("currentlyRunning")) && history != null && history.size() > runsBefore) {
+                return history.get(history.size() - 1);
+            }
+            Assert.assertTrue("Job " + jobId + " did not finish within 10 minutes", System.currentTimeMillis() < deadline);
+            Thread.sleep(2000);
+        }
+    }
+
     public void executeJob(String JobName) throws InterruptedException {
         ArrayList<HashMap> allSchedulerJobsData = getAllSchedulerJobs(this.requestSpec, this.responseSpec);
         Assert.assertNotNull(allSchedulerJobsData);
@@ -114,32 +138,15 @@ public class SchedulerJobHelper {
             if (allSchedulerJobsData.get(jobIndex).get("displayName").equals(JobName)) {
                 Integer jobId = (Integer) allSchedulerJobsData.get(jobIndex).get("jobId");
 
-                // Executing Scheduler Job
-                runSchedulerJob(this.requestSpec, jobId.toString());
-
-                // Retrieving Scheduler Job by ID
-                HashMap schedulerJob = getSchedulerJobById(this.requestSpec, this.responseSpec, jobId.toString());
-                Assert.assertNotNull(schedulerJob);
-
-                // Waiting for Job to complete
-                while ((Boolean) schedulerJob.get("currentlyRunning") == true) {
-                    Thread.sleep(15000);
-                    schedulerJob = getSchedulerJobById(this.requestSpec, this.responseSpec, jobId.toString());
-                    Assert.assertNotNull(schedulerJob);
-                    System.out.println("Job is Still Running");
-                }
-
-                ArrayList<HashMap> jobHistoryData = getSchedulerJobHistory(this.requestSpec, this.responseSpec, jobId.toString());
+                // Executing Scheduler Job and waiting for this run to be recorded
+                final HashMap lastRun = runSchedulerJobAndWait(this.requestSpec, this.responseSpec, jobId.toString());
 
                 // print error associated with recent job failure (if any)
-                System.out.println("Job run error message (printed only if the job fails: "
-                        + jobHistoryData.get(jobHistoryData.size() - 1).get("jobRunErrorMessage"));
-                System.out.println("Job failure error log (printed only if the job fails: "
-                        + jobHistoryData.get(jobHistoryData.size() - 1).get("jobRunErrorLog"));
+                System.out.println("Job run error message (printed only if the job fails: " + lastRun.get("jobRunErrorMessage"));
+                System.out.println("Job failure error log (printed only if the job fails: " + lastRun.get("jobRunErrorLog"));
 
                 // Verifying the Status of the Recently executed Scheduler Job
-                Assert.assertEquals("Verifying Last Scheduler Job Status", "success",
-                        jobHistoryData.get(jobHistoryData.size() - 1).get("status"));
+                Assert.assertEquals("Verifying Last Scheduler Job Status", "success", lastRun.get("status"));
 
                 break;
             }
