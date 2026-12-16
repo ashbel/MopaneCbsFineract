@@ -170,7 +170,7 @@ public class EmailCampaign extends AbstractPersistableCustom<Long> {
         if (emailAttachmentFileFormatId!=null) {
             emailAttachmentFileFormat = ScheduledEmailAttachmentFileFormat.instance(emailAttachmentFileFormatId);
         }else{emailAttachmentFileFormat = ScheduledEmailAttachmentFileFormat.instance(2);}
-        LocalDate submittedOnDate = new LocalDate();
+        LocalDate submittedOnDate = DateUtils.getLocalDateOfTenant();
         if (command.hasParameter(EmailCampaignValidator.submittedOnDateParamName)) {
             submittedOnDate = command.localDateValueOfParameterNamed(EmailCampaignValidator.submittedOnDateParamName);
         }
