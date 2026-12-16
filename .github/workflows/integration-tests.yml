@@ -14,6 +14,10 @@ name: Integration tests
 
 on:
   pull_request:
+  # Runs on the integration branch too, so its Gradle cache is saved there for
+  # the PRs into it to restore (see "Set up Gradle").
+  push:
+    branches: [upgrade/java-21]
   workflow_dispatch:
 
 permissions:
@@ -21,7 +25,8 @@ permissions:
 
 concurrency:
   group: integration-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # Only PR runs: a push run cancelled by the next merge would save no cache.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   integration:
@@ -39,8 +44,12 @@ jobs:
           distribution: temurin
           java-version: '21'
 
+      # Saves the Gradle cache on upgrade/java-21 and restores it everywhere else;
+      # see build.yml for why.
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
+        with:
+          cache-read-only: ${{ github.ref != 'refs/heads/upgrade/java-21' }}
 
       # Compiling the integration sources here, outside the report-only test step,
       # means a change that breaks them still fails the job.
