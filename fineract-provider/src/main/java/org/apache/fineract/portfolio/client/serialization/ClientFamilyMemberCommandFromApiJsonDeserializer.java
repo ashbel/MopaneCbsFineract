@@ -284,7 +284,7 @@ public class ClientFamilyMemberCommandFromApiJsonDeserializer
 		
 		if(this.fromApiJsonHelper.extractLocalDateNamed("dateOfBirth", element)!=null)
 		{
-			LocalDateTime currentDate = LocalDateTime.now();
+			LocalDateTime currentDate = DateUtils.getLocalDateTimeOfTenant();
 			
 			final LocalDate dateOfBirth=this.fromApiJsonHelper.extractLocalDateNamed("dateOfBirth", element);
 			baseDataValidator.reset().parameter("dateOfBirth").value(dateOfBirth).validateDateBefore(currentDate.toLocalDate());
