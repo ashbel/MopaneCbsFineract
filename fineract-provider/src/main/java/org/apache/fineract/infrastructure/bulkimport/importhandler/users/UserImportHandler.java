@@ -28,6 +28,7 @@ import org.apache.fineract.infrastructure.bulkimport.constants.UserConstants;
 import org.apache.fineract.infrastructure.bulkimport.data.Count;
 import org.apache.fineract.infrastructure.bulkimport.importhandler.ImportHandler;
 import org.apache.fineract.infrastructure.bulkimport.importhandler.ImportHandlerUtils;
+import org.apache.fineract.infrastructure.bulkimport.importhandler.helper.DateSerializer;
 import org.apache.fineract.infrastructure.core.data.CommandProcessingResult;
 import org.apache.fineract.infrastructure.core.exception.*;
 import org.apache.fineract.useradministration.data.AppUserData;
@@ -106,6 +107,8 @@ public class UserImportHandler implements ImportHandler{
         int errorCount=0;
         String errorMessage="";
         GsonBuilder gsonBuilder=new GsonBuilder();
+        // AppUserData holds StaffData, whose dates are java.time
+        DateSerializer.registerOn(gsonBuilder, dateFormat);
         for (AppUserData user:users){
             try {
                 JsonObject userJsonob=gsonBuilder.create().toJsonTree(user).getAsJsonObject();

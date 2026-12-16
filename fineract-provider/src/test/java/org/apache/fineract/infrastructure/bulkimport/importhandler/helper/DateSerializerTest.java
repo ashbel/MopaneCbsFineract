@@ -33,6 +33,7 @@ import java.util.List;
 import java.util.stream.Stream;
 
 import org.apache.fineract.organisation.staff.data.StaffData;
+import org.apache.fineract.useradministration.data.AppUserData;
 import org.junit.Test;
 
 import com.google.gson.GsonBuilder;
@@ -80,7 +81,10 @@ public class DateSerializerTest {
             files.filter(p -> p.toString().endsWith(".java") && !p.endsWith("DateSerializer.java")).forEach(p -> {
                 try {
                     final String source = new String(Files.readAllBytes(p), StandardCharsets.UTF_8);
-                    if (source.contains("new DateSerializer(") || source.contains("new JavaTimeDateSerializer(")) {
+                    // every import Gson must know both date types, including handlers that register no date
+                    // adapter at all: what a row's data class can reach decides, not what the handler expects
+                    if (source.contains("new DateSerializer(") || source.contains("new JavaTimeDateSerializer(")
+                            || count(source, "new GsonBuilder(") != count(source, "DateSerializer.registerOn(")) {
                         offenders.add(root.relativize(p).toString());
                     }
                 } catch (IOException e) {
@@ -88,6 +92,27 @@ public class DateSerializerTest {
                 }
             });
         }
-        assertTrue("Use DateSerializer.registerOn(gsonBuilder, dateFormat) in: " + offenders, offenders.isEmpty());
+        assertTrue("Call DateSerializer.registerOn(gsonBuilder, dateFormat) on every GsonBuilder in: " + offenders,
+                offenders.isEmpty());
+    }
+
+    @Test
+    public void userImportGsonHandlesStaffDates() {
+        // AppUserData holds a StaffData: a Gson without registerOn cannot even build its serializer
+        DateSerializer.registerOn(new GsonBuilder(), "dd MMMM yyyy").create().getAdapter(AppUserData.class);
+        try {
+            new GsonBuilder().create().getAdapter(AppUserData.class);
+            fail("expected a bare Gson to refuse AppUserData");
+        } catch (JsonIOException expected) {
+            assertTrue(expected.getMessage(), expected.getMessage().contains("java.time.LocalDate"));
+        }
+    }
+
+    private static int count(final String source, final String needle) {
+        int n = 0;
+        for (int i = source.indexOf(needle); i >= 0; i = source.indexOf(needle, i + needle.length())) {
+            n++;
+        }
+        return n;
     }
 }

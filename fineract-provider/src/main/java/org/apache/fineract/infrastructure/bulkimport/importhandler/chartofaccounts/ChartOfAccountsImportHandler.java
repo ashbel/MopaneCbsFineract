@@ -31,6 +31,7 @@ import org.apache.fineract.infrastructure.bulkimport.data.Count;
 import org.apache.fineract.infrastructure.bulkimport.importhandler.ImportHandler;
 import org.apache.fineract.infrastructure.bulkimport.importhandler.ImportHandlerUtils;
 import org.apache.fineract.infrastructure.bulkimport.importhandler.helper.CodeValueDataIdSerializer;
+import org.apache.fineract.infrastructure.bulkimport.importhandler.helper.DateSerializer;
 import org.apache.fineract.infrastructure.bulkimport.importhandler.helper.EnumOptionDataIdSerializer;
 import org.apache.fineract.infrastructure.codes.data.CodeValueData;
 import org.apache.fineract.infrastructure.core.data.CommandProcessingResult;
@@ -60,7 +61,7 @@ public class ChartOfAccountsImportHandler implements ImportHandler {
         this.glAccounts=new ArrayList<>();
         this.workbook=workbook;
         readExcelFile();
-        return importEntity();
+        return importEntity(dateFormat);
     }
 
     public void readExcelFile() {
@@ -105,10 +106,11 @@ public class ChartOfAccountsImportHandler implements ImportHandler {
                 usageEnum,description,tagIdCodeValueData,row.getRowNum());
     }
 
-    public Count importEntity() {
+    public Count importEntity(final String dateFormat) {
         Sheet chartOfAccountsSheet=workbook.getSheet(TemplatePopulateImportConstants.CHART_OF_ACCOUNTS_SHEET_NAME);
 
         GsonBuilder gsonBuilder = new GsonBuilder();
+        DateSerializer.registerOn(gsonBuilder, dateFormat);
         gsonBuilder.registerTypeAdapter(EnumOptionData.class, new EnumOptionDataIdSerializer());
         gsonBuilder.registerTypeAdapter(CodeValueData.class, new CodeValueDataIdSerializer());
         int successCount = 0;
