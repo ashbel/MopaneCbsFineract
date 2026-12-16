@@ -22,6 +22,8 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Set;
 
+import org.apache.fineract.infrastructure.core.api.JavaTimeLocalDateAdapter;
+import org.apache.fineract.infrastructure.core.api.JavaTimeMonthDayAdapter;
 import org.apache.fineract.infrastructure.core.api.JodaDateTimeAdapter;
 import org.apache.fineract.infrastructure.core.api.JodaLocalDateAdapter;
 import org.apache.fineract.infrastructure.core.api.JodaMonthDayAdapter;
@@ -48,6 +50,8 @@ public final class GoogleGsonSerializerHelper {
         builder.registerTypeAdapter(LocalDate.class, new JodaLocalDateAdapter());
         builder.registerTypeAdapter(DateTime.class, new JodaDateTimeAdapter());
         builder.registerTypeAdapter(MonthDay.class, new JodaMonthDayAdapter());
+        builder.registerTypeAdapter(java.time.LocalDate.class, new JavaTimeLocalDateAdapter());
+        builder.registerTypeAdapter(java.time.MonthDay.class, new JavaTimeMonthDayAdapter());
         if (prettyPrint) {
             builder.setPrettyPrinting();
         }
@@ -62,6 +66,8 @@ public final class GoogleGsonSerializerHelper {
         builder.registerTypeAdapter(LocalDate.class, new JodaLocalDateAdapter());
         builder.registerTypeAdapter(DateTime.class, new JodaDateTimeAdapter());
         builder.registerTypeAdapter(MonthDay.class, new JodaMonthDayAdapter());
+        builder.registerTypeAdapter(java.time.LocalDate.class, new JavaTimeLocalDateAdapter());
+        builder.registerTypeAdapter(java.time.MonthDay.class, new JavaTimeMonthDayAdapter());
         if (prettyPrint) {
             builder.setPrettyPrinting();
         }
@@ -93,6 +99,8 @@ public final class GoogleGsonSerializerHelper {
         builder.registerTypeAdapter(LocalDate.class, new JodaLocalDateAdapter());
         builder.registerTypeAdapter(DateTime.class, new JodaDateTimeAdapter());
         builder.registerTypeAdapter(MonthDay.class, new JodaMonthDayAdapter());
+        builder.registerTypeAdapter(java.time.LocalDate.class, new JavaTimeLocalDateAdapter());
+        builder.registerTypeAdapter(java.time.MonthDay.class, new JavaTimeMonthDayAdapter());
         if (prettyPrint) {
             builder.setPrettyPrinting();
         }

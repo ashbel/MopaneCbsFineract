@@ -18,6 +18,7 @@
  */
 package org.apache.fineract.infrastructure.bulkimport.importhandler.helper;
 
+import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonPrimitive;
 import com.google.gson.JsonSerializationContext;
@@ -27,6 +28,17 @@ import org.joda.time.LocalDate;
 import java.lang.reflect.Type;
 
 public class DateSerializer implements JsonSerializer<LocalDate> {
+
+    /**
+     * Registers the import's date format for both Joda-Time and java.time dates. Every import handler's Gson needs
+     * both while modules move to java.time: Gson builds a serializer for every field type it can reach, null or not,
+     * and fails on a java.time type it has no adapter for.
+     */
+    public static GsonBuilder registerOn(final GsonBuilder gsonBuilder, final String dateFormat) {
+        gsonBuilder.registerTypeAdapter(LocalDate.class, new DateSerializer(dateFormat));
+        gsonBuilder.registerTypeAdapter(java.time.LocalDate.class, new JavaTimeDateSerializer(dateFormat));
+        return gsonBuilder;
+    }
 
     private final String dateFormat;
 
