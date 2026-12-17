@@ -104,7 +104,7 @@ public abstract class AbstractWorkbookPopulator implements WorkbookPopulator {
             writeString(officeNameCol, row, office.name().trim().replaceAll("[ )(]", "_"));
             writeDate(activationDateCol, row,
                     "" + office.getOpeningDate().getDayOfMonth() + "/"
-                            + office.getOpeningDate().getMonthOfYear() + "/" + office.getOpeningDate().getYear(),
+                            + office.getOpeningDate().getMonthValue() + "/" + office.getOpeningDate().getYear(),
                     dateCellStyle,dateFormat);
 
             }

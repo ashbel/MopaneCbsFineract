@@ -19,6 +19,7 @@
 package org.apache.fineract.organisation.office.domain;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.Date;
 
 import jakarta.persistence.Column;
@@ -34,8 +35,8 @@ import jakarta.persistence.TemporalType;
 import org.apache.fineract.infrastructure.core.api.JsonCommand;
 import org.apache.fineract.organisation.monetary.domain.MonetaryCurrency;
 import org.apache.fineract.organisation.monetary.domain.Money;
-import org.joda.time.LocalDate;
 import org.apache.fineract.infrastructure.core.domain.AbstractPersistableCustom;
+import org.apache.fineract.infrastructure.core.service.DateUtils;
 
 @Entity
 @Table(name = "m_office_transaction")
@@ -64,7 +65,7 @@ public class OfficeTransaction extends AbstractPersistableCustom<Long> {
 
     public static OfficeTransaction fromJson(final Office fromOffice, final Office toOffice, final Money amount, final JsonCommand command) {
 
-        final LocalDate transactionLocalDate = command.localDateValueOfParameterNamed("transactionDate");
+        final LocalDate transactionLocalDate = command.javaLocalDateValueOfParameterNamed("transactionDate");
         final String description = command.stringValueOfParameterNamed("description");
 
         return new OfficeTransaction(fromOffice, toOffice, transactionLocalDate, amount, description);
@@ -79,7 +80,7 @@ public class OfficeTransaction extends AbstractPersistableCustom<Long> {
         this.from = fromOffice;
         this.to = toOffice;
         if (transactionLocalDate != null) {
-            this.transactionDate = transactionLocalDate.toDate();
+            this.transactionDate = DateUtils.toDateAtStartOfDay(transactionLocalDate);
         }
         this.currency = amount.getCurrency();
         this.transactionAmount = amount.getAmount();

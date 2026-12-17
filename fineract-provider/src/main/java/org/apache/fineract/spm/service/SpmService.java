@@ -26,14 +26,12 @@ import org.apache.fineract.spm.domain.SurveyValidator;
 import org.apache.fineract.spm.exception.SurveyNotFoundException;
 import org.apache.fineract.spm.repository.SurveyRepository;
 import jakarta.persistence.EntityExistsException;
-import org.joda.time.DateTime;
-import org.joda.time.LocalDate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.orm.jpa.JpaSystemException;
 import org.springframework.stereotype.Service;
 
-import java.util.Calendar;
+import java.time.LocalDate;
 import java.util.Date;
 import java.util.List;
 
@@ -85,14 +83,7 @@ public class SpmService {
         if (previousSurvey != null) {
             this.deactivateSurvey(previousSurvey.getId());
         }
-        // set valid from to start of today
-        LocalDate validFrom = DateUtils.getLocalDateOfTenant() ;
-        // set valid to for 100 years
-        Calendar cal = Calendar.getInstance() ;
-        cal.setTime(validFrom.toDate());
-        cal.add(Calendar.YEAR, 100); 
-        survey.setValidFrom(validFrom.toDate());
-        survey.setValidTo(cal.getTime());
+        makeValidFromToday(survey);
         try {
             this.surveyRepository.saveAndFlush(survey);
         } catch (final EntityExistsException dve) {
@@ -127,8 +118,7 @@ public class SpmService {
         this.securityContext.authenticatedUser();
 
         final Survey survey = findById(id);
-        final DateTime dateTime = getStartOfToday().minusMillis(1);
-        survey.setValidTo(dateTime.toDate());
+        survey.setValidTo(new Date(getStartOfToday().getTime() - 1));
 
         this.surveyRepository.save(survey);
     }
@@ -137,19 +127,29 @@ public class SpmService {
         this.securityContext.authenticatedUser();
 
         final Survey survey = findById(id);
-        LocalDate validFrom = DateUtils.getLocalDateOfTenant() ;
-        Calendar cal = Calendar.getInstance() ;
-        cal.setTime(validFrom.toDate());
-        cal.add(Calendar.YEAR, 100);
-        survey.setValidFrom(validFrom.toDate());
-        survey.setValidTo(cal.getTime());
+        makeValidFromToday(survey);
 
         this.surveyRepository.save(survey);
     }
     
     
-    public static DateTime getStartOfToday() {
-        return DateTime.now().withHourOfDay(0).withMinuteOfHour(0).withSecondOfMinute(0).withMillisOfSecond(0);
+    /**
+     * Valid from the start of the tenant's today, for 100 years. A survey being replaced stops one millisecond before
+     * that start (see {@link #deactivateSurvey}), so one of them is always valid.
+     */
+    static void makeValidFromToday(final Survey survey) {
+        final LocalDate validFrom = DateUtils.getJavaLocalDateOfTenant();
+        survey.setValidFrom(DateUtils.toDateAtStartOfDay(validFrom));
+        survey.setValidTo(DateUtils.toDateAtStartOfDay(validFrom.plusYears(100)));
+    }
+
+    /**
+     * The start of the tenant's today, in the server's zone: where {@link #makeValidFromToday} starts a survey. It
+     * used to be the server's own midnight, which in the hours the server's date is behind the tenant's left a day
+     * with no valid survey between the one deactivated and the one that replaced it.
+     */
+    public static Date getStartOfToday() {
+        return DateUtils.toDateAtStartOfDay(DateUtils.getJavaLocalDateOfTenant());
     }
     
     private void handleDataIntegrityIssues(final Throwable realCause, final Exception dve, String key) {

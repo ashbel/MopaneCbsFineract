@@ -20,15 +20,11 @@ package org.apache.fineract.adhocquery.service;
 
 import org.apache.fineract.adhocquery.data.AdHocData;
 import org.apache.fineract.adhocquery.domain.ReportRunFrequency;
+import org.apache.fineract.infrastructure.core.service.DateUtils;
 import org.apache.fineract.infrastructure.core.service.RoutingDataSource;
 import org.apache.fineract.infrastructure.core.service.ThreadLocalContextUtil;
 import org.apache.fineract.infrastructure.jobs.annotation.CronTarget;
 import org.apache.fineract.infrastructure.jobs.service.JobName;
-import org.joda.time.DateTime;
-import org.joda.time.Days;
-import org.joda.time.LocalDate;
-import org.joda.time.Months;
-import org.joda.time.Years;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -36,6 +32,10 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.temporal.ChronoUnit;
 import java.util.Collection;
 import java.util.Date;
 
@@ -66,28 +66,29 @@ public class AdHocScheduledJobRunnerServiceImpl implements AdHocScheduledJobRunn
                 LocalDate next = null;
         	    if (adhoc.getReportRunFrequency() != null) {
                     if (adhoc.getLastRun() != null) {
-                        LocalDate start = adhoc.getLastRun().toLocalDate();
-                        LocalDate end = new DateTime().toLocalDate();
+                        // last_run is the moment of the last run; both days are read in the server's zone.
+                        LocalDate start = LocalDate.ofInstant(adhoc.getLastRun(), ZoneId.systemDefault());
+                        LocalDate end = LocalDate.ofInstant(Instant.now(), ZoneId.systemDefault());
                         switch (ReportRunFrequency.fromId(adhoc.getReportRunFrequency())) {
                             case DAILY:
                                 next = start.plusDays(1);
-                                run = Days.daysBetween(start, end).getDays() >= 1;
+                                run = ChronoUnit.DAYS.between(start, end) >= 1;
                                 break;
                             case WEEKLY:
                                 next = start.plusDays(7);
-                                run = Days.daysBetween(start, end).getDays() >= 7;
+                                run = ChronoUnit.DAYS.between(start, end) >= 7;
                                 break;
                             case MONTHLY:
                                 next = start.plusMonths(1);
-                                run = Months.monthsBetween(start, end).getMonths() >= 1;
+                                run = DateUtils.monthsBetween(start, end) >= 1;
                                 break;
                             case YEARLY:
                                 next = start.plusYears(1);
-                                run = Years.yearsBetween(start, end).getYears() >= 1;
+                                run = DateUtils.yearsBetween(start, end) >= 1;
                                 break;
                             case CUSTOM:
                                 next = start.plusDays((int) (long) adhoc.getReportRunEvery());
-                                run = Days.daysBetween(start, end).getDays() >= adhoc.getReportRunEvery();
+                                run = ChronoUnit.DAYS.between(start, end) >= adhoc.getReportRunEvery();
                                 break;
                             default:
                                 throw new IllegalStateException();

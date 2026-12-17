@@ -19,6 +19,7 @@
 package org.apache.fineract.organisation.office.serialization;
 
 import java.lang.reflect.Type;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
@@ -32,7 +33,6 @@ import org.apache.fineract.infrastructure.core.data.DataValidatorBuilder;
 import org.apache.fineract.infrastructure.core.exception.InvalidJsonException;
 import org.apache.fineract.infrastructure.core.exception.PlatformApiDataValidationException;
 import org.apache.fineract.infrastructure.core.serialization.FromJsonHelper;
-import org.joda.time.LocalDate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -75,7 +75,7 @@ public final class OfficeCommandFromApiJsonDeserializer {
         final String shortCode = this.fromApiJsonHelper.extractStringNamed("shortCode", element);
         baseDataValidator.reset().parameter("shortCode").value(shortCode).notBlank().matchesRegularExpression("^[A-Za-z0-9]{3}$");
 
-        final LocalDate openingDate = this.fromApiJsonHelper.extractLocalDateNamed("openingDate", element);
+        final LocalDate openingDate = this.fromApiJsonHelper.extractJavaLocalDateNamed("openingDate", element);
         baseDataValidator.reset().parameter("openingDate").value(openingDate).notNull();
 
         if (this.fromApiJsonHelper.parameterExists("externalId", element)) {
@@ -113,7 +113,7 @@ public final class OfficeCommandFromApiJsonDeserializer {
         }
 
         if (this.fromApiJsonHelper.parameterExists("openingDate", element)) {
-            final LocalDate openingDate = this.fromApiJsonHelper.extractLocalDateNamed("openingDate", element);
+            final LocalDate openingDate = this.fromApiJsonHelper.extractJavaLocalDateNamed("openingDate", element);
             baseDataValidator.reset().parameter("openingDate").value(openingDate).notNull();
         }
 
