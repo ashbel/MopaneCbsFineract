@@ -18,7 +18,6 @@
  */
 package org.apache.fineract.infrastructure.campaigns.email.service;
 
-import org.joda.time.LocalDate;
 import org.apache.fineract.infrastructure.core.data.EnumOptionData;
 import org.apache.fineract.infrastructure.core.domain.JdbcSupport;
 import org.apache.fineract.infrastructure.core.service.Page;
@@ -39,6 +38,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
+import java.time.LocalDate;
 import java.util.Collection;
 import java.util.Date;
 import java.util.List;
@@ -100,7 +100,7 @@ public class EmailReadPlatformServiceImpl implements EmailReadPlatformService {
             final String campaignName = rs.getString("campaignName");
 
             final Integer statusId = JdbcSupport.getInteger(rs, "statusId");
-            final LocalDate sentDate = JdbcSupport.getLocalDate(rs, "sentDate");
+            final LocalDate sentDate = JdbcSupport.getJavaLocalDate(rs, "sentDate");
             final String errorMessage = rs.getString("errorMessage");
 
             final EnumOptionData status = EmailMessageEnumerations.status(statusId);

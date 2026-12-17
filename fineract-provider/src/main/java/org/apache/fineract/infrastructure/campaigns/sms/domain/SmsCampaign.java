@@ -18,6 +18,8 @@
  */
 package org.apache.fineract.infrastructure.campaigns.sms.domain;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.LinkedHashMap;
@@ -34,7 +36,6 @@ import jakarta.persistence.Temporal;
 import jakarta.persistence.TemporalType;
 import jakarta.persistence.UniqueConstraint;
 
-import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.fineract.infrastructure.campaigns.constants.CampaignType;
 import org.apache.fineract.infrastructure.campaigns.sms.constants.SmsCampaignStatus;
@@ -49,10 +50,6 @@ import org.apache.fineract.infrastructure.dataqueries.domain.Report;
 import org.apache.fineract.portfolio.calendar.domain.CalendarFrequencyType;
 import org.apache.fineract.portfolio.calendar.domain.CalendarWeekDaysType;
 import org.apache.fineract.useradministration.domain.AppUser;
-import org.joda.time.LocalDate;
-import org.joda.time.LocalDateTime;
-import org.joda.time.format.DateTimeFormat;
-import org.joda.time.format.DateTimeFormatter;
 
 @Entity
 @Table(name = "sms_campaign", uniqueConstraints = {@UniqueConstraint(columnNames = { "campaign_name" }, name = "campaign_name_UNIQUE")})
@@ -142,16 +139,11 @@ public class SmsCampaign extends AbstractPersistableCustom<Long> {
         this.paramValue = paramValue;
         this.status = SmsCampaignStatus.PENDING.getValue();
         this.message = message;
-        this.submittedOnDate = submittedOnDate.toDate();
+        this.submittedOnDate = DateUtils.toDateAtStartOfDay(submittedOnDate);
         this.submittedBy = submittedBy;
         this.recurrence = recurrence;
-        LocalDateTime recurrenceStartDate = new LocalDateTime();
         this.isVisible = true;
-        if (localDateTime != null) {
-            this.recurrenceStartDate = localDateTime.toDate();
-        } else {
-            this.recurrenceStartDate = recurrenceStartDate.toDate();
-        }
+        this.recurrenceStartDate = DateUtils.toDate(localDateTime != null ? localDateTime : LocalDateTime.now());
         this.isNotification = isNotification;
     }
 
@@ -172,23 +164,22 @@ public class SmsCampaign extends AbstractPersistableCustom<Long> {
         final String paramValue = command.jsonFragment(SmsCampaignValidator.paramValue);
 
         final String message = command.stringValueOfParameterNamed(SmsCampaignValidator.message);
-        LocalDate submittedOnDate = DateUtils.getLocalDateOfTenant();
+        LocalDate submittedOnDate = DateUtils.getJavaLocalDateOfTenant();
         if (command.hasParameter(SmsCampaignValidator.submittedOnDateParamName)) {
-            submittedOnDate = command.localDateValueOfParameterNamed(SmsCampaignValidator.submittedOnDateParamName);
+            submittedOnDate = command.javaLocalDateValueOfParameterNamed(SmsCampaignValidator.submittedOnDateParamName);
         }
         String recurrence = null;
         
 
-        LocalDateTime recurrenceStartDate = new LocalDateTime();
+        LocalDateTime recurrenceStartDate = LocalDateTime.now();
         if (SmsCampaignTriggerType.fromInt(triggerType.intValue()).isSchedule()) {
             final Locale locale = command.extractLocale();
             String dateTimeFormat = null;
             if (command.hasParameter(SmsCampaignValidator.dateTimeFormat)) {
                 dateTimeFormat = command.stringValueOfParameterNamed(SmsCampaignValidator.dateTimeFormat);
-                final DateTimeFormatter fmt = DateTimeFormat.forPattern(dateTimeFormat).withLocale(locale);
                 if (command.hasParameter(SmsCampaignValidator.recurrenceStartDate)) {
-                    recurrenceStartDate = LocalDateTime.parse(
-                            command.stringValueOfParameterNamed(SmsCampaignValidator.recurrenceStartDate), fmt);
+                    recurrenceStartDate = DateUtils.parseJavaLocalDateTime(
+                            command.stringValueOfParameterNamed(SmsCampaignValidator.recurrenceStartDate), dateTimeFormat, locale);
                 }
                 recurrence = constructRecurrence(command);
             }
@@ -256,42 +247,41 @@ public class SmsCampaign extends AbstractPersistableCustom<Long> {
             final String dateTimeFormatAsInput = command.stringValueOfParameterNamed(SmsCampaignValidator.dateTimeFormat);
             final String localeAsInput = command.locale();
             final Locale locale = command.extractLocale();
-            final DateTimeFormatter fmt = DateTimeFormat.forPattern(dateTimeFormatAsInput).withLocale(locale);
             final String valueAsInput = command.stringValueOfParameterNamed(SmsCampaignValidator.recurrenceStartDate);
             actualChanges.put(SmsCampaignValidator.recurrenceStartDate, valueAsInput);
             actualChanges.put(SmsCampaignValidator.dateFormatParamName, dateFormatAsInput);
             actualChanges.put(SmsCampaignValidator.dateTimeFormat, dateTimeFormatAsInput);
             actualChanges.put(SmsCampaignValidator.localeParamName, localeAsInput);
 
-            final LocalDateTime newValue = LocalDateTime.parse(valueAsInput, fmt);
+            final LocalDateTime newValue = DateUtils.parseJavaLocalDateTime(valueAsInput, dateTimeFormatAsInput, locale);
 
-            this.recurrenceStartDate = newValue.toDate();
+            this.recurrenceStartDate = DateUtils.toDate(newValue);
         }
 
         return actualChanges;
     }
 
-    public void activate(final AppUser currentUser, final DateTimeFormatter formatter, final LocalDate activationLocalDate) {
+    public void activate(final AppUser currentUser, final String dateFormat, final Locale locale, final LocalDate activationLocalDate) {
 
         if (isActive()) {
             // handle errors if already activated
             final String defaultUserMessage = "Cannot activate campaign. Campaign is already active.";
             final ApiParameterError error = ApiParameterError.parameterError("error.msg.campaign.already.active", defaultUserMessage,
-                    SmsCampaignValidator.activationDateParamName, activationLocalDate.toString(formatter));
+                    SmsCampaignValidator.activationDateParamName, DateUtils.formatJavaLocalDate(activationLocalDate, dateFormat, locale));
 
             final List<ApiParameterError> dataValidationErrors = new ArrayList<>();
             dataValidationErrors.add(error);
 
             throw new PlatformApiDataValidationException(dataValidationErrors);
         }
-        this.approvedOnDate = activationLocalDate.toDate();
+        this.approvedOnDate = DateUtils.toDateAtStartOfDay(activationLocalDate);
         this.approvedBy = currentUser;
         this.status = SmsCampaignStatus.ACTIVE.getValue();
 
         validate();
     }
 
-    public void close(final AppUser currentUser, final DateTimeFormatter dateTimeFormatter, final LocalDate closureLocalDate) {
+    public void close(final AppUser currentUser, final LocalDate closureLocalDate) {
         if (isClosed()) {
             // handle errors if already activated
             final String defaultUserMessage = "Cannot close campaign. Campaign already in closed state.";
@@ -308,12 +298,12 @@ public class SmsCampaign extends AbstractPersistableCustom<Long> {
             this.lastTriggerDate = null;
         }
         this.closedBy = currentUser;
-        this.closureDate = closureLocalDate.toDate();
+        this.closureDate = DateUtils.toDateAtStartOfDay(closureLocalDate);
         this.status = SmsCampaignStatus.CLOSED.getValue();
         validateClosureDate();
     }
 
-    public void reactivate(final AppUser currentUser, final DateTimeFormatter dateTimeFormat, final LocalDate reactivateLocalDate) {
+    public void reactivate(final AppUser currentUser, final LocalDate reactivateLocalDate) {
 
         if (!isClosed()) {
             // handle errors if already activated
@@ -327,7 +317,7 @@ public class SmsCampaign extends AbstractPersistableCustom<Long> {
             throw new PlatformApiDataValidationException(dataValidationErrors);
         }
 
-        this.approvedOnDate = reactivateLocalDate.toDate();
+        this.approvedOnDate = DateUtils.toDateAtStartOfDay(reactivateLocalDate);
         this.status = SmsCampaignStatus.ACTIVE.getValue();
         this.approvedBy = currentUser;
         this.closureDate = null;
@@ -464,24 +454,24 @@ public class SmsCampaign extends AbstractPersistableCustom<Long> {
     }
 
     public LocalDate getSubmittedOnDate() {
-        return (LocalDate) ObjectUtils.defaultIfNull(new LocalDate(this.submittedOnDate), null);
+        return DateUtils.toJavaLocalDate(this.submittedOnDate);
 
     }
 
     public LocalDate getClosureDate() {
-        return (LocalDate) ObjectUtils.defaultIfNull(new LocalDate(this.closureDate), null);
+        return DateUtils.toJavaLocalDate(this.closureDate);
     }
 
     public LocalDate getActivationLocalDate() {
         LocalDate activationLocalDate = null;
         if (this.approvedOnDate != null) {
-            activationLocalDate = LocalDate.fromDateFields(this.approvedOnDate);
+            activationLocalDate = DateUtils.toJavaLocalDate(this.approvedOnDate);
         }
         return activationLocalDate;
     }
 
     private boolean isDateInTheFuture(final LocalDate localDate) {
-        return localDate.isAfter(DateUtils.getLocalDateOfTenant());
+        return localDate.isAfter(DateUtils.getJavaLocalDateOfTenant());
     }
 
     public Report getBusinessRuleId() {
@@ -505,11 +495,11 @@ public class SmsCampaign extends AbstractPersistableCustom<Long> {
     }
 
     public LocalDate getRecurrenceStartDate() {
-        return (LocalDate) ObjectUtils.defaultIfNull(new LocalDate(this.recurrenceStartDate), null);
+        return DateUtils.toJavaLocalDate(this.recurrenceStartDate);
     }
 
     public LocalDateTime getRecurrenceStartDateTime() {
-        return (LocalDateTime) ObjectUtils.defaultIfNull(new LocalDateTime(this.recurrenceStartDate), null);
+        return DateUtils.toJavaLocalDateTime(this.recurrenceStartDate);
     }
 
     public void setLastTriggerDate(Date lastTriggerDate) {
@@ -521,7 +511,7 @@ public class SmsCampaign extends AbstractPersistableCustom<Long> {
     }
 
     public LocalDateTime getNextTriggerDate() {
-        return (LocalDateTime) ObjectUtils.defaultIfNull(new LocalDateTime(this.nextTriggerDate), null);
+        return DateUtils.toJavaLocalDateTime(this.nextTriggerDate);
 
     }
 
@@ -530,7 +520,7 @@ public class SmsCampaign extends AbstractPersistableCustom<Long> {
     }
 
     public LocalDate getLastTriggerDate() {
-        return (LocalDate) ObjectUtils.defaultIfNull(new LocalDate(this.lastTriggerDate), null);
+        return DateUtils.toJavaLocalDate(this.lastTriggerDate);
     }
 
     public void updateIsVisible(boolean isVisible) {

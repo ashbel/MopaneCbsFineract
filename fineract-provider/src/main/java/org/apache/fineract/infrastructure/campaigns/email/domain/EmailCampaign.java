@@ -18,12 +18,7 @@
  */
 package org.apache.fineract.infrastructure.campaigns.email.domain;
 
-import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
-import org.joda.time.LocalDate;
-import org.joda.time.LocalDateTime;
-import org.joda.time.format.DateTimeFormat;
-import org.joda.time.format.DateTimeFormatter;
 import org.apache.fineract.infrastructure.core.api.JsonCommand;
 import org.apache.fineract.infrastructure.core.data.ApiParameterError;
 import org.apache.fineract.infrastructure.core.exception.PlatformApiDataValidationException;
@@ -37,6 +32,8 @@ import org.apache.fineract.infrastructure.core.domain.AbstractPersistableCustom;
 
 import jakarta.persistence.*;
 import java.security.InvalidParameterException;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.*;
 
 @Entity
@@ -143,16 +140,11 @@ public class EmailCampaign extends AbstractPersistableCustom<Long> {
         this.emailAttachmentFileFormat = emailAttachmentFileFormat.getValue();
         this.stretchyReport = stretchyReport;
         this.stretchyReportParamMap = stretchyReportParamMap;
-        this.submittedOnDate = submittedOnDate.toDate();
+        this.submittedOnDate = DateUtils.toDateAtStartOfDay(submittedOnDate);
         this.submittedBy = submittedBy;
         this.recurrence = recurrence;
-        LocalDateTime recurrenceStartDate = new LocalDateTime();
         this.isVisible = true;
-        if(localDateTime != null){
-            this.recurrenceStartDate = localDateTime.toDate();
-        }else{
-            this.recurrenceStartDate = recurrenceStartDate.toDate();
-        }
+        this.recurrenceStartDate = DateUtils.toDate(localDateTime != null ? localDateTime : LocalDateTime.now());
 
     }
 
@@ -170,19 +162,19 @@ public class EmailCampaign extends AbstractPersistableCustom<Long> {
         if (emailAttachmentFileFormatId!=null) {
             emailAttachmentFileFormat = ScheduledEmailAttachmentFileFormat.instance(emailAttachmentFileFormatId);
         }else{emailAttachmentFileFormat = ScheduledEmailAttachmentFileFormat.instance(2);}
-        LocalDate submittedOnDate = DateUtils.getLocalDateOfTenant();
+        LocalDate submittedOnDate = DateUtils.getJavaLocalDateOfTenant();
         if (command.hasParameter(EmailCampaignValidator.submittedOnDateParamName)) {
-            submittedOnDate = command.localDateValueOfParameterNamed(EmailCampaignValidator.submittedOnDateParamName);
+            submittedOnDate = command.javaLocalDateValueOfParameterNamed(EmailCampaignValidator.submittedOnDateParamName);
         }
 
         final String recurrence   = command.stringValueOfParameterNamed(EmailCampaignValidator.recurrenceParamName);
         final Locale locale = command.extractLocale();
-        final  DateTimeFormatter fmt = DateTimeFormat.forPattern(command.dateFormat()).withLocale(locale);
 
-        LocalDateTime recurrenceStartDate = new  LocalDateTime();
+        LocalDateTime recurrenceStartDate = LocalDateTime.now();
         if(EmailCampaignType.fromInt(campaignType.intValue()).isSchedule()) {
             if(command.hasParameter(EmailCampaignValidator.recurrenceStartDate)){
-                recurrenceStartDate = LocalDateTime.parse(command.stringValueOfParameterNamed(EmailCampaignValidator.recurrenceStartDate),fmt);
+                recurrenceStartDate = DateUtils.parseJavaLocalDateTime(command.stringValueOfParameterNamed(EmailCampaignValidator.recurrenceStartDate),
+                        command.dateFormat(), locale);
             }
         } else{recurrenceStartDate = null;}
 
@@ -227,44 +219,43 @@ public class EmailCampaign extends AbstractPersistableCustom<Long> {
         final String dateFormatAsInput = command.dateFormat();
         final String localeAsInput = command.locale();
         final Locale locale = command.extractLocale();
-        final  DateTimeFormatter fmt = DateTimeFormat.forPattern(command.dateFormat()).withLocale(locale);
 
-        if (command.isChangeInLocalDateParameterNamed(EmailCampaignValidator.recurrenceStartDate, getRecurrenceStartDate())) {
+        if (command.isChangeInDateParameterNamed(EmailCampaignValidator.recurrenceStartDate, this.recurrenceStartDate)) {
             final String valueAsInput = command.stringValueOfParameterNamed(EmailCampaignValidator.recurrenceStartDate);
             actualChanges.put(EmailCampaignValidator.recurrenceStartDate, valueAsInput);
             actualChanges.put(ClientApiConstants.dateFormatParamName, dateFormatAsInput);
             actualChanges.put(ClientApiConstants.localeParamName, localeAsInput);
 
-            final LocalDateTime newValue =  LocalDateTime.parse(valueAsInput, fmt);
+            final LocalDateTime newValue = DateUtils.parseJavaLocalDateTime(valueAsInput, dateFormatAsInput, locale);
 
-            this.recurrenceStartDate = newValue.toDate();
+            this.recurrenceStartDate = DateUtils.toDate(newValue);
         }
 
         return actualChanges;
     }
 
 
-    public void activate(final AppUser currentUser, final DateTimeFormatter formatter, final LocalDate activationLocalDate){
+    public void activate(final AppUser currentUser, final String dateFormat, final Locale locale, final LocalDate activationLocalDate){
 
         if(isActive()){
             //handle errors if already activated
             final String defaultUserMessage = "Cannot activate campaign. Campaign is already active.";
             final ApiParameterError error = ApiParameterError.parameterError("error.msg.campaign.already.active", defaultUserMessage,
-                    EmailCampaignValidator.activationDateParamName, activationLocalDate.toString(formatter));
+                    EmailCampaignValidator.activationDateParamName, DateUtils.formatJavaLocalDate(activationLocalDate, dateFormat, locale));
 
             final List<ApiParameterError> dataValidationErrors = new ArrayList<ApiParameterError>();
             dataValidationErrors.add(error);
 
             throw new PlatformApiDataValidationException(dataValidationErrors);
         }
-        this.approvedOnDate = activationLocalDate.toDate();
+        this.approvedOnDate = DateUtils.toDateAtStartOfDay(activationLocalDate);
         this.approvedBy = currentUser;
         this.status = EmailCampaignStatus.ACTIVE.getValue();
 
        validate();
     }
 
-    public void close(final AppUser currentUser,final DateTimeFormatter dateTimeFormatter, final LocalDate closureLocalDate){
+    public void close(final AppUser currentUser, final LocalDate closureLocalDate){
         if(isClosed()){
             //handle errors if already activated
             final String defaultUserMessage = "Cannot close campaign. Campaign already in closed state.";
@@ -281,12 +272,12 @@ public class EmailCampaign extends AbstractPersistableCustom<Long> {
             this.lastTriggerDate = null;
         }
         this.closedBy = currentUser;
-        this.closureDate = closureLocalDate.toDate();
+        this.closureDate = DateUtils.toDateAtStartOfDay(closureLocalDate);
         this.status     = EmailCampaignStatus.CLOSED.getValue();
         validateClosureDate();
     }
 
-    public void reactivate(final AppUser currentUser, final DateTimeFormatter dateTimeFormat,final LocalDate reactivateLocalDate){
+    public void reactivate(final AppUser currentUser, final LocalDate reactivateLocalDate){
 
         if(!isClosed()){
             //handle errors if already activated
@@ -300,7 +291,7 @@ public class EmailCampaign extends AbstractPersistableCustom<Long> {
             throw new PlatformApiDataValidationException(dataValidationErrors);
         }
 
-        this.approvedOnDate = reactivateLocalDate.toDate();
+        this.approvedOnDate = DateUtils.toDateAtStartOfDay(reactivateLocalDate);
         this.status  = EmailCampaignStatus.ACTIVE.getValue();
         this.approvedBy =currentUser;
         this.closureDate = null;
@@ -436,22 +427,22 @@ public class EmailCampaign extends AbstractPersistableCustom<Long> {
     }
 
     public LocalDate getSubmittedOnDate() {
-        return (LocalDate) ObjectUtils.defaultIfNull(new LocalDate(this.submittedOnDate), null);
+        return DateUtils.toJavaLocalDate(this.submittedOnDate);
 
     }
     public LocalDate getClosureDate() {
-        return (LocalDate) ObjectUtils.defaultIfNull(new LocalDate(this.closureDate), null);
+        return DateUtils.toJavaLocalDate(this.closureDate);
     }
 
     public LocalDate getActivationLocalDate() {
         LocalDate activationLocalDate = null;
         if (this.approvedOnDate != null) {
-            activationLocalDate = LocalDate.fromDateFields(this.approvedOnDate);
+            activationLocalDate = DateUtils.toJavaLocalDate(this.approvedOnDate);
         }
         return activationLocalDate;
     }
     private boolean isDateInTheFuture(final LocalDate localDate) {
-        return localDate.isAfter(DateUtils.getLocalDateOfTenant());
+        return localDate.isAfter(DateUtils.getJavaLocalDateOfTenant());
     }
 
     public Report getBusinessRuleId() {
@@ -477,10 +468,10 @@ public class EmailCampaign extends AbstractPersistableCustom<Long> {
     }
 
     public LocalDate getRecurrenceStartDate() {
-        return (LocalDate) ObjectUtils.defaultIfNull(new LocalDate(this.recurrenceStartDate), null);
+        return DateUtils.toJavaLocalDate(this.recurrenceStartDate);
     }
     public LocalDateTime getRecurrenceStartDateTime() {
-        return (LocalDateTime) ObjectUtils.defaultIfNull(new LocalDateTime(this.recurrenceStartDate), null);
+        return DateUtils.toJavaLocalDateTime(this.recurrenceStartDate);
     }
 
 
@@ -494,7 +485,7 @@ public class EmailCampaign extends AbstractPersistableCustom<Long> {
     }
 
     public LocalDateTime getNextTriggerDate() {
-        return (LocalDateTime) ObjectUtils.defaultIfNull(new LocalDateTime(this.nextTriggerDate), null);
+        return DateUtils.toJavaLocalDateTime(this.nextTriggerDate);
 
     }
 
@@ -503,7 +494,7 @@ public class EmailCampaign extends AbstractPersistableCustom<Long> {
     }
 
     public LocalDate getLastTriggerDate() {
-        return (LocalDate) ObjectUtils.defaultIfNull(new LocalDate(this.lastTriggerDate), null);
+        return DateUtils.toJavaLocalDate(this.lastTriggerDate);
     }
 
     public void updateIsVisible(boolean isVisible) {

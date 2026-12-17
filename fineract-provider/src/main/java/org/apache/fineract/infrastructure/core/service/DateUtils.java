@@ -24,6 +24,7 @@ import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 import java.util.TimeZone;
 
 import org.apache.fineract.infrastructure.core.data.ApiParameterError;
@@ -153,6 +154,42 @@ public class DateUtils {
      */
     public static int yearsBetween(final java.time.LocalDate start, final java.time.LocalDate end) {
         return monthsBetween(start, end) / 12;
+    }
+
+    /**
+     * The wall-clock time a {@code java.util.Date} date-time column holds, read in the server's zone: the same time
+     * Joda's {@code new LocalDateTime(date)} gives. Handles the {@code java.sql.Timestamp} values JPA loads.
+     */
+    public static java.time.LocalDateTime toJavaLocalDateTime(final Date date) {
+        return date == null ? null
+                : java.time.LocalDateTime.ofInstant(java.time.Instant.ofEpochMilli(date.getTime()), ZoneId.systemDefault());
+    }
+
+    /**
+     * The {@code java.util.Date} that stores the given wall-clock time in the server's zone: the same instant Joda's
+     * {@code LocalDateTime.toDate()} gives.
+     */
+    public static Date toDate(final java.time.LocalDateTime dateTime) {
+        return dateTime == null ? null : Date.from(dateTime.atZone(ZoneId.systemDefault()).toInstant());
+    }
+
+    /**
+     * Parses a date-time the user typed, with the user's Joda-style pattern ({@code dateFormat} or
+     * {@code dateTimeFormat}) and locale. Joda reads one-digit days and hours where the pattern has two, which
+     * java.time does not, so the parsing stays with Joda until Joda is removed. Throws
+     * {@link IllegalArgumentException} for text that does not match, as Joda did.
+     */
+    public static java.time.LocalDateTime parseJavaLocalDateTime(final String text, final String pattern, final Locale locale) {
+        final LocalDateTime dateTime = LocalDateTime.parse(text, DateTimeFormat.forPattern(pattern).withLocale(locale));
+        return toJavaLocalDateTime(dateTime);
+    }
+
+    /**
+     * Formats a date with the user's Joda-style pattern and locale, for echoing a date back in a message: see
+     * {@link #parseJavaLocalDateTime(String, String, Locale)}.
+     */
+    public static String formatJavaLocalDate(final java.time.LocalDate date, final String pattern, final Locale locale) {
+        return toJodaLocalDate(date).toString(DateTimeFormat.forPattern(pattern).withLocale(locale));
     }
 
     public static LocalDateTime getLocalDateTimeOfTenant() {

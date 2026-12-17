@@ -69,6 +69,16 @@ public class CalendarUtils {
         return nextDate;
     }
 
+    /**
+     * {@link #getNextRecurringDate(String, LocalDate, LocalDate)} for callers moved to java.time. Remove once this
+     * class is on java.time.
+     */
+    public static java.time.LocalDate getNextRecurringDate(final String recurringRule, final java.time.LocalDate seedDate,
+            final java.time.LocalDate startDate) {
+        return DateUtils.toJavaLocalDate(
+                getNextRecurringDate(recurringRule, DateUtils.toJodaLocalDate(seedDate), DateUtils.toJodaLocalDate(startDate)));
+    }
+
     public static LocalDate adjustDate(final LocalDate date, final LocalDate seedDate, final PeriodFrequencyType frequencyType) {
         LocalDate adjustedVal = date;
         if (frequencyType.isMonthly() && seedDate.getDayOfMonth() > 28) {

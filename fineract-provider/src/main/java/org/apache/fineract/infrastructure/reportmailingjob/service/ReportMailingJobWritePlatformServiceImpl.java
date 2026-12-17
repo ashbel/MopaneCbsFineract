@@ -22,6 +22,9 @@ import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.Map;
@@ -60,10 +63,6 @@ import org.apache.fineract.infrastructure.reportmailingjob.validation.ReportMail
 import org.apache.fineract.infrastructure.security.service.PlatformSecurityContext;
 import org.apache.fineract.portfolio.calendar.service.CalendarUtils;
 import org.apache.fineract.useradministration.domain.AppUser;
-import org.joda.time.DateTime;
-import org.joda.time.LocalDate;
-import org.joda.time.format.DateTimeFormat;
-import org.joda.time.format.DateTimeFormatter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -86,7 +85,6 @@ public class ReportMailingJobWritePlatformServiceImpl implements ReportMailingJo
     private final ReadReportingService readReportingService;
     private final ReportingProcessServiceProvider reportingProcessServiceProvider;
     private final ReportMailingJobRunHistoryRepository reportMailingJobRunHistoryRepository;
-    private final static String DATETIME_FORMAT = "yyyy-MM-dd HH:mm:ss";
     
     @Autowired
     public ReportMailingJobWritePlatformServiceImpl(final ReportRepositoryWrapper reportRepositoryWrapper, 
@@ -153,7 +151,7 @@ public class ReportMailingJobWritePlatformServiceImpl implements ReportMailingJo
             final String recurrence = reportMailingJob.getRecurrence();
             
             // get the next run DateTime from the ReportMailingJob entity
-            DateTime nextRunDateTime = reportMailingJob.getNextRunDateTime();
+            LocalDateTime nextRunDateTime = reportMailingJob.getNextRunDateTime();
             
             // check if the stretchy report id was updated
             if (changes.containsKey(ReportMailingJobConstants.STRETCHY_REPORT_ID_PARAM_NAME)) {
@@ -170,7 +168,7 @@ public class ReportMailingJobWritePlatformServiceImpl implements ReportMailingJo
                 // go ahead if the recurrence is not null
                 if (StringUtils.isNotBlank(recurrence)) {
                     // set the start DateTime to the current tenant date time
-                    DateTime startDateTime = DateUtils.getLocalDateTimeOfTenant().toDateTime();
+                    LocalDateTime startDateTime = DateUtils.getJavaLocalDateTimeOfTenant();
                     
                     // check if the start DateTime was updated
                     if (changes.containsKey(ReportMailingJobConstants.START_DATE_TIME_PARAM_NAME)) {
@@ -181,7 +179,7 @@ public class ReportMailingJobWritePlatformServiceImpl implements ReportMailingJo
                     startDateTime = reportMailingJob.getStartDateTime();
                     
                     // get the next recurring DateTime
-                    final DateTime nextRecurringDateTime = this.createNextRecurringDateTime(recurrence, startDateTime);
+                    final LocalDateTime nextRecurringDateTime = this.createNextRecurringDateTime(recurrence, startDateTime);
                     
                     // update the next run time property
                     reportMailingJob.updateNextRunDateTime(nextRecurringDateTime);
@@ -194,10 +192,10 @@ public class ReportMailingJobWritePlatformServiceImpl implements ReportMailingJo
             }
             
             if (changes.containsKey(ReportMailingJobConstants.START_DATE_TIME_PARAM_NAME)) {
-                final DateTime startDateTime = reportMailingJob.getStartDateTime();
+                final LocalDateTime startDateTime = reportMailingJob.getStartDateTime();
                 
                 // initially set the next recurring date time to the new start date time
-                DateTime nextRecurringDateTime = startDateTime;
+                LocalDateTime nextRecurringDateTime = startDateTime;
                 
                 // ensure that the recurrence pattern string is not empty
                 if (StringUtils.isNotBlank(recurrence)) {
@@ -248,8 +246,8 @@ public class ReportMailingJobWritePlatformServiceImpl implements ReportMailingJo
         
         for (ReportMailingJob reportMailingJob : reportMailingJobCollection) {
             // get the tenant's date as a DateTime object
-            final DateTime localDateTimeOftenant = DateUtils.getLocalDateTimeOfTenant().toDateTime();
-            final DateTime nextRunDateTime = reportMailingJob.getNextRunDateTime();
+            final LocalDateTime localDateTimeOftenant = DateUtils.getJavaLocalDateTimeOfTenant();
+            final LocalDateTime nextRunDateTime = reportMailingJob.getNextRunDateTime();
             
             if (nextRunDateTime != null && nextRunDateTime.isBefore(localDateTimeOftenant)) {
                 // get the emailAttachmentFileFormat enum object
@@ -304,9 +302,9 @@ public class ReportMailingJobWritePlatformServiceImpl implements ReportMailingJo
      * 
      **/
     private void updateReportMailingJobAfterJobExecution(final ReportMailingJob reportMailingJob, final StringBuilder errorLog, 
-            final DateTime jobStartDateTime) {
+            final LocalDateTime jobStartDateTime) {
         final String recurrence = reportMailingJob.getRecurrence();
-        final DateTime nextRunDateTime = reportMailingJob.getNextRunDateTime();
+        final LocalDateTime nextRunDateTime = reportMailingJob.getNextRunDateTime();
         ReportMailingJobPreviousRunStatus reportMailingJobPreviousRunStatus = ReportMailingJobPreviousRunStatus.SUCCESS;
         
         reportMailingJob.updatePreviousRunErrorLog(null);
@@ -328,7 +326,7 @@ public class ReportMailingJobWritePlatformServiceImpl implements ReportMailingJo
             // job will only run once, no next run time
             reportMailingJob.updateNextRunDateTime(null);
         } else if (nextRunDateTime != null) {
-            final DateTime nextRecurringDateTime = this.createNextRecurringDateTime(recurrence, nextRunDateTime);
+            final LocalDateTime nextRecurringDateTime = this.createNextRecurringDateTime(recurrence, nextRunDateTime);
             
             // finally update the next run date time property
             reportMailingJob.updateNextRunDateTime(nextRecurringDateTime);
@@ -349,19 +347,16 @@ public class ReportMailingJobWritePlatformServiceImpl implements ReportMailingJo
      * @param startDateTime
      * @return DateTime object
      */
-    private DateTime createNextRecurringDateTime(final String recurrencePattern, final DateTime startDateTime) {
-        DateTime nextRecurringDateTime = null;
+    private LocalDateTime createNextRecurringDateTime(final String recurrencePattern, final LocalDateTime startDateTime) {
+        LocalDateTime nextRecurringDateTime = null;
         
         // the recurrence pattern/rule cannot be empty
         if (StringUtils.isNotBlank(recurrencePattern) && startDateTime != null) {
-            final LocalDate nextDayLocalDate = startDateTime.plus(1).toLocalDate();
+            // one millisecond on, as before: the next occurrence after the start, which may be the same day
+            final LocalDate nextDayLocalDate = startDateTime.plus(1, ChronoUnit.MILLIS).toLocalDate();
             final LocalDate nextRecurringLocalDate = CalendarUtils.getNextRecurringDate(recurrencePattern, startDateTime.toLocalDate(), 
                     nextDayLocalDate);
-            final String nextDateTimeString = nextRecurringLocalDate + " " + startDateTime.getHourOfDay() + ":" + startDateTime.getMinuteOfHour() 
-                    + ":" + startDateTime.getSecondOfMinute();
-            final DateTimeFormatter dateTimeFormatter = DateTimeFormat.forPattern(DATETIME_FORMAT);
-            
-            nextRecurringDateTime = DateTime.parse(nextDateTimeString, dateTimeFormatter);
+            nextRecurringDateTime = LocalDateTime.of(nextRecurringLocalDate, startDateTime.toLocalTime().withNano(0));
         }
         
         return nextRecurringDateTime;
@@ -377,8 +372,8 @@ public class ReportMailingJobWritePlatformServiceImpl implements ReportMailingJo
      * 
      **/
     private void createReportMailingJobRunHistroryAfterJobExecution(final ReportMailingJob reportMailingJob, final StringBuilder errorLog, 
-            final DateTime jobStartDateTime, final String jobRunStatus) {
-        final DateTime jobEndDateTime = DateUtils.getLocalDateTimeOfTenant().toDateTime();
+            final LocalDateTime jobStartDateTime, final String jobRunStatus) {
+        final LocalDateTime jobEndDateTime = DateUtils.getJavaLocalDateTimeOfTenant();
         final String errorLogToString = (errorLog != null) ? errorLog.toString() : null;
         final ReportMailingJobRunHistory reportMailingJobRunHistory = ReportMailingJobRunHistory.newInstance(reportMailingJob, jobStartDateTime, 
                 jobEndDateTime, jobRunStatus, null, errorLogToString);
