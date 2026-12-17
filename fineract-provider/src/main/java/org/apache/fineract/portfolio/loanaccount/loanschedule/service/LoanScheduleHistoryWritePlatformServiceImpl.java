@@ -74,7 +74,7 @@ public class LoanScheduleHistoryWritePlatformServiceImpl implements LoanSchedule
 
             Date createdOnDate = null;
             if (repaymentScheduleInstallment.getCreatedDate() != null) {
-                createdOnDate = repaymentScheduleInstallment.getCreatedDate().toDate();
+                createdOnDate = Date.from(repaymentScheduleInstallment.getCreatedDate());
             }
 
             final AppUser createdByUser = repaymentScheduleInstallment.getCreatedBy();
@@ -83,7 +83,7 @@ public class LoanScheduleHistoryWritePlatformServiceImpl implements LoanSchedule
             Date lastModifiedOnDate = null;
 
             if (repaymentScheduleInstallment.getLastModifiedDate() != null) {
-                lastModifiedOnDate = repaymentScheduleInstallment.getLastModifiedDate().toDate();
+                lastModifiedOnDate = Date.from(repaymentScheduleInstallment.getLastModifiedDate());
             }
 
             LoanRepaymentScheduleHistory loanRepaymentScheduleHistory = LoanRepaymentScheduleHistory.instance(loan, loanRescheduleRequest,

@@ -34,6 +34,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
+import org.apache.fineract.integrationtests.common.ClientHelper;
 import org.apache.fineract.integrationtests.common.OfficeHelper;
 import org.apache.fineract.integrationtests.common.SchedulerJobHelper;
 import org.apache.fineract.integrationtests.common.Utils;
@@ -53,7 +54,7 @@ import io.restassured.specification.ResponseSpecification;
 
 /**
  * Dates of the modules moved from Joda-Time to java.time, as clients see them: offices, ad hoc queries, tellers and
- * cashiers, data tables, provisioning entries, SMS and email campaigns and report mailing jobs. Dates must still come out as {@code [year, month, day]} and timestamps
+ * cashiers, data tables, provisioning entries, SMS and email campaigns, report mailing jobs and the audit columns of JPA entities. Dates must still come out as {@code [year, month, day]} and timestamps
  * as epoch milliseconds, exactly as before.
  */
 @SuppressWarnings({ "rawtypes", "unchecked" })
@@ -134,6 +135,36 @@ public class MigratedModuleDatesIntegrationTest {
         // MySQL keeps whole seconds; allow for that and for clock drift between test and server
         final long millis = ((Number) createdOn).longValue();
         assertTrue("createdOn " + millis + " not near " + before, Math.abs(millis - before) < 10 * 60 * 1000L);
+    }
+
+    /**
+     * Notes are one of the entities whose audit columns the JPA listener fills in (AbstractAuditableCustom). The
+     * timestamps must stay real instants in epoch milliseconds, and an update must move only the modified time.
+     */
+    @Test
+    public void auditTimestampsAreFilledInOnCreateAndUpdate() throws InterruptedException {
+        final Integer clientId = ClientHelper.createClient(this.requestSpec, this.responseSpec);
+        final String notes = "/fineract-provider/api/v1/clients/" + clientId + "/notes";
+        final long before = System.currentTimeMillis();
+        final Integer noteId = Utils.performServerPost(this.requestSpec, this.responseSpec, notes + "?" + Utils.TENANT_IDENTIFIER,
+                "{\"note\":\"audit create\"}", "resourceId");
+        final Map created = Utils.performServerGet(this.requestSpec, this.responseSpec,
+                notes + "/" + noteId + "?" + Utils.TENANT_IDENTIFIER, "");
+        final long createdOn = ((Number) created.get("createdOn")).longValue();
+        assertEquals(createdOn, ((Number) created.get("updatedOn")).longValue());
+        assertEquals("mifos", created.get("createdByUsername"));
+        assertEquals("mifos", created.get("updatedByUsername"));
+        // MySQL keeps whole seconds; allow for that and for clock drift between test and server
+        assertTrue("createdOn " + createdOn + " not near " + before, Math.abs(createdOn - before) < 10 * 60 * 1000L);
+
+        Thread.sleep(1100);
+        Utils.performServerPut(this.requestSpec, this.responseSpec, notes + "/" + noteId + "?" + Utils.TENANT_IDENTIFIER,
+                "{\"note\":\"audit update\"}", "changes");
+        final Map updated = Utils.performServerGet(this.requestSpec, this.responseSpec,
+                notes + "/" + noteId + "?" + Utils.TENANT_IDENTIFIER, "");
+        assertEquals(createdOn, ((Number) updated.get("createdOn")).longValue());
+        final long updatedOn = ((Number) updated.get("updatedOn")).longValue();
+        assertTrue("updatedOn " + updatedOn + " should be after " + createdOn, updatedOn >= createdOn + 1000);
     }
 
     @Test

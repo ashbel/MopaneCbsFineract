@@ -34,13 +34,15 @@ import org.junit.Test;
 
 /**
  * Joda-Time is being replaced with java.time one package at a time (assessment section 14.3). Once a package has moved,
- * it must not use Joda again. Add a package here when it moves.
+ * it must not use Joda again. Add a package (or a single file, for a package that is only partly moved) here when it moves.
  */
 public class JodaFreePackagesTest {
 
     private static final List<String> MIGRATED = Arrays.asList("organisation/staff", "organisation/office", "infrastructure/hooks",
             "infrastructure/survey", "spm", "adhocquery", "organisation/teller", "infrastructure/dataqueries",
-            "accounting/provisioning", "infrastructure/campaigns", "infrastructure/reportmailingjob");
+            "accounting/provisioning", "infrastructure/campaigns", "infrastructure/reportmailingjob",
+            "organisation/provisioning", "infrastructure/core/domain/AbstractAuditableCustom.java",
+            "infrastructure/core/domain/FineractAuditingEntityListener.java");
 
     @Test
     public void migratedPackagesDoNotUseJoda() throws IOException {
@@ -50,7 +52,7 @@ public class JodaFreePackagesTest {
         final List<String> offenders = new ArrayList<>();
         for (final String pkg : MIGRATED) {
             final Path dir = root.resolve(pkg);
-            assertTrue("no such package: " + pkg, Files.isDirectory(dir));
+            assertTrue("no such package or file: " + pkg, Files.exists(dir));
             try (Stream<Path> files = Files.walk(dir)) {
                 files.filter(p -> p.toString().endsWith(".java")).forEach(p -> {
                     try {

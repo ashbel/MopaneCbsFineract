@@ -18,6 +18,7 @@
  */
 package org.apache.fineract.organisation.provisioning.domain;
 
+import java.time.Instant;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -39,7 +40,6 @@ import org.apache.fineract.organisation.provisioning.constants.ProvisioningCrite
 import org.apache.fineract.organisation.provisioning.data.ProvisioningCriteriaDefinitionData;
 import org.apache.fineract.portfolio.loanproduct.domain.LoanProduct;
 import org.apache.fineract.useradministration.domain.AppUser;
-import org.joda.time.DateTime;
 
 @Entity
 @Table(name = "m_provisioning_criteria", uniqueConstraints = { @UniqueConstraint(columnNames = { "criteria_name" }, name = "criteria_name") })
@@ -66,7 +66,7 @@ public class ProvisioningCriteria extends AbstractAuditableCustom<AppUser, Long>
         
     }
     
-    public ProvisioningCriteria(String criteriaName, AppUser createdBy, DateTime createdDate, AppUser lastModifiedBy, DateTime lastModifiedDate) {
+    public ProvisioningCriteria(String criteriaName, AppUser createdBy, Instant createdDate, AppUser lastModifiedBy, Instant lastModifiedDate) {
         this.criteriaName = criteriaName;
         setCreatedBy(createdBy) ;
         setCreatedDate(createdDate) ;
