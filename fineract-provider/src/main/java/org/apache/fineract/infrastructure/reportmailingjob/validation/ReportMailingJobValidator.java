@@ -35,13 +35,11 @@ import org.apache.fineract.infrastructure.core.data.DataValidatorBuilder;
 import org.apache.fineract.infrastructure.core.exception.InvalidJsonException;
 import org.apache.fineract.infrastructure.core.exception.PlatformApiDataValidationException;
 import org.apache.fineract.infrastructure.core.serialization.FromJsonHelper;
+import org.apache.fineract.infrastructure.core.service.DateUtils;
 import org.apache.fineract.infrastructure.reportmailingjob.ReportMailingJobConstants;
 import org.apache.fineract.infrastructure.reportmailingjob.data.ReportMailingJobEmailAttachmentFileFormat;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.core.type.TypeReference;
-import org.joda.time.LocalDateTime;
-import org.joda.time.format.DateTimeFormat;
-import org.joda.time.format.DateTimeFormatter;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -124,10 +122,9 @@ public class ReportMailingJobValidator {
         if (StringUtils.isNotEmpty(dateFormat)) {
             
             try {
-                final DateTimeFormatter dateTimeFormatter = DateTimeFormat.forPattern(dateFormat).withLocale(jsonCommand.extractLocale());
                 
                 // try to parse the date time string
-                LocalDateTime.parse(startDateTime, dateTimeFormatter);
+                DateUtils.parseJavaLocalDateTime(startDateTime, dateFormat, jsonCommand.extractLocale());
             }
             
             catch(IllegalArgumentException ex) {
@@ -216,10 +213,9 @@ public class ReportMailingJobValidator {
             if (StringUtils.isNotEmpty(dateFormat)) {
                 
                 try {
-                    final DateTimeFormatter dateTimeFormatter = DateTimeFormat.forPattern(dateFormat).withLocale(jsonCommand.extractLocale());
                     
                     // try to parse the date time string
-                    LocalDateTime.parse(startDateTime, dateTimeFormatter);
+                    DateUtils.parseJavaLocalDateTime(startDateTime, dateFormat, jsonCommand.extractLocale());
                 }
                 
                 catch(IllegalArgumentException ex) {

@@ -21,6 +21,7 @@ package org.apache.fineract.infrastructure.campaigns.sms.service;
 
 import java.io.IOException;
 import java.security.InvalidParameterException;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
@@ -36,6 +37,7 @@ import org.apache.fineract.infrastructure.campaigns.sms.domain.SmsCampaign;
 import org.apache.fineract.infrastructure.campaigns.sms.domain.SmsCampaignRepository;
 import org.apache.fineract.infrastructure.campaigns.sms.exception.SmsRuntimeException;
 import org.apache.fineract.infrastructure.campaigns.sms.serialization.SmsCampaignValidator;
+import org.apache.fineract.infrastructure.core.service.DateUtils;
 import org.apache.fineract.infrastructure.sms.domain.SmsMessage;
 import org.apache.fineract.infrastructure.sms.domain.SmsMessageRepository;
 import org.apache.fineract.infrastructure.sms.scheduler.SmsMessageScheduledJobService;
@@ -56,8 +58,6 @@ import org.apache.fineract.portfolio.savings.domain.SavingsAccount;
 import org.apache.fineract.portfolio.savings.domain.SavingsAccountTransaction;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.core.type.TypeReference;
-import org.joda.time.format.DateTimeFormat;
-import org.joda.time.format.DateTimeFormatter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -65,6 +65,12 @@ import org.springframework.stereotype.Service;
 
 @Service
 public class SmsCampaignDomainServiceImpl implements SmsCampaignDomainService {
+
+    /** How a transaction date reads in a campaign message, such as "Dec:5:2026". */
+    static final DateTimeFormatter MESSAGE_DATE = DateTimeFormatter.ofPattern("MMM:d:yyyy");
+
+    /** How a transaction time reads in a campaign message, such as "09:07". */
+    static final DateTimeFormatter MESSAGE_TIME = DateTimeFormatter.ofPattern("HH:mm");
 
 	private static final Logger logger = LoggerFactory.getLogger(SmsCampaignDomainServiceImpl.class);
 	
@@ -321,8 +327,6 @@ public class SmsCampaignDomainServiceImpl implements SmsCampaignDomainService {
             throw new InvalidParameterException("");
         }
 
-        DateTimeFormatter timeFormatter = DateTimeFormat.forPattern("HH:mm");
-        DateTimeFormatter dateFormatter = DateTimeFormat.forPattern("MMM:d:yyyy");
 
         smsParams.put("id",loanTransaction.getLoan().getClientId());
         smsParams.put("firstname",client.getFirstname());
@@ -343,8 +347,9 @@ public class SmsCampaignDomainServiceImpl implements SmsCampaignDomainService {
         }
         
         smsParams.put("repaymentAmount", loanTransaction.getAmount(loan.getCurrency()));
-        smsParams.put("RepaymentDate", loanTransaction.getCreatedDateTime().toLocalDate().toString(dateFormatter));
-        smsParams.put("RepaymentTime", loanTransaction.getCreatedDateTime().toLocalTime().toString(timeFormatter));
+        final java.time.LocalDateTime createdDateTime = DateUtils.toJavaLocalDateTime(loanTransaction.getCreatedDateTime());
+        smsParams.put("RepaymentDate", createdDateTime.format(MESSAGE_DATE));
+        smsParams.put("RepaymentTime", createdDateTime.format(MESSAGE_TIME));
         
         if(loanTransaction.getPaymentDetail() != null) {
         	smsParams.put("receiptNumber", loanTransaction.getPaymentDetail().getReceiptNumber());
@@ -361,7 +366,6 @@ public class SmsCampaignDomainServiceImpl implements SmsCampaignDomainService {
     	//transactionDate
         HashMap<String, Object> smsParams = new HashMap<String, Object>();
         SavingsAccount savingsAccount = savingsAccountTransaction.getSavingsAccount() ;
-        DateTimeFormatter dateFormatter = DateTimeFormat.forPattern("MMM:d:yyyy");
         smsParams.put("clientId",client.getId());
         smsParams.put("firstname",client.getFirstname());
         smsParams.put("middlename",client.getMiddlename());
@@ -374,7 +378,7 @@ public class SmsCampaignDomainServiceImpl implements SmsCampaignDomainService {
         smsParams.put("depositAmount",savingsAccountTransaction.getAmount(savingsAccount.getCurrency()));
         smsParams.put("balance",savingsAccount.getWithdrawableBalance());
         smsParams.put("officeId", client.getOffice().getId());
-        smsParams.put("transactionDate", savingsAccountTransaction.getTransactionLocalDate().toString(dateFormatter)) ;
+        smsParams.put("transactionDate", DateUtils.toJavaLocalDate(savingsAccountTransaction.getTransactionLocalDate()).format(MESSAGE_DATE)) ;
         smsParams.put("savingsTransactionId", savingsAccountTransaction.getId()) ;
         
         if(client.getStaff() != null) {

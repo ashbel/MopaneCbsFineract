@@ -99,7 +99,7 @@ public class JavaTimeSupportTest {
             final java.time.LocalDateTime converted = DateUtils.toJavaLocalDateTime(joda);
             assertEquals(joda.toString(), converted.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSS")));
         }
-        assertNull(DateUtils.toJavaLocalDateTime(null));
+        assertNull(DateUtils.toJavaLocalDateTime((org.joda.time.LocalDateTime) null));
     }
 
     @Test
@@ -211,5 +211,55 @@ public class JavaTimeSupportTest {
             assertEquals(start + " to " + end, org.joda.time.Years.yearsBetween(jodaStart, jodaEnd).getYears(),
                     DateUtils.yearsBetween(start, end));
         }
+    }
+
+    @Test
+    public void readsAndStoresDateTimeColumnsLikeJoda() {
+        final TimeZone original = TimeZone.getDefault();
+        try {
+            for (final String zone : new String[] { "UTC", "Asia/Kolkata", "America/Sao_Paulo" }) {
+                TimeZone.setDefault(TimeZone.getTimeZone(zone));
+                org.joda.time.DateTimeZone.setDefault(org.joda.time.DateTimeZone.forID(zone));
+                final Random random = new Random(7);
+                for (int i = 0; i < 1000; i++) {
+                    // 1970 to 2096: before standard time zones the JDK's own Date and Joda disagree on local mean time
+                    final java.util.Date date = new java.util.Date(Math.abs(random.nextLong() % 4_000_000_000_000L));
+                    final java.time.LocalDateTime read = DateUtils.toJavaLocalDateTime(date);
+                    assertEquals(zone + " " + date.getTime(), new org.joda.time.LocalDateTime(date), toJoda(read));
+                    assertEquals(zone + " " + read, toJoda(read).toDate(), DateUtils.toDate(read));
+                    // what JPA hands back for a TIMESTAMP column
+                    assertEquals(read, DateUtils.toJavaLocalDateTime(new Timestamp(date.getTime())));
+                }
+            }
+        } finally {
+            TimeZone.setDefault(original);
+            org.joda.time.DateTimeZone.setDefault(org.joda.time.DateTimeZone.forTimeZone(original));
+        }
+        assertNull(DateUtils.toJavaLocalDateTime((java.util.Date) null));
+        assertNull(DateUtils.toDate((java.time.LocalDateTime) null));
+    }
+
+    @Test
+    public void parsesAndFormatsUserPatternsLikeJoda() {
+        // Joda reads a one-digit hour against "HH"; java.time's own parser would reject it
+        assertEquals(java.time.LocalDateTime.of(2026, 12, 20, 9, 5, 7),
+                DateUtils.parseJavaLocalDateTime("20 December 2026 9:05:07", "dd MMMM yyyy HH:mm:ss", java.util.Locale.ENGLISH));
+        assertEquals(java.time.LocalDateTime.of(2026, 12, 5, 0, 0),
+                DateUtils.parseJavaLocalDateTime("5 décembre 2026", "dd MMMM yyyy", java.util.Locale.FRENCH));
+        try {
+            DateUtils.parseJavaLocalDateTime("32 December 2026 01:00:00", "dd MMMM yyyy HH:mm:ss", java.util.Locale.ENGLISH);
+            org.junit.Assert.fail("a day that does not exist must not parse");
+        } catch (final IllegalArgumentException expected) {
+            // the validators turn this into validation.msg.<resource>.dateFormat.invalid.date.format
+        }
+        assertEquals("05 December 2026",
+                DateUtils.formatJavaLocalDate(java.time.LocalDate.of(2026, 12, 5), "dd MMMM yyyy", java.util.Locale.ENGLISH));
+        assertEquals("05 décembre 2026",
+                DateUtils.formatJavaLocalDate(java.time.LocalDate.of(2026, 12, 5), "dd MMMM yyyy", java.util.Locale.FRENCH));
+    }
+
+    private static org.joda.time.LocalDateTime toJoda(final java.time.LocalDateTime dateTime) {
+        return new org.joda.time.LocalDateTime(dateTime.getYear(), dateTime.getMonthValue(), dateTime.getDayOfMonth(),
+                dateTime.getHour(), dateTime.getMinute(), dateTime.getSecond(), dateTime.getNano() / 1_000_000);
     }
 }

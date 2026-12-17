@@ -18,6 +18,7 @@
  */
 package org.apache.fineract.infrastructure.reportmailingjob.domain;
 
+import java.time.LocalDateTime;
 import java.util.Date;
 
 import jakarta.persistence.Column;
@@ -29,7 +30,7 @@ import jakarta.persistence.Temporal;
 import jakarta.persistence.TemporalType;
 
 import org.apache.fineract.infrastructure.core.domain.AbstractPersistableCustom;
-import org.joda.time.DateTime;
+import org.apache.fineract.infrastructure.core.service.DateUtils;
 
 @Entity
 @Table(name = "m_report_mailing_job_run_history")
@@ -65,19 +66,19 @@ public class ReportMailingJobRunHistory extends AbstractPersistableCustom<Long> 
     /** 
      * ReportMailingJobRunHistory private constructor
      **/
-    private ReportMailingJobRunHistory(final ReportMailingJob reportMailingJob, final DateTime startDateTime, final DateTime endDateTime, final String status,
+    private ReportMailingJobRunHistory(final ReportMailingJob reportMailingJob, final LocalDateTime startDateTime, final LocalDateTime endDateTime, final String status,
             final String errorMessage, final String errorLog) {
         this.reportMailingJob = reportMailingJob;
         this.startDateTime = null;
         
         if (startDateTime != null) {
-            this.startDateTime = startDateTime.toDate();
+            this.startDateTime = DateUtils.toDate(startDateTime);
         }
         
         this.endDateTime = null;
         
         if (endDateTime != null) {
-            this.endDateTime = endDateTime.toDate();
+            this.endDateTime = DateUtils.toDate(endDateTime);
         }
         
         this.status = status;
@@ -90,7 +91,7 @@ public class ReportMailingJobRunHistory extends AbstractPersistableCustom<Long> 
      * 
      * @return ReportMailingJobRunHistory object
      **/
-    public static ReportMailingJobRunHistory newInstance(final ReportMailingJob reportMailingJob, final DateTime startDateTime, final DateTime endDateTime, 
+    public static ReportMailingJobRunHistory newInstance(final ReportMailingJob reportMailingJob, final LocalDateTime startDateTime, final LocalDateTime endDateTime, 
             final String status, final String errorMessage, final String errorLog) {
         return new ReportMailingJobRunHistory(reportMailingJob, startDateTime, endDateTime, status, errorMessage, errorLog);
     }
@@ -105,15 +106,15 @@ public class ReportMailingJobRunHistory extends AbstractPersistableCustom<Long> 
     /**
      * @return the startDateTime
      */
-    public DateTime getStartDateTime() {
-        return (this.startDateTime != null) ? new DateTime(this.startDateTime) : null;
+    public LocalDateTime getStartDateTime() {
+        return (this.startDateTime != null) ? DateUtils.toJavaLocalDateTime(this.startDateTime) : null;
     }
 
     /**
      * @return the endDateTime
      */
-    public DateTime getEndDateTime() {
-        return (this.endDateTime != null) ? new DateTime(this.endDateTime) : null;
+    public LocalDateTime getEndDateTime() {
+        return (this.endDateTime != null) ? DateUtils.toJavaLocalDateTime(this.endDateTime) : null;
     }
 
     /**

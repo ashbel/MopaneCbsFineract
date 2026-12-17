@@ -21,15 +21,17 @@ package org.apache.fineract.infrastructure.campaigns.sms.service;
 import java.io.IOException;
 import java.io.StringReader;
 import java.io.StringWriter;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
+import org.apache.fineract.infrastructure.campaigns.helper.CampaignTriggerTime;
 import org.apache.fineract.infrastructure.campaigns.sms.constants.SmsCampaignStatus;
 import org.apache.fineract.infrastructure.campaigns.sms.constants.SmsCampaignTriggerType;
 import org.apache.fineract.infrastructure.campaigns.sms.data.CampaignPreviewData;
@@ -43,12 +45,10 @@ import org.apache.fineract.infrastructure.core.api.JsonCommand;
 import org.apache.fineract.infrastructure.core.api.JsonQuery;
 import org.apache.fineract.infrastructure.core.data.CommandProcessingResult;
 import org.apache.fineract.infrastructure.core.data.CommandProcessingResultBuilder;
-import org.apache.fineract.infrastructure.core.domain.FineractPlatformTenant;
 import org.apache.fineract.infrastructure.core.exception.GeneralPlatformDomainRuleException;
 import org.apache.fineract.infrastructure.core.exception.PlatformDataIntegrityException;
 import org.apache.fineract.infrastructure.core.serialization.FromJsonHelper;
 import org.apache.fineract.infrastructure.core.service.DateUtils;
-import org.apache.fineract.infrastructure.core.service.ThreadLocalContextUtil;
 import org.apache.fineract.infrastructure.dataqueries.data.GenericResultsetData;
 import org.apache.fineract.infrastructure.dataqueries.domain.Report;
 import org.apache.fineract.infrastructure.dataqueries.domain.ReportRepository;
@@ -77,11 +77,6 @@ import org.apache.fineract.useradministration.domain.AppUser;
 import com.fasterxml.jackson.core.JsonParseException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.core.type.TypeReference;
-import org.joda.time.DateTimeZone;
-import org.joda.time.LocalDate;
-import org.joda.time.LocalDateTime;
-import org.joda.time.format.DateTimeFormat;
-import org.joda.time.format.DateTimeFormatter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -145,7 +140,7 @@ public class SmsCampaignWritePlatformServiceJpaImpl implements SmsCampaignWriteP
         Report report = this.reportRepository.findById(runReportId).orElse(null);
         if (report == null) { throw new ReportNotFoundException(runReportId); }
         SmsCampaign smsCampaign = SmsCampaign.instance(currentUser, report, command);
-        if (smsCampaign.getRecurrenceStartDate() != null && smsCampaign.getRecurrenceStartDate().isBefore(DateUtils.getLocalDateOfTenant())) { throw new GeneralPlatformDomainRuleException(
+        if (smsCampaign.getRecurrenceStartDate() != null && smsCampaign.getRecurrenceStartDate().isBefore(DateUtils.getJavaLocalDateOfTenant())) { throw new GeneralPlatformDomainRuleException(
                 "error.msg.campaign.recurrenceStartDate.in.the.past", "Recurrence start date cannot be the past date.",
                 smsCampaign.getRecurrenceStartDate()); }
         this.smsCampaignRepository.save(smsCampaign);
@@ -405,7 +400,7 @@ public class SmsCampaignWritePlatformServiceJpaImpl implements SmsCampaignWriteP
         final SmsCampaign smsCampaign = this.smsCampaignRepository.findById(campaignId).orElse(null);
         if (smsCampaign == null) { throw new SmsCampaignNotFound(campaignId); }
         LocalDateTime nextTriggerDate = smsCampaign.getNextTriggerDate();
-        smsCampaign.setLastTriggerDate(nextTriggerDate.toDate());
+        smsCampaign.setLastTriggerDate(DateUtils.toDate(nextTriggerDate));
         // calculate new trigger date and insert into next trigger date
 
         /**
@@ -414,7 +409,7 @@ public class SmsCampaignWritePlatformServiceJpaImpl implements SmsCampaignWriteP
          */
         LocalDate nextRuntime = CalendarUtils.getNextRecurringDate(smsCampaign.getRecurrence(), smsCampaign.getNextTriggerDate()
                 .toLocalDate(), nextTriggerDate.toLocalDate());
-        if (nextRuntime.isBefore(DateUtils.getLocalDateOfTenant())) { // means
+        if (nextRuntime.isBefore(DateUtils.getJavaLocalDateOfTenant())) { // means
                                                                       // next
                                                                       // run
                                                                       // time is
@@ -425,15 +420,11 @@ public class SmsCampaignWritePlatformServiceJpaImpl implements SmsCampaignWriteP
                                                                       // future
                                                                       // date
             nextRuntime = CalendarUtils.getNextRecurringDate(smsCampaign.getRecurrence(), smsCampaign.getNextTriggerDate().toLocalDate(),
-                    DateUtils.getLocalDateOfTenant());
+                    DateUtils.getJavaLocalDateOfTenant());
         }
-        final LocalDateTime getTime = smsCampaign.getRecurrenceStartDateTime();
-        final String dateString = nextRuntime.toString() + " " + getTime.getHourOfDay() + ":" + getTime.getMinuteOfHour() + ":"
-                + getTime.getSecondOfMinute();
-        final DateTimeFormatter simpleDateFormat = DateTimeFormat.forPattern("yyyy-MM-dd HH:mm:ss");
-        final LocalDateTime newTriggerDateWithTime = LocalDateTime.parse(dateString, simpleDateFormat);
+        final LocalDateTime newTriggerDateWithTime = CampaignTriggerTime.atTimeOfRecurrenceStart(nextRuntime, smsCampaign.getRecurrenceStartDateTime());
 
-        smsCampaign.setNextTriggerDate(newTriggerDateWithTime.toDate());
+        smsCampaign.setNextTriggerDate(DateUtils.toDate(newTriggerDateWithTime));
         this.smsCampaignRepository.saveAndFlush(smsCampaign);
     }
 
@@ -448,11 +439,9 @@ public class SmsCampaignWritePlatformServiceJpaImpl implements SmsCampaignWriteP
 
         if (smsCampaign == null) { throw new SmsCampaignNotFound(campaignId); }
 
-        final Locale locale = command.extractLocale();
-        final DateTimeFormatter fmt = DateTimeFormat.forPattern(command.dateFormat()).withLocale(locale);
-        final LocalDate activationDate = command.localDateValueOfParameterNamed("activationDate");
+        final LocalDate activationDate = command.javaLocalDateValueOfParameterNamed("activationDate");
 
-        smsCampaign.activate(currentUser, fmt, activationDate);
+        smsCampaign.activate(currentUser, command.dateFormat(), command.extractLocale(), activationDate);
 
         this.smsCampaignRepository.saveAndFlush(smsCampaign);
 
@@ -466,21 +455,16 @@ public class SmsCampaignWritePlatformServiceJpaImpl implements SmsCampaignWriteP
              * activating
              */
             LocalDate nextTriggerDate = null;
-            if (smsCampaign.getRecurrenceStartDateTime().isBefore(tenantDateTime())) {
+            if (smsCampaign.getRecurrenceStartDateTime().isBefore(DateUtils.getJavaLocalDateTimeOfTenant())) {
                 nextTriggerDate = CalendarUtils.getNextRecurringDate(smsCampaign.getRecurrence(), smsCampaign.getRecurrenceStartDate(),
-                        DateUtils.getLocalDateOfTenant());
+                        DateUtils.getJavaLocalDateOfTenant());
             } else {
                 nextTriggerDate = smsCampaign.getRecurrenceStartDate();
             }
-            // to get time of tenant
-            final LocalDateTime getTime = smsCampaign.getRecurrenceStartDateTime();
+            final LocalDateTime nextTriggerDateWithTime = CampaignTriggerTime.atTimeOfRecurrenceStart(nextTriggerDate,
+                    smsCampaign.getRecurrenceStartDateTime());
 
-            final String dateString = nextTriggerDate.toString() + " " + getTime.getHourOfDay() + ":" + getTime.getMinuteOfHour() + ":"
-                    + getTime.getSecondOfMinute();
-            final DateTimeFormatter simpleDateFormat = DateTimeFormat.forPattern("yyyy-MM-dd HH:mm:ss");
-            final LocalDateTime nextTriggerDateWithTime = LocalDateTime.parse(dateString, simpleDateFormat);
-
-            smsCampaign.setNextTriggerDate(nextTriggerDateWithTime.toDate());
+            smsCampaign.setNextTriggerDate(DateUtils.toDate(nextTriggerDateWithTime));
             this.smsCampaignRepository.saveAndFlush(smsCampaign);
         }
 
@@ -504,11 +488,9 @@ public class SmsCampaignWritePlatformServiceJpaImpl implements SmsCampaignWriteP
         final SmsCampaign smsCampaign = this.smsCampaignRepository.findById(campaignId).orElse(null);
         if (smsCampaign == null) { throw new SmsCampaignNotFound(campaignId); }
 
-        final Locale locale = command.extractLocale();
-        final DateTimeFormatter fmt = DateTimeFormat.forPattern(command.dateFormat()).withLocale(locale);
-        final LocalDate closureDate = command.localDateValueOfParameterNamed("closureDate");
+        final LocalDate closureDate = command.javaLocalDateValueOfParameterNamed("closureDate");
 
-        smsCampaign.close(currentUser, fmt, closureDate);
+        smsCampaign.close(currentUser, closureDate);
 
         this.smsCampaignRepository.saveAndFlush(smsCampaign);
 //        this.serviceui.sendMessagesToGateway();
@@ -614,10 +596,8 @@ public class SmsCampaignWritePlatformServiceJpaImpl implements SmsCampaignWriteP
 
         if (smsCampaign == null) { throw new SmsCampaignNotFound(campaignId); }
 
-        final Locale locale = command.extractLocale();
-        final DateTimeFormatter fmt = DateTimeFormat.forPattern(command.dateFormat()).withLocale(locale);
-        final LocalDate reactivationDate = command.localDateValueOfParameterNamed("activationDate");
-        smsCampaign.reactivate(currentUser, fmt, reactivationDate);
+        final LocalDate reactivationDate = command.javaLocalDateValueOfParameterNamed("activationDate");
+        smsCampaign.reactivate(currentUser, reactivationDate);
         if (smsCampaign.isDirect()) {
             insertDirectCampaignIntoSmsOutboundTable(smsCampaign);
         } else if (smsCampaign.isSchedule()) {
@@ -628,21 +608,16 @@ public class SmsCampaignWritePlatformServiceJpaImpl implements SmsCampaignWriteP
              * activating
              */
             LocalDate nextTriggerDate = null;
-            if (smsCampaign.getRecurrenceStartDateTime().isBefore(tenantDateTime())) {
+            if (smsCampaign.getRecurrenceStartDateTime().isBefore(DateUtils.getJavaLocalDateTimeOfTenant())) {
                 nextTriggerDate = CalendarUtils.getNextRecurringDate(smsCampaign.getRecurrence(), smsCampaign.getRecurrenceStartDate(),
-                        DateUtils.getLocalDateOfTenant());
+                        DateUtils.getJavaLocalDateOfTenant());
             } else {
                 nextTriggerDate = smsCampaign.getRecurrenceStartDate();
             }
-            // to get time of tenant
-            final LocalDateTime getTime = smsCampaign.getRecurrenceStartDateTime();
+            final LocalDateTime nextTriggerDateWithTime = CampaignTriggerTime.atTimeOfRecurrenceStart(nextTriggerDate,
+                    smsCampaign.getRecurrenceStartDateTime());
 
-            final String dateString = nextTriggerDate.toString() + " " + getTime.getHourOfDay() + ":" + getTime.getMinuteOfHour() + ":"
-                    + getTime.getSecondOfMinute();
-            final DateTimeFormatter simpleDateFormat = DateTimeFormat.forPattern("yyyy-MM-dd HH:mm:ss");
-            final LocalDateTime nextTriggerDateWithTime = LocalDateTime.parse(dateString, simpleDateFormat);
-
-            smsCampaign.setNextTriggerDate(nextTriggerDateWithTime.toDate());
+            smsCampaign.setNextTriggerDate(DateUtils.toDate(nextTriggerDateWithTime));
         }
         this.smsCampaignRepository.saveAndFlush(smsCampaign);
 
@@ -659,8 +634,11 @@ public class SmsCampaignWritePlatformServiceJpaImpl implements SmsCampaignWriteP
                 SmsCampaignTriggerType.SCHEDULE.getValue(), SmsCampaignStatus.ACTIVE.getValue());
         if (smsCampaignDataCollection != null) {
             for (SmsCampaign smsCampaign : smsCampaignDataCollection) {
-                LocalDateTime tenantDateNow = tenantDateTime();
+                LocalDateTime tenantDateNow = DateUtils.getJavaLocalDateTimeOfTenant();
                 LocalDateTime nextTriggerDate = smsCampaign.getNextTriggerDate();
+                if (nextTriggerDate == null) {
+                    continue;
+                }
 
                 logger.info("tenant time " + tenantDateNow.toString() + " trigger time " + nextTriggerDate.toString() + JobName.UPDATE_SMS_OUTBOUND_WITH_CAMPAIGN_MESSAGE.name());
                 if (nextTriggerDate.isBefore(tenantDateNow)) {
@@ -678,18 +656,7 @@ public class SmsCampaignWritePlatformServiceJpaImpl implements SmsCampaignWriteP
                 "Unknown data integrity issue with resource: " + realCause.getMessage());
     }
 
-    private LocalDateTime tenantDateTime() {
-        LocalDateTime today = new LocalDateTime();
-        final FineractPlatformTenant tenant = ThreadLocalContextUtil.getTenant();
 
-        if (tenant != null) {
-            final DateTimeZone zone = DateTimeZone.forID(tenant.getTimezoneId());
-            if (zone != null) {
-                today = new LocalDateTime(zone);
-            }
-        }
-        return today;
-    }
     
 //    private String formatDestinationPhoneNumber(String phoneNumber, String countryCallingCode) {
 //        StringBuilder formatedPhoneNumber = new StringBuilder("+");

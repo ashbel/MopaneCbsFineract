@@ -21,7 +21,6 @@ package org.apache.fineract.infrastructure.campaigns.email.data;
 import com.google.gson.JsonElement;
 import com.google.gson.reflect.TypeToken;
 import org.apache.commons.lang3.StringUtils;
-import org.joda.time.LocalDate;
 import org.apache.fineract.infrastructure.core.data.ApiParameterError;
 import org.apache.fineract.infrastructure.core.data.DataValidatorBuilder;
 import org.apache.fineract.infrastructure.core.exception.InvalidJsonException;
@@ -32,6 +31,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.lang.reflect.Type;
+import java.time.LocalDate;
 import java.util.*;
 
 @Component
@@ -127,7 +127,7 @@ public class EmailCampaignValidator {
 
 
         if (this.fromApiJsonHelper.parameterExists(EmailCampaignValidator.submittedOnDateParamName, element)) {
-            final LocalDate submittedOnDate = this.fromApiJsonHelper.extractLocalDateNamed(EmailCampaignValidator.submittedOnDateParamName,
+            final LocalDate submittedOnDate = this.fromApiJsonHelper.extractJavaLocalDateNamed(EmailCampaignValidator.submittedOnDateParamName,
                     element);
             baseDataValidator.reset().parameter(EmailCampaignValidator.submittedOnDateParamName).value(submittedOnDate).notNull();
         }
@@ -212,7 +212,7 @@ public class EmailCampaignValidator {
 
         final JsonElement element = this.fromApiJsonHelper.parse(json);
 
-        final LocalDate closeDate = this.fromApiJsonHelper.extractLocalDateNamed(EmailCampaignValidator.closureDateParamName, element);
+        final LocalDate closeDate = this.fromApiJsonHelper.extractJavaLocalDateNamed(EmailCampaignValidator.closureDateParamName, element);
         baseDataValidator.reset().parameter(EmailCampaignValidator.closureDateParamName).value(closeDate).notNull();
 
         throwExceptionIfValidationWarningsExist(dataValidationErrors);
@@ -229,7 +229,7 @@ public class EmailCampaignValidator {
 
         final JsonElement element = this.fromApiJsonHelper.parse(json);
 
-        final LocalDate activationDate = this.fromApiJsonHelper.extractLocalDateNamed(EmailCampaignValidator.activationDateParamName, element);
+        final LocalDate activationDate = this.fromApiJsonHelper.extractJavaLocalDateNamed(EmailCampaignValidator.activationDateParamName, element);
         baseDataValidator.reset().parameter(EmailCampaignValidator.activationDateParamName).value(activationDate).notNull();
 
         throwExceptionIfValidationWarningsExist(dataValidationErrors);
@@ -247,7 +247,7 @@ public class EmailCampaignValidator {
 
         final JsonElement element = this.fromApiJsonHelper.parse(json);
 
-        final LocalDate closeDate = this.fromApiJsonHelper.extractLocalDateNamed(EmailCampaignValidator.closureDateParamName, element);
+        final LocalDate closeDate = this.fromApiJsonHelper.extractJavaLocalDateNamed(EmailCampaignValidator.closureDateParamName, element);
         baseDataValidator.reset().parameter(EmailCampaignValidator.closureDateParamName).value(closeDate).notNull();
 
         throwExceptionIfValidationWarningsExist(dataValidationErrors);

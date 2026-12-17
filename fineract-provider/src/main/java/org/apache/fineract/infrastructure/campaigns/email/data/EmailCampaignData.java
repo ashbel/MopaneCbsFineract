@@ -18,8 +18,9 @@
  */
 package org.apache.fineract.infrastructure.campaigns.email.data;
 
-import org.joda.time.DateTime;
-import org.joda.time.LocalDate;
+import java.time.Instant;
+import java.time.LocalDate;
+
 import org.apache.fineract.infrastructure.core.data.EnumOptionData;
 
 public class EmailCampaignData {
@@ -47,22 +48,22 @@ public class EmailCampaignData {
     @SuppressWarnings("unused")
     private final String stretchyReportParamMap;
     @SuppressWarnings("unused")
-    private final DateTime nextTriggerDate;
+    private final Instant nextTriggerDate;
     @SuppressWarnings("unused")
     private final LocalDate lastTriggerDate;
     @SuppressWarnings("unused")
     private final EmailCampaignTimeLine emailCampaignTimeLine;
 
     @SuppressWarnings("unused")
-    private final DateTime recurrenceStartDate;
+    private final Instant recurrenceStartDate;
 
     private final String recurrence;
 
     private EmailCampaignData(final Long id, final String campaignName, final Integer campaignType, final Long businessRuleId,
                               final String paramValue, final EnumOptionData campaignStatus, final String emailSubject,
                               final String message, final String emailAttachmentFileFormat, final Long stretchyReportId,
-                              final String stretchyReportParamMap, final DateTime nextTriggerDate, final LocalDate lastTriggerDate,
-                              final EmailCampaignTimeLine emailCampaignTimeLine, final DateTime recurrenceStartDate, final String recurrence) {
+                              final String stretchyReportParamMap, final Instant nextTriggerDate, final LocalDate lastTriggerDate,
+                              final EmailCampaignTimeLine emailCampaignTimeLine, final Instant recurrenceStartDate, final String recurrence) {
         this.id = id;
         this.campaignName = campaignName;
         this.campaignType = campaignType;
@@ -92,9 +93,9 @@ public class EmailCampaignData {
     public static EmailCampaignData instance(final Long id, final String campaignName, final Integer campaignType, final Long runReportId,
                                              final String paramValue, final EnumOptionData campaignStatus, final String emailSubject,
                                              final String message, final String emailAttachmentFileFormat, final Long stretchyReportId,
-                                             final String stretchyReportParamMap, final DateTime nextTriggerDate, final LocalDate lastTriggerDate,
+                                             final String stretchyReportParamMap, final Instant nextTriggerDate, final LocalDate lastTriggerDate,
                                              final EmailCampaignTimeLine emailCampaignTimeLine,
-                                             final DateTime recurrenceStartDate, final String recurrence){
+                                             final Instant recurrenceStartDate, final String recurrence){
         return new EmailCampaignData(id,campaignName,campaignType,runReportId,paramValue,
                 campaignStatus,emailSubject,message,emailAttachmentFileFormat,stretchyReportId,stretchyReportParamMap,nextTriggerDate,lastTriggerDate,emailCampaignTimeLine,recurrenceStartDate,recurrence);
     }
@@ -130,7 +131,7 @@ public class EmailCampaignData {
         return this.emailMessage;
     }
 
-    public DateTime getNextTriggerDate() {
+    public Instant getNextTriggerDate() {
         return this.nextTriggerDate;
     }
 
@@ -140,5 +141,5 @@ public class EmailCampaignData {
 
     public String getRecurrence() {return this.recurrence;}
 
-    public DateTime getRecurrenceStartDate() {return this.recurrenceStartDate;}
+    public Instant getRecurrenceStartDate() {return this.recurrenceStartDate;}
 }

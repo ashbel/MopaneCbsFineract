@@ -18,13 +18,13 @@
  */
 package org.apache.fineract.infrastructure.campaigns.sms.data;
 
+import java.time.Instant;
+import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 
 import org.apache.fineract.infrastructure.core.data.EnumOptionData;
-import org.joda.time.DateTime;
-import org.joda.time.LocalDate;
 
 @SuppressWarnings("unused")
 public class SmsCampaignData {
@@ -38,10 +38,10 @@ public class SmsCampaignData {
     private final EnumOptionData campaignStatus;
     private final EnumOptionData triggerType;
     private final String campaignMessage;
-    private final DateTime nextTriggerDate;
+    private final Instant nextTriggerDate;
     private final LocalDate lastTriggerDate;
     private final SmsCampaignTimeLine smsCampaignTimeLine;
-    private final DateTime recurrenceStartDate;
+    private final Instant recurrenceStartDate;
     private final String recurrence;
     private final Long providerId;
     private final boolean isNotification;
@@ -66,8 +66,8 @@ public class SmsCampaignData {
     private SmsCampaignData(final Long id, final String campaignName, final EnumOptionData campaignType, final EnumOptionData triggerType,
             final Long runReportId, 
             final String reportName, final String paramValue, final EnumOptionData campaignStatus,
-            final String message, final DateTime nextTriggerDate, final LocalDate lastTriggerDate,
-            final SmsCampaignTimeLine smsCampaignTimeLine, final DateTime recurrenceStartDate, final String recurrence,
+            final String message, final Instant nextTriggerDate, final LocalDate lastTriggerDate,
+            final SmsCampaignTimeLine smsCampaignTimeLine, final Instant recurrenceStartDate, final String recurrence,
             final Long providerId, final Collection<SmsBusinessRulesData> businessRulesOptions,
             final Collection<SmsProviderData> smsProviderOptions, final Collection<EnumOptionData> campaignTypeOptions,
             final Collection<EnumOptionData> triggerTypeOptions, final Collection<EnumOptionData> months, 
@@ -110,8 +110,8 @@ public class SmsCampaignData {
     public static SmsCampaignData instance(final Long id, final String campaignName, final EnumOptionData campaignType,
             final EnumOptionData triggerType, 
             final Long runReportId, final String reportName, final String paramValue, final EnumOptionData campaignStatus,
-            final String message, final DateTime nextTriggerDate, final LocalDate lastTriggerDate,
-            final SmsCampaignTimeLine smsCampaignTimeLine, final DateTime recurrenceStartDate, final String recurrence,
+            final String message, final Instant nextTriggerDate, final LocalDate lastTriggerDate,
+            final SmsCampaignTimeLine smsCampaignTimeLine, final Instant recurrenceStartDate, final String recurrence,
             final Long providerId, final boolean isNotification) {
         final Collection<SmsBusinessRulesData> businessRulesOptions = null;
         final Collection<SmsProviderData> smsProviderOptions = null;
@@ -140,10 +140,10 @@ public class SmsCampaignData {
         final String paramValue = null;
         final EnumOptionData campaignStatus = null;
         final String message = null;
-        final DateTime nextTriggerDate = null;
+        final Instant nextTriggerDate = null;
         final LocalDate lastTriggerDate = null;
         final SmsCampaignTimeLine smsCampaignTimeLine = null;
-        final DateTime recurrenceStartDate = null;
+        final Instant recurrenceStartDate = null;
         final String recurrence = null;
         final EnumOptionData triggerType = null;
         final String reportName = null;
@@ -183,7 +183,7 @@ public class SmsCampaignData {
         return this.campaignMessage;
     }
 
-    public DateTime getNextTriggerDate() {
+    public Instant getNextTriggerDate() {
         return this.nextTriggerDate;
     }
 
@@ -195,7 +195,7 @@ public class SmsCampaignData {
         return this.recurrence;
     }
 
-    public DateTime getRecurrenceStartDate() {
+    public Instant getRecurrenceStartDate() {
         return this.recurrenceStartDate;
     }
 

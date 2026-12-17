@@ -18,6 +18,7 @@
  */
 package org.apache.fineract.infrastructure.reportmailingjob.domain;
 
+import java.time.LocalDateTime;
 import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -34,15 +35,12 @@ import jakarta.persistence.UniqueConstraint;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.fineract.infrastructure.core.api.JsonCommand;
 import org.apache.fineract.infrastructure.core.domain.AbstractAuditableCustom;
+import org.apache.fineract.infrastructure.core.service.DateUtils;
 import org.apache.fineract.infrastructure.dataqueries.domain.Report;
 import org.apache.fineract.infrastructure.reportmailingjob.ReportMailingJobConstants;
 import org.apache.fineract.infrastructure.reportmailingjob.data.ReportMailingJobEmailAttachmentFileFormat;
 import org.apache.fineract.infrastructure.reportmailingjob.data.ReportMailingJobPreviousRunStatus;
 import org.apache.fineract.useradministration.domain.AppUser;
-import org.joda.time.DateTime;
-import org.joda.time.LocalDateTime;
-import org.joda.time.format.DateTimeFormat;
-import org.joda.time.format.DateTimeFormatter;
 
 @Entity
 @Table(name = "m_report_mailing_job", uniqueConstraints = { @UniqueConstraint(columnNames = { "name" }, name = "unique_name") })
@@ -130,7 +128,7 @@ public class ReportMailingJob extends AbstractAuditableCustom<AppUser, Long> {
         this.startDateTime = null;
         
         if (startDateTime != null) {
-            this.startDateTime = startDateTime.toDate();
+            this.startDateTime = DateUtils.toDate(startDateTime);
         }
         
         this.recurrence = recurrence;
@@ -143,13 +141,13 @@ public class ReportMailingJob extends AbstractAuditableCustom<AppUser, Long> {
         this.previousRunDateTime = null;
         
         if (previousRunDateTime != null) {
-            this.previousRunDateTime = previousRunDateTime.toDate();
+            this.previousRunDateTime = DateUtils.toDate(previousRunDateTime);
         }
         
         this.nextRunDateTime = null;
         
         if (nextRunDateTime != null) {
-            this.nextRunDateTime = nextRunDateTime.toDate();
+            this.nextRunDateTime = DateUtils.toDate(nextRunDateTime);
         }
         
         this.previousRunStatus = null;
@@ -199,14 +197,13 @@ public class ReportMailingJob extends AbstractAuditableCustom<AppUser, Long> {
         final String stretchyReportParamMap = jsonCommand.stringValueOfParameterNamed(ReportMailingJobConstants.STRETCHY_REPORT_PARAM_MAP_PARAM_NAME);
         final Integer emailAttachmentFileFormatId = jsonCommand.integerValueOfParameterNamed(ReportMailingJobConstants.EMAIL_ATTACHMENT_FILE_FORMAT_ID_PARAM_NAME);
         final ReportMailingJobEmailAttachmentFileFormat emailAttachmentFileFormat = ReportMailingJobEmailAttachmentFileFormat.newInstance(emailAttachmentFileFormatId);
-        LocalDateTime startDateTime = new LocalDateTime();
+        LocalDateTime startDateTime = LocalDateTime.now();
         
         if (jsonCommand.hasParameter(ReportMailingJobConstants.START_DATE_TIME_PARAM_NAME)) {
             final String startDateTimeString = jsonCommand.stringValueOfParameterNamed(ReportMailingJobConstants.START_DATE_TIME_PARAM_NAME);
             
             if (startDateTimeString != null) {
-                final DateTimeFormatter dateTimeFormatter = DateTimeFormat.forPattern(jsonCommand.dateFormat()).withLocale(jsonCommand.extractLocale());
-                startDateTime = LocalDateTime.parse(startDateTimeString, dateTimeFormatter); 
+                startDateTime = DateUtils.parseJavaLocalDateTime(startDateTimeString, jsonCommand.dateFormat(), jsonCommand.extractLocale());
             }
         }
         
@@ -292,14 +289,14 @@ public class ReportMailingJob extends AbstractAuditableCustom<AppUser, Long> {
         final String newStartDateTimeString = jsonCommand.stringValueOfParameterNamed(ReportMailingJobConstants.START_DATE_TIME_PARAM_NAME);
         
         if (!StringUtils.isEmpty(newStartDateTimeString)) {
-            final DateTimeFormatter dateTimeFormatter = DateTimeFormat.forPattern(jsonCommand.dateFormat()).withLocale(jsonCommand.extractLocale());
-            final LocalDateTime newStartDateTime = LocalDateTime.parse(newStartDateTimeString, dateTimeFormatter);
-            final LocalDateTime oldStartDateTime = (this.startDateTime != null) ? new LocalDateTime(this.startDateTime) : null;
+            final LocalDateTime newStartDateTime = DateUtils.parseJavaLocalDateTime(newStartDateTimeString, jsonCommand.dateFormat(),
+                    jsonCommand.extractLocale());
+            final LocalDateTime oldStartDateTime = (this.startDateTime != null) ? DateUtils.toJavaLocalDateTime(this.startDateTime) : null;
             
             if ((oldStartDateTime != null) && !newStartDateTime.equals(oldStartDateTime)) {
                 actualChanges.put(ReportMailingJobConstants.START_DATE_TIME_PARAM_NAME, newStartDateTimeString);
                 
-                this.startDateTime = newStartDateTime.toDate();
+                this.startDateTime = DateUtils.toDate(newStartDateTime);
             }
         }
         
@@ -358,8 +355,8 @@ public class ReportMailingJob extends AbstractAuditableCustom<AppUser, Long> {
     /** 
      * @return the value of the startDateTime property 
      **/
-    public DateTime getStartDateTime() {
-        return (this.startDateTime != null) ? new DateTime(this.startDateTime) : null;
+    public LocalDateTime getStartDateTime() {
+        return (this.startDateTime != null) ? DateUtils.toJavaLocalDateTime(this.startDateTime) : null;
     }
     
     /** 
@@ -442,15 +439,15 @@ public class ReportMailingJob extends AbstractAuditableCustom<AppUser, Long> {
     /**
      * @return the previousRunDateTime
      */
-    public DateTime getPreviousRunDateTime() {
-        return (this.previousRunDateTime != null) ? new DateTime(this.previousRunDateTime) : null;
+    public LocalDateTime getPreviousRunDateTime() {
+        return (this.previousRunDateTime != null) ? DateUtils.toJavaLocalDateTime(this.previousRunDateTime) : null;
     }
 
     /**
      * @return the nextRunDateTime
      */
-    public DateTime getNextRunDateTime() {
-        return (this.nextRunDateTime != null) ? new DateTime(this.nextRunDateTime) : null;
+    public LocalDateTime getNextRunDateTime() {
+        return (this.nextRunDateTime != null) ? DateUtils.toJavaLocalDateTime(this.nextRunDateTime) : null;
     }
 
     /**
@@ -515,9 +512,9 @@ public class ReportMailingJob extends AbstractAuditableCustom<AppUser, Long> {
      * @param previousRunDateTime -- previous run date
      * 
      **/
-    public void updatePreviousRunDateTime(final DateTime previousRunDateTime) {
+    public void updatePreviousRunDateTime(final LocalDateTime previousRunDateTime) {
         if (previousRunDateTime != null) {
-            this.previousRunDateTime = previousRunDateTime.toDate();
+            this.previousRunDateTime = DateUtils.toDate(previousRunDateTime);
         }
     }
     
@@ -527,9 +524,9 @@ public class ReportMailingJob extends AbstractAuditableCustom<AppUser, Long> {
      * @param nextRunDateTime -- the next run DateTime
      * 
      **/
-    public void updateNextRunDateTime(final DateTime nextRunDateTime) {
+    public void updateNextRunDateTime(final LocalDateTime nextRunDateTime) {
         if (nextRunDateTime != null) {
-            this.nextRunDateTime = nextRunDateTime.toDate();
+            this.nextRunDateTime = DateUtils.toDate(nextRunDateTime);
         }
         
         else {
