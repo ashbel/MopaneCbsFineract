@@ -20,6 +20,7 @@ package org.apache.fineract.organisation.teller.serialization;
 
 import java.lang.reflect.Type;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
@@ -28,7 +29,6 @@ import java.util.Map;
 import java.util.Set;
 
 import org.apache.commons.lang3.StringUtils;
-import org.joda.time.LocalDate;
 import org.apache.fineract.infrastructure.core.data.ApiParameterError;
 import org.apache.fineract.infrastructure.core.data.DataValidatorBuilder;
 import org.apache.fineract.infrastructure.core.exception.InvalidJsonException;
@@ -82,10 +82,10 @@ public final class TellerCommandFromApiJsonDeserializer {
         final String description = this.fromApiJsonHelper.extractStringNamed("description", element);
         baseDataValidator.reset().parameter("description").value(description).notExceedingLengthOf(100);
 
-        final LocalDate startDate = this.fromApiJsonHelper.extractLocalDateNamed("startDate", element);
+        final LocalDate startDate = this.fromApiJsonHelper.extractJavaLocalDateNamed("startDate", element);
         baseDataValidator.reset().parameter("startDate").value(startDate).notNull();
 
-        final LocalDate endDate = this.fromApiJsonHelper.extractLocalDateNamed("endDate", element);
+        final LocalDate endDate = this.fromApiJsonHelper.extractJavaLocalDateNamed("endDate", element);
         baseDataValidator.reset().parameter("endDate").value(endDate).ignoreIfNull();
 
         final String status = this.fromApiJsonHelper.extractStringNamed("status", element);
@@ -119,10 +119,10 @@ public final class TellerCommandFromApiJsonDeserializer {
         final String description = this.fromApiJsonHelper.extractStringNamed("description", element);
         baseDataValidator.reset().parameter("description").value(description).notExceedingLengthOf(100);
 
-        final LocalDate startDate = this.fromApiJsonHelper.extractLocalDateNamed("startDate", element);
+        final LocalDate startDate = this.fromApiJsonHelper.extractJavaLocalDateNamed("startDate", element);
         baseDataValidator.reset().parameter("startDate").value(startDate).notNull();
 
-        final LocalDate endDate = this.fromApiJsonHelper.extractLocalDateNamed("endDate", element);
+        final LocalDate endDate = this.fromApiJsonHelper.extractJavaLocalDateNamed("endDate", element);
         baseDataValidator.reset().parameter("endDate").value(endDate).notNull();
 
         final Boolean isFullDay = this.fromApiJsonHelper.extractBooleanNamed("isFullDay", element);
@@ -157,7 +157,7 @@ public final class TellerCommandFromApiJsonDeserializer {
         final BigDecimal txnAmount = this.fromApiJsonHelper.extractBigDecimalWithLocaleNamed("txnAmount", element);
         baseDataValidator.reset().parameter("txnAmount").value(txnAmount).notNull();
 
-        final LocalDate txnDate = this.fromApiJsonHelper.extractLocalDateNamed("txnDate", element);
+        final LocalDate txnDate = this.fromApiJsonHelper.extractJavaLocalDateNamed("txnDate", element);
         baseDataValidator.reset().parameter("txnDate").value(txnDate).notNull();
 
         final String txnNote = this.fromApiJsonHelper.extractStringNamed("txnNote", element);

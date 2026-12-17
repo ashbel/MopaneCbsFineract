@@ -20,13 +20,14 @@ package org.apache.fineract.organisation.teller.domain;
 
 
 import org.apache.fineract.infrastructure.core.api.JsonCommand;
+import org.apache.fineract.infrastructure.core.service.DateUtils;
 import org.apache.fineract.organisation.office.domain.Office;
-import org.joda.time.LocalDate;
 import org.apache.fineract.infrastructure.core.domain.AbstractPersistableCustom;
 
 import jakarta.persistence.*;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -83,7 +84,7 @@ public class CashierTransaction extends AbstractPersistableCustom<Long> {
     		final JsonCommand command) {
         final Integer txnType = command.integerValueOfParameterNamed("txnType");
         final BigDecimal txnAmount = command.bigDecimalValueOfParameterNamed("txnAmount");
-        final LocalDate txnDate = command.localDateValueOfParameterNamed("txnDate");
+        final LocalDate txnDate = command.javaLocalDateValueOfParameterNamed("txnDate");
         final String entityType = command.stringValueOfParameterNamed("entityType");
         final String txnNote = command.stringValueOfParameterNamed("txnNote");
         final Long entityId = command.longValueOfParameterNamed("entityId");
@@ -100,7 +101,7 @@ public class CashierTransaction extends AbstractPersistableCustom<Long> {
     	this.cashier = cashier;
     	this.txnType = txnType;
     	if (txnDate != null) {
-    		this.txnDate = txnDate.toDate();
+    		this.txnDate = DateUtils.toDateAtStartOfDay(txnDate);
     	}
     	this.txnAmount = txnAmount;
     	this.entityType = entityType;
@@ -125,14 +126,14 @@ public class CashierTransaction extends AbstractPersistableCustom<Long> {
         }
 
         final String txnDateParamName = "txnDate";
-        if (command.isChangeInLocalDateParameterNamed(txnDateParamName, getTxnLocalDate())) {
+        if (command.isChangeInDateParameterNamed(txnDateParamName, this.txnDate)) {
             final String valueAsInput = command.stringValueOfParameterNamed(txnDateParamName);
             actualChanges.put(txnDateParamName, valueAsInput);
             actualChanges.put("dateFormat", dateFormatAsInput);
             actualChanges.put("locale", localeAsInput);
 
-            final LocalDate newValue = command.localDateValueOfParameterNamed(txnDateParamName);
-            this.txnDate = newValue.toDate();
+            final LocalDate newValue = command.javaLocalDateValueOfParameterNamed(txnDateParamName);
+            this.txnDate = DateUtils.toDateAtStartOfDay(newValue);
         }
         
         final String txnAmountParamName = "txnAmount";
@@ -231,7 +232,7 @@ public class CashierTransaction extends AbstractPersistableCustom<Long> {
     public LocalDate getTxnLocalDate() {
         LocalDate txnLocalDate = null;
         if (this.txnDate != null) {
-            txnLocalDate = LocalDate.fromDateFields(this.txnDate);
+            txnLocalDate = DateUtils.toJavaLocalDate(this.txnDate);
         }
         return txnLocalDate;
     }

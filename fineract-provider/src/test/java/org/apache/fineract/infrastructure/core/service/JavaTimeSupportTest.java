@@ -20,6 +20,7 @@ package org.apache.fineract.infrastructure.core.service;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -31,6 +32,7 @@ import java.util.HashSet;
 import java.util.Random;
 import java.util.TimeZone;
 
+import org.apache.fineract.infrastructure.core.domain.FineractPlatformTenant;
 import org.apache.fineract.infrastructure.core.domain.JdbcSupport;
 import org.apache.fineract.infrastructure.core.serialization.GoogleGsonSerializerHelper;
 import org.junit.Test;
@@ -86,6 +88,37 @@ public class JavaTimeSupportTest {
         assertEquals(javaDate, DateUtils.toJavaLocalDate(DateUtils.toJodaLocalDate(javaDate)));
         assertNull(DateUtils.toJavaLocalDate((org.joda.time.LocalDate) null));
         assertNull(DateUtils.toJodaLocalDate(null));
+    }
+
+    @Test
+    public void convertsDateTimesLikeJoda() {
+        final Random random = new Random(42);
+        for (int i = 0; i < 1000; i++) {
+            final org.joda.time.LocalDateTime joda = new org.joda.time.LocalDateTime(1900 + random.nextInt(250), 1 + random.nextInt(12),
+                    1 + random.nextInt(28), random.nextInt(24), random.nextInt(60), random.nextInt(60), random.nextInt(1000));
+            final java.time.LocalDateTime converted = DateUtils.toJavaLocalDateTime(joda);
+            assertEquals(joda.toString(), converted.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSS")));
+        }
+        assertNull(DateUtils.toJavaLocalDateTime(null));
+    }
+
+    @Test
+    public void tenantNowIsInTheTenantsZone() {
+        final FineractPlatformTenant original = ThreadLocalContextUtil.getTenant();
+        try {
+            // a zone 14 hours ahead of UTC, so its clock differs from the server's wherever this runs
+            ThreadLocalContextUtil.setTenant(new FineractPlatformTenant(1L, "default", "default", "Pacific/Kiritimati", null));
+            final java.time.LocalDateTime now = DateUtils.getJavaLocalDateTimeOfTenant();
+            final org.joda.time.LocalDateTime joda = DateUtils.getLocalDateTimeOfTenant();
+            final long apartMillis = java.time.Duration.between(now, DateUtils.toJavaLocalDateTime(joda)).abs().toMillis();
+            assertTrue("java.time " + now + " joda " + joda, apartMillis < 5000);
+        } finally {
+            if (original == null) {
+                ThreadLocalContextUtil.clearTenant();
+            } else {
+                ThreadLocalContextUtil.setTenant(original);
+            }
+        }
     }
 
     @Test
