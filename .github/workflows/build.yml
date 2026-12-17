@@ -5,6 +5,10 @@ name: Build
 
 on:
   pull_request:
+  # Runs on the integration branch too, so its Gradle cache is saved there for
+  # the PRs into it to restore (see "Set up Gradle").
+  push:
+    branches: [upgrade/java-21]
   workflow_dispatch:
 
 permissions:
@@ -13,7 +17,8 @@ permissions:
 # A new push to a PR makes the previous run irrelevant.
 concurrency:
   group: build-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # Only PR runs: a push run cancelled by the next merge would save no cache.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
@@ -31,9 +36,15 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      # Handles the Gradle user home cache and the daemon lifecycle.
+      # Handles the Gradle user home cache and the daemon lifecycle. By default
+      # the cache is only saved on the default branch (mopane), where nothing
+      # runs, so every run downloaded all dependencies from Maven Central and
+      # failed when Central rate-limited the runner (HTTP 429). Saving it on
+      # upgrade/java-21 lets PRs into that branch restore it; PR runs only read.
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
+        with:
+          cache-read-only: ${{ github.ref != 'refs/heads/upgrade/java-21' }}
 
       - name: Build and test
         run: ./gradlew test bootWar
