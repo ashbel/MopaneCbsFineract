@@ -19,6 +19,7 @@
 package org.apache.fineract.infrastructure.core.domain;
 
 import java.io.Serializable;
+import java.time.Instant;
 import java.util.Date;
 
 import jakarta.persistence.Column;
@@ -30,7 +31,6 @@ import jakarta.persistence.Temporal;
 import jakarta.persistence.TemporalType;
 
 import org.apache.fineract.useradministration.domain.AppUser;
-import org.joda.time.DateTime;
 import org.springframework.data.jpa.domain.AbstractAuditable;
 
 /**
@@ -92,21 +92,21 @@ public abstract class AbstractAuditableCustom<U, PK extends Serializable> extend
      * 
      * @see org.springframework.data.domain.Auditable#getCreatedDate()
      */
-    public DateTime getCreatedDate() {
+    public Instant getCreatedDate() {
 
-        return null == this.createdDate ? null : new DateTime(this.createdDate);
+        return null == this.createdDate ? null : this.createdDate.toInstant();
     }
 
     /*
      * (non-Javadoc)
      * 
      * @see
-     * org.springframework.data.domain.Auditable#setCreatedDate(org.joda.time
-     * .DateTime)
+     * org.springframework.data.domain.Auditable#setCreatedDate(java.time
+     * .Instant)
      */
-    public void setCreatedDate(final DateTime createdDate) {
+    public void setCreatedDate(final Instant createdDate) {
 
-        this.createdDate = null == createdDate ? null : createdDate.toDate();
+        this.createdDate = null == createdDate ? null : Date.from(createdDate);
     }
 
     /*
@@ -136,20 +136,20 @@ public abstract class AbstractAuditableCustom<U, PK extends Serializable> extend
      * 
      * @see org.springframework.data.domain.Auditable#getLastModifiedDate()
      */
-    public DateTime getLastModifiedDate() {
+    public Instant getLastModifiedDate() {
 
-        return null == this.lastModifiedDate ? null : new DateTime(this.lastModifiedDate);
+        return null == this.lastModifiedDate ? null : this.lastModifiedDate.toInstant();
     }
 
     /*
      * (non-Javadoc)
      * 
      * @see
-     * org.springframework.data.domain.Auditable#setLastModifiedDate(org.joda
-     * .time.DateTime)
+     * org.springframework.data.domain.Auditable#setLastModifiedDate(java
+     * .time.Instant)
      */
-    public void setLastModifiedDate(final DateTime lastModifiedDate) {
+    public void setLastModifiedDate(final Instant lastModifiedDate) {
 
-        this.lastModifiedDate = null == lastModifiedDate ? null : lastModifiedDate.toDate();
+        this.lastModifiedDate = null == lastModifiedDate ? null : Date.from(lastModifiedDate);
     }
 }
