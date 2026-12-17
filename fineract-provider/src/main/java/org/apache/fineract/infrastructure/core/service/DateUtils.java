@@ -89,6 +89,25 @@ public class DateUtils {
     }
 
     /**
+     * Converts at a boundary between code still on Joda-Time and code moved to java.time. Remove once Joda is gone.
+     */
+    public static java.time.LocalDateTime toJavaLocalDateTime(final LocalDateTime dateTime) {
+        return dateTime == null ? null
+                : java.time.LocalDateTime.of(dateTime.getYear(), dateTime.getMonthOfYear(), dateTime.getDayOfMonth(),
+                        dateTime.getHourOfDay(), dateTime.getMinuteOfHour(), dateTime.getSecondOfMinute(),
+                        dateTime.getMillisOfSecond() * 1_000_000);
+    }
+
+    /**
+     * The tenant's current date and time as a {@link java.time.LocalDateTime}. Code moved off Joda-Time uses this
+     * instead of {@link #getLocalDateTimeOfTenant()}.
+     */
+    public static java.time.LocalDateTime getJavaLocalDateTimeOfTenant() {
+        final TimeZone zone = getTimeZoneOfTenant();
+        return java.time.LocalDateTime.now(zone == null ? ZoneId.systemDefault() : zone.toZoneId());
+    }
+
+    /**
      * Converts at a boundary between code moved to java.time and code still on Joda-Time. Remove once Joda is gone.
      */
     public static LocalDate toJodaLocalDate(final java.time.LocalDate date) {

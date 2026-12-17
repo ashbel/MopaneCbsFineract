@@ -21,6 +21,7 @@ package org.apache.fineract.organisation.teller.service;
 import java.math.BigDecimal;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.LocalDate;
 import java.util.Collection;
 import java.util.Date;
 import java.util.Iterator;
@@ -28,6 +29,7 @@ import java.util.Iterator;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.fineract.infrastructure.core.domain.JdbcSupport;
 import org.apache.fineract.infrastructure.core.exception.UnrecognizedQueryParamException;
+import org.apache.fineract.infrastructure.core.service.DateUtils;
 import org.apache.fineract.infrastructure.core.service.Page;
 import org.apache.fineract.infrastructure.core.service.PaginationHelper;
 import org.apache.fineract.infrastructure.core.service.RoutingDataSource;
@@ -51,7 +53,6 @@ import org.apache.fineract.organisation.teller.data.TellerTransactionData;
 import org.apache.fineract.organisation.teller.domain.CashierTxnType;
 import org.apache.fineract.organisation.teller.domain.TellerStatus;
 import org.apache.fineract.useradministration.domain.AppUser;
-import org.joda.time.LocalDate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.dao.EmptyResultDataAccessException;
@@ -116,8 +117,8 @@ public class TellerManagementReadPlatformServiceImpl implements TellerManagement
             final Long debitAccountId = rs.getLong("debit_account_id");
             final Long creditAccountId = rs.getLong("credit_account_id");
 
-            final LocalDate startDate = JdbcSupport.getLocalDate(rs, "start_date");
-            final LocalDate endDate = JdbcSupport.getLocalDate(rs, "end_date");
+            final LocalDate startDate = JdbcSupport.getJavaLocalDate(rs, "start_date");
+            final LocalDate endDate = JdbcSupport.getJavaLocalDate(rs, "end_date");
 
             return TellerData.instance(id, officeId, debitAccountId, creditAccountId, tellerName, description, startDate, endDate,
                     tellerStatus, officeName, null, null);
@@ -158,8 +159,8 @@ public class TellerManagementReadPlatformServiceImpl implements TellerManagement
             final Long debitAccountId = rs.getLong("debit_account_id");
             final Long creditAccountId = rs.getLong("credit_account_id");
 
-            final LocalDate startDate = JdbcSupport.getLocalDate(rs, "start_date");
-            final LocalDate endDate = JdbcSupport.getLocalDate(rs, "end_date");
+            final LocalDate startDate = JdbcSupport.getJavaLocalDate(rs, "start_date");
+            final LocalDate endDate = JdbcSupport.getJavaLocalDate(rs, "end_date");
 
             return TellerData.instance(id, officeId, debitAccountId, creditAccountId, tellerName, description, startDate, endDate,
                     tellerStatus, officeName, null, null);
@@ -591,8 +592,8 @@ public class TellerManagementReadPlatformServiceImpl implements TellerManagement
             final String staffName = rs.getString("staff_name");
             final String description = rs.getString("description");
 
-            final LocalDate startDate = JdbcSupport.getLocalDate(rs, "start_date");
-            final LocalDate endDate = JdbcSupport.getLocalDate(rs, "end_date");
+            final LocalDate startDate = JdbcSupport.getJavaLocalDate(rs, "start_date");
+            final LocalDate endDate = JdbcSupport.getJavaLocalDate(rs, "end_date");
             final Integer fullDayFromDB = rs.getInt("full_day");
             Boolean fullDay = false;
             if (fullDayFromDB == 1) {
@@ -601,8 +602,8 @@ public class TellerManagementReadPlatformServiceImpl implements TellerManagement
             final String startTime = rs.getString("start_time");
             final String endTime = rs.getString("end_time");
 
-            return CashierData.instance(id, null, null, staffId, staffName, tellerId, tellerName, description, startDate.toDate(),
-                    endDate.toDate(), fullDay, startTime, endTime);
+            return CashierData.instance(id, null, null, staffId, staffName, tellerId, tellerName, description, DateUtils.toDateAtStartOfDay(startDate),
+                    DateUtils.toDateAtStartOfDay(endDate), fullDay, startTime, endTime);
         }
     }
 
@@ -742,19 +743,19 @@ public class TellerManagementReadPlatformServiceImpl implements TellerManagement
             final Integer tType = rs.getInt("txn_type");
             final CashierTxnType txnType = CashierTxnType.getCashierTxnType(tType);
             final BigDecimal txnAmount = rs.getBigDecimal("txn_amount");
-            final LocalDate txnLocalDate = JdbcSupport.getLocalDate(rs, "txn_date");
+            final LocalDate txnLocalDate = JdbcSupport.getJavaLocalDate(rs, "txn_date");
             final String txnNote = rs.getString("txn_note");
             final String entityType = rs.getString("entity_type");
             final Long entityId = rs.getLong("entity_id");
-            final LocalDate createdLocalDate = JdbcSupport.getLocalDate(rs, "created_date");
+            final LocalDate createdLocalDate = JdbcSupport.getJavaLocalDate(rs, "created_date");
 
             Date txnDate = null;
             if (txnLocalDate != null) {
-                txnDate = txnLocalDate.toDate();
+                txnDate = DateUtils.toDateAtStartOfDay(txnLocalDate);
             }
             Date createdDate = null;
             if (createdLocalDate != null) {
-                createdDate = createdLocalDate.toDate();
+                createdDate = DateUtils.toDateAtStartOfDay(createdLocalDate);
             }
 
             final Long officeId = rs.getLong("office_id");

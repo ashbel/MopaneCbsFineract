@@ -20,6 +20,9 @@ package org.apache.fineract.infrastructure.dataqueries.service;
 
 import java.lang.reflect.Type;
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 
 import jakarta.persistence.PersistenceException;
@@ -42,6 +45,7 @@ import org.apache.fineract.infrastructure.core.exception.PlatformServiceUnavaila
 import org.apache.fineract.infrastructure.core.serialization.DatatableCommandFromApiJsonDeserializer;
 import org.apache.fineract.infrastructure.core.serialization.FromJsonHelper;
 import org.apache.fineract.infrastructure.core.serialization.JsonParserHelper;
+import org.apache.fineract.infrastructure.core.service.DateUtils;
 import org.apache.fineract.infrastructure.core.service.RoutingDataSource;
 import org.apache.fineract.infrastructure.dataqueries.api.DataTableApiConstant;
 import org.apache.fineract.infrastructure.dataqueries.data.*;
@@ -52,8 +56,6 @@ import org.apache.fineract.infrastructure.security.service.PlatformSecurityConte
 import org.apache.fineract.infrastructure.security.utils.ColumnValidator;
 import org.apache.fineract.infrastructure.security.utils.SQLInjectionValidator;
 import org.apache.fineract.useradministration.domain.AppUser;
-import org.joda.time.LocalDate;
-import org.joda.time.LocalDateTime;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -76,6 +78,9 @@ import com.google.gson.reflect.TypeToken;
 public class ReadWriteNonCoreDataServiceImpl implements ReadWriteNonCoreDataService {
 
     private final static String DATATABLE_NAME_REGEX_PATTERN = "^[a-zA-Z][a-zA-Z0-9\\-_\\s]{0,48}[a-zA-Z0-9]$";
+
+    /** A DATETIME value as written into data table SQL: the text Joda's {@code LocalDateTime.toString()} gave. */
+    private static final DateTimeFormatter SQL_DATE_TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSS");
 
     private final static String CODE_VALUES_TABLE = "m_code_value";
 
@@ -1689,20 +1694,20 @@ public class ReadWriteNonCoreDataServiceImpl implements ReadWriteNonCoreDataServ
             }
 
             if (columnHeader.isDateDisplayType()) {
-                final LocalDate tmpDate = JsonParserHelper.convertFrom(paramValue, columnHeader.getColumnName(), dateFormat,
-                        clientApplicationLocale);
+                final LocalDate tmpDate = DateUtils.toJavaLocalDate(JsonParserHelper.convertFrom(paramValue,
+                        columnHeader.getColumnName(), dateFormat, clientApplicationLocale));
                 if (tmpDate == null) {
                     paramValue = null;
                 } else {
                     paramValue = tmpDate.toString();
                 }
             } else if (columnHeader.isDateTimeDisplayType()) {
-                final LocalDateTime tmpDateTime = JsonParserHelper.convertDateTimeFrom(paramValue, columnHeader.getColumnName(), dateFormat,
-                        clientApplicationLocale);
+                final LocalDateTime tmpDateTime = DateUtils.toJavaLocalDateTime(JsonParserHelper.convertDateTimeFrom(paramValue,
+                        columnHeader.getColumnName(), dateFormat, clientApplicationLocale));
                 if (tmpDateTime == null) {
                     paramValue = null;
                 } else {
-                    paramValue = tmpDateTime.toString();
+                    paramValue = tmpDateTime.format(SQL_DATE_TIME);
                 }
             } else if (columnHeader.isIntegerDisplayType()) {
                 final Integer tmpInt = this.helper.convertToInteger(paramValue, columnHeader.getColumnName(), clientApplicationLocale);

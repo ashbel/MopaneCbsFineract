@@ -18,6 +18,7 @@
  */
 package org.apache.fineract.organisation.teller.domain;
 
+import java.time.LocalDate;
 import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -37,8 +38,8 @@ import jakarta.persistence.UniqueConstraint;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.fineract.accounting.glaccount.domain.GLAccount;
 import org.apache.fineract.infrastructure.core.api.JsonCommand;
+import org.apache.fineract.infrastructure.core.service.DateUtils;
 import org.apache.fineract.organisation.office.domain.Office;
-import org.joda.time.LocalDate;
 import org.apache.fineract.infrastructure.core.domain.AbstractPersistableCustom;
 
 @Entity
@@ -89,10 +90,10 @@ public class Teller extends AbstractPersistableCustom<Long> {
     	this.name = StringUtils.defaultIfEmpty(name, null);
     	this.description = StringUtils.defaultIfEmpty(description, null);
     	if (startDate != null) {
-    		this.startDate = startDate.toDateTimeAtStartOfDay().toDate();
+    		this.startDate = DateUtils.toDateAtStartOfDay(startDate);
     	}
     	if (endDate != null) {
-    		this.endDate = endDate.toDateTimeAtStartOfDay().toDate();
+    		this.endDate = DateUtils.toDateAtStartOfDay(endDate);
     	}
     	if (status != null) {
     		this.status = status.getValue();
@@ -118,8 +119,8 @@ public class Teller extends AbstractPersistableCustom<Long> {
     public static Teller fromJson(final Office tellerOffice, final JsonCommand command) {
         final String name = command.stringValueOfParameterNamed("name");
         final String description = command.stringValueOfParameterNamed("description");
-        final LocalDate startDate = command.localDateValueOfParameterNamed("startDate");
-        final LocalDate endDate = command.localDateValueOfParameterNamed("endDate");
+        final LocalDate startDate = command.javaLocalDateValueOfParameterNamed("startDate");
+        final LocalDate endDate = command.javaLocalDateValueOfParameterNamed("endDate");
         final Integer tellerStatusInt = command.integerValueOfParameterNamed("status");
         final TellerStatus status = TellerStatus.fromInt(tellerStatusInt);
 
@@ -155,25 +156,25 @@ public class Teller extends AbstractPersistableCustom<Long> {
         }
 
         final String startDateParamName = "startDate";
-        if (command.isChangeInLocalDateParameterNamed(startDateParamName, getStartLocalDate())) {
+        if (command.isChangeInDateParameterNamed(startDateParamName, this.startDate)) {
             final String valueAsInput = command.stringValueOfParameterNamed(startDateParamName);
             actualChanges.put(startDateParamName, valueAsInput);
             actualChanges.put("dateFormat", dateFormatAsInput);
             actualChanges.put("locale", localeAsInput);
 
-            final LocalDate newValue = command.localDateValueOfParameterNamed(startDateParamName);
-            this.startDate = newValue.toDate();
+            final LocalDate newValue = command.javaLocalDateValueOfParameterNamed(startDateParamName);
+            this.startDate = DateUtils.toDateAtStartOfDay(newValue);
         }
 
         final String endDateParamName = "endDate";
-        if (command.isChangeInLocalDateParameterNamed(endDateParamName, getEndLocalDate())) {
+        if (command.isChangeInDateParameterNamed(endDateParamName, this.endDate)) {
             final String valueAsInput = command.stringValueOfParameterNamed(endDateParamName);
             actualChanges.put(endDateParamName, valueAsInput);
             actualChanges.put("dateFormat", dateFormatAsInput);
             actualChanges.put("locale", localeAsInput);
 
-            final LocalDate newValue = command.localDateValueOfParameterNamed(endDateParamName);
-            this.endDate = newValue.toDate();
+            final LocalDate newValue = command.javaLocalDateValueOfParameterNamed(endDateParamName);
+            this.endDate = DateUtils.toDateAtStartOfDay(newValue);
         }
         
         final String statusParamName = "status";
@@ -239,7 +240,7 @@ public class Teller extends AbstractPersistableCustom<Long> {
     public LocalDate getStartLocalDate() {
         LocalDate startLocalDate = null;
         if (this.startDate != null) {
-            startLocalDate = LocalDate.fromDateFields(this.startDate);
+            startLocalDate = DateUtils.toJavaLocalDate(this.startDate);
         }
         return startLocalDate;
     }
@@ -255,7 +256,7 @@ public class Teller extends AbstractPersistableCustom<Long> {
     public LocalDate getEndLocalDate() {
         LocalDate endLocalDate = null;
         if (this.endDate != null) {
-            endLocalDate = LocalDate.fromDateFields(this.endDate);
+            endLocalDate = DateUtils.toJavaLocalDate(this.endDate);
         }
         return endLocalDate;
     }
