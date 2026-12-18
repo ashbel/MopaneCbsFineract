@@ -273,7 +273,7 @@ public class AccountingProcessorHelper {
         for (final Map<String, Object> map : newTransactionsMap) {
             final Long transactionOfficeId = (Long) map.get("officeId");
             final String transactionId = ((Long) map.get("id")).toString();
-            // share accounts pass java.time dates; loans and savings still pass Joda ones
+            // newTransactions is built only by ShareAccountWritePlatformServiceJpaRepositoryImpl, which passes java.time dates
             final Date transactionDate = DateUtils.toDateAtStartOfDay((java.time.LocalDate) map.get("date"));
             final ShareAccountTransactionEnumData transactionType = (ShareAccountTransactionEnumData) map.get("type");
             final ShareAccountTransactionEnumData transactionStatus = (ShareAccountTransactionEnumData) map.get("status");
