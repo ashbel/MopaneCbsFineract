@@ -23,8 +23,7 @@ import java.math.BigDecimal;
 import org.apache.fineract.infrastructure.core.service.DateUtils;
 import org.apache.fineract.portfolio.client.domain.Client;
 import org.apache.fineract.portfolio.interestratechart.domain.InterestIncentivesFields;
-import org.joda.time.LocalDate;
-import org.joda.time.Years;
+import java.time.LocalDate;
 
 public class ClientAttributeIncentiveCalculation extends AttributeIncentiveCalculation {
 
@@ -43,8 +42,8 @@ public class ClientAttributeIncentiveCalculation extends AttributeIncentiveCalcu
             break;
             case AGE:
                 if (client.dateOfBirth() != null) {
-                    final LocalDate dobLacalDate = LocalDate.fromDateFields(client.dateOfBirth());
-                    final int age = Years.yearsBetween(dobLacalDate, DateUtils.getLocalDateOfTenant()).getYears();
+                    final LocalDate dobLacalDate = DateUtils.toJavaLocalDate(client.dateOfBirth());
+                    final int age = DateUtils.yearsBetween(dobLacalDate, DateUtils.getJavaLocalDateOfTenant());
                     applyIncentive = applyIncentive(incentivesFields.conditionType(), Long.valueOf(incentivesFields.attributeValue()),
                             Long.valueOf(age));
                 }

@@ -18,6 +18,7 @@
  */
 package org.apache.fineract.portfolio.savings.data;
 
+import org.apache.fineract.infrastructure.core.service.DateUtils;
 import java.util.ArrayList;
 import java.util.Collection;
 
@@ -82,7 +83,8 @@ public class DepositAccountInterestRateChartData {
         }
 
         return new DepositAccountInterestRateChartData(id, productChartData.name(), productChartData.description(),
-                productChartData.fromDate(), productChartData.endDate(), productChartData.isPrimaryGroupingByAmount(), accountId,
+                DateUtils.toJodaLocalDate(productChartData.fromDate()), DateUtils.toJodaLocalDate(productChartData.endDate()),
+                productChartData.isPrimaryGroupingByAmount(), accountId,
                 accountNumber, fromProdChartSlabs, productChartData.periodTypes(), productChartData.entityTypeOptions(),
                 productChartData.attributeNameOptions(), productChartData.conditionTypeOptions(), productChartData.incentiveTypeOptions(),
                 productChartData.genderOptions(), productChartData.clientTypeOptions(), productChartData.clientClassificationOptions());

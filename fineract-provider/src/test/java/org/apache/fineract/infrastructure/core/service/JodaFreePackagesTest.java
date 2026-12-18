@@ -52,7 +52,7 @@ public class JodaFreePackagesTest {
             "portfolio/self/registration", "mopane/mobiledevice", "mopane/whatsapp", "portfolio/group",
             "portfolio/client", "portfolio/collectionsheet",
             "portfolio/loanproduct", "portfolio/accountdetails", "scheduledjobs", "portfolio/account", "portfolio/self",
-            "infrastructure/bulkimport");
+            "infrastructure/bulkimport", "portfolio/interestratechart");
 
     /**
      * Files inside a migrated package that stay on Joda until the module they serve moves. Each must still exist; take it

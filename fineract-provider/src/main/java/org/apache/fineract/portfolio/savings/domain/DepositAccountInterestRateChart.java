@@ -18,6 +18,7 @@
  */
 package org.apache.fineract.portfolio.savings.domain;
 
+import org.apache.fineract.infrastructure.core.service.DateUtils;
 import java.math.BigDecimal;
 import java.util.HashSet;
 import java.util.Set;
@@ -104,11 +105,11 @@ public class DepositAccountInterestRateChart extends AbstractPersistableCustom<L
     }
 
     public LocalDate getFromDateAsLocalDate() {
-        return this.chartFields.getFromDateAsLocalDate();
+        return DateUtils.toJodaLocalDate(this.chartFields.getFromDateAsLocalDate());
     }
 
     public LocalDate getEndDateAsLocalDate() {
-        return this.chartFields.getEndDateAsLocalDate();
+        return DateUtils.toJodaLocalDate(this.chartFields.getEndDateAsLocalDate());
     }
 
     public Long savingsAccountId() {
@@ -131,7 +132,7 @@ public class DepositAccountInterestRateChart extends AbstractPersistableCustom<L
             final LocalDate periodEndDate, final Client client) {
         BigDecimal effectiveInterestRate = BigDecimal.ZERO;
         for (DepositAccountInterestRateChartSlabs slab : setOfChartSlabs()) {
-            if (slab.slabFields().isBetweenPeriod(periodStartDate, periodEndDate) && slab.slabFields().isAmountBetween(depositAmount)) {
+            if (slab.slabFields().isBetweenPeriod(DateUtils.toJavaLocalDate(periodStartDate), DateUtils.toJavaLocalDate(periodEndDate)) && slab.slabFields().isAmountBetween(depositAmount)) {
 
                 effectiveInterestRate = slab.slabFields().annualInterestRate();
                 Set<DepositAccountInterestIncentives> depositInterestIncentives = slab.setOfIncentives();

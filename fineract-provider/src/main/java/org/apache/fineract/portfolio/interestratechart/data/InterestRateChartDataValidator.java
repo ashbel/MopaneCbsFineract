@@ -44,7 +44,7 @@ import org.apache.fineract.infrastructure.core.exception.InvalidJsonException;
 import org.apache.fineract.infrastructure.core.exception.PlatformApiDataValidationException;
 import org.apache.fineract.infrastructure.core.serialization.FromJsonHelper;
 import org.apache.fineract.portfolio.interestratechart.InterestRateChartApiConstants;
-import org.joda.time.LocalDate;
+import java.time.LocalDate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -102,12 +102,12 @@ public class InterestRateChartDataValidator {
             baseDataValidator.reset().parameter(descriptionParamName).value(description).notNull();
         }
 
-        final LocalDate fromDate = this.fromApiJsonHelper.extractLocalDateNamed(fromDateParamName, element);
+        final LocalDate fromDate = this.fromApiJsonHelper.extractJavaLocalDateNamed(fromDateParamName, element);
         baseDataValidator.reset().parameter(fromDateParamName).value(fromDate).notNull();
 
         LocalDate toDate = null;
         if (this.fromApiJsonHelper.parameterExists(endDateParamName, element)) {
-            toDate = this.fromApiJsonHelper.extractLocalDateNamed(endDateParamName, element);
+            toDate = this.fromApiJsonHelper.extractJavaLocalDateNamed(endDateParamName, element);
             baseDataValidator.reset().parameter(endDateParamName).value(toDate).notNull();
         }
         
@@ -159,13 +159,13 @@ public class InterestRateChartDataValidator {
 
         LocalDate fromDate = null;
         if (this.fromApiJsonHelper.parameterExists(fromDateParamName, element)) {
-            fromDate = this.fromApiJsonHelper.extractLocalDateNamed(fromDateParamName, element);
+            fromDate = this.fromApiJsonHelper.extractJavaLocalDateNamed(fromDateParamName, element);
             baseDataValidator.reset().parameter(fromDateParamName).value(fromDate).notNull();
         }
 
         LocalDate toDate = null;
         if (this.fromApiJsonHelper.parameterExists(endDateParamName, element)) {
-            toDate = this.fromApiJsonHelper.extractLocalDateNamed(endDateParamName, element);
+            toDate = this.fromApiJsonHelper.extractJavaLocalDateNamed(endDateParamName, element);
             baseDataValidator.reset().parameter(endDateParamName).value(toDate).notNull();
         }
         
