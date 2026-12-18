@@ -20,6 +20,7 @@ package org.apache.fineract.portfolio.tax.serialization;
 
 import java.lang.reflect.Type;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -42,7 +43,6 @@ import org.apache.fineract.portfolio.tax.api.TaxApiConstants;
 import org.apache.fineract.portfolio.tax.domain.TaxComponent;
 import org.apache.fineract.portfolio.tax.domain.TaxGroup;
 import org.apache.fineract.portfolio.tax.domain.TaxGroupMappings;
-import org.joda.time.LocalDate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -156,9 +156,9 @@ public class TaxValidator {
         }
 
         if (this.fromApiJsonHelper.parameterExists(TaxApiConstants.startDateParamName, element)) {
-            final LocalDate startDate = this.fromApiJsonHelper.extractLocalDateNamed(TaxApiConstants.startDateParamName, element);
+            final LocalDate startDate = this.fromApiJsonHelper.extractJavaLocalDateNamed(TaxApiConstants.startDateParamName, element);
             baseDataValidator.reset().parameter(TaxApiConstants.startDateParamName).value(startDate)
-                    .validateDateAfter(DateUtils.getLocalDateOfTenant());
+                    .validateDateAfter(DateUtils.getJavaLocalDateOfTenant());
         }
         throwExceptionIfValidationWarningsExist(dataValidationErrors);
     }
@@ -249,12 +249,12 @@ public class TaxValidator {
                                 .value(taxMappingId).longGreaterThanZero();
                     }
 
-                    final LocalDate endDate = this.fromApiJsonHelper.extractLocalDateNamed(TaxApiConstants.endDateParamName, taxComponent,
+                    final LocalDate endDate = this.fromApiJsonHelper.extractJavaLocalDateNamed(TaxApiConstants.endDateParamName, taxComponent,
                             dateFormat, locale);
                     baseDataValidator.reset()
                             .parameter(TaxApiConstants.taxComponentsParamName + "." + TaxApiConstants.endDateParamName + ".at.index." + i)
-                            .value(endDate).ignoreIfNull().validateDateAfter(DateUtils.getLocalDateOfTenant());
-                    final LocalDate startDate = this.fromApiJsonHelper.extractLocalDateNamed(TaxApiConstants.startDateParamName,
+                            .value(endDate).ignoreIfNull().validateDateAfter(DateUtils.getJavaLocalDateOfTenant());
+                    final LocalDate startDate = this.fromApiJsonHelper.extractJavaLocalDateNamed(TaxApiConstants.startDateParamName,
                             taxComponent, dateFormat, locale);
                     if (endDate != null && startDate != null) {
                         baseDataValidator.reset().parameter(TaxApiConstants.taxComponentsParamName + ".at.index." + i)
@@ -309,7 +309,7 @@ public class TaxValidator {
     public void validateStartDate(final LocalDate existingStartDate, final JsonCommand command) {
         final List<ApiParameterError> dataValidationErrors = new ArrayList<>();
         final DataValidatorBuilder baseDataValidator = new DataValidatorBuilder(dataValidationErrors).resource("tax.component");
-        validateStartDate(existingStartDate, command.localDateValueOfParameterNamed(TaxApiConstants.startDateParamName), baseDataValidator);
+        validateStartDate(existingStartDate, command.javaLocalDateValueOfParameterNamed(TaxApiConstants.startDateParamName), baseDataValidator);
         throwExceptionIfValidationWarningsExist(dataValidationErrors);
     }
 

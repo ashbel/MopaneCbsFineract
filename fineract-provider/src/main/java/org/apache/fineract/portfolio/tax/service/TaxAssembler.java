@@ -19,6 +19,7 @@
 package org.apache.fineract.portfolio.tax.service;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -39,7 +40,6 @@ import org.apache.fineract.portfolio.tax.domain.TaxComponent;
 import org.apache.fineract.portfolio.tax.domain.TaxComponentRepositoryWrapper;
 import org.apache.fineract.portfolio.tax.domain.TaxGroup;
 import org.apache.fineract.portfolio.tax.domain.TaxGroupMappings;
-import org.joda.time.LocalDate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -102,9 +102,9 @@ public class TaxAssembler {
             }
         }
         throwExceptionIfValidationWarningsExist(dataValidationErrors);
-        LocalDate startDate = this.fromApiJsonHelper.extractLocalDateNamed(TaxApiConstants.startDateParamName, element);
+        LocalDate startDate = this.fromApiJsonHelper.extractJavaLocalDateNamed(TaxApiConstants.startDateParamName, element);
         if (startDate == null) {
-            startDate = DateUtils.getLocalDateOfTenant();
+            startDate = DateUtils.getJavaLocalDateOfTenant();
         }
 
         return TaxComponent.createTaxComponent(name, percentage, debitGlAccountType, debitGlAccount, creditGlAccountType, creditGlAccount,
@@ -138,12 +138,12 @@ public class TaxAssembler {
                 if(taxComponentId != null){
                     component = this.taxComponentRepositoryWrapper.findOneWithNotFoundDetection(taxComponentId);
                 }
-                LocalDate startDate = this.fromApiJsonHelper.extractLocalDateNamed(TaxApiConstants.startDateParamName, taxComponent,
+                LocalDate startDate = this.fromApiJsonHelper.extractJavaLocalDateNamed(TaxApiConstants.startDateParamName, taxComponent,
                         dateFormat, locale);
-                final LocalDate endDate = this.fromApiJsonHelper.extractLocalDateNamed(TaxApiConstants.endDateParamName, taxComponent,
+                final LocalDate endDate = this.fromApiJsonHelper.extractJavaLocalDateNamed(TaxApiConstants.endDateParamName, taxComponent,
                         dateFormat, locale);
                 if (endDate == null && startDate == null) {
-                    startDate = DateUtils.getLocalDateOfTenant();
+                    startDate = DateUtils.getJavaLocalDateOfTenant();
                 }
                 TaxGroupMappings mappings = null;
                 if (isUpdate && mappingId != null) {

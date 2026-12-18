@@ -19,6 +19,7 @@
 package org.apache.fineract.portfolio.tax.domain;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.Date;
 
 import jakarta.persistence.Column;
@@ -28,8 +29,8 @@ import jakarta.persistence.Temporal;
 import jakarta.persistence.TemporalType;
 
 import org.apache.fineract.infrastructure.core.domain.AbstractAuditableCustom;
+import org.apache.fineract.infrastructure.core.service.DateUtils;
 import org.apache.fineract.useradministration.domain.AppUser;
-import org.joda.time.LocalDate;
 
 @Entity
 @Table(name = "m_tax_component_history")
@@ -52,8 +53,8 @@ public class TaxComponentHistory extends AbstractAuditableCustom<AppUser, Long> 
 
     private TaxComponentHistory(final BigDecimal percentage, final LocalDate startDate, final LocalDate endDate) {
         this.percentage = percentage;
-        this.startDate = startDate.toDate();
-        this.endDate = endDate.toDate();
+        this.startDate = DateUtils.toDateAtStartOfDay(startDate);
+        this.endDate = DateUtils.toDateAtStartOfDay(endDate);
     }
 
     public static TaxComponentHistory createTaxComponentHistory(final BigDecimal percentage, final LocalDate startDate,
@@ -64,7 +65,7 @@ public class TaxComponentHistory extends AbstractAuditableCustom<AppUser, Long> 
     public LocalDate startDate(){
         LocalDate startDate = null;
         if(this.startDate != null){
-            startDate = new LocalDate(this.startDate);
+            startDate = DateUtils.toJavaLocalDate(this.startDate);
         }
         return startDate;
     }
@@ -72,7 +73,7 @@ public class TaxComponentHistory extends AbstractAuditableCustom<AppUser, Long> 
     public LocalDate endDate(){
         LocalDate endDate = null;
         if(this.endDate != null){
-            endDate = new LocalDate(this.endDate);
+            endDate = DateUtils.toJavaLocalDate(this.endDate);
         }
         return endDate;
     }

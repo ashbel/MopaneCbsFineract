@@ -18,6 +18,7 @@
  */
 package org.apache.fineract.portfolio.tax.domain;
 
+import java.time.LocalDate;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -32,9 +33,9 @@ import jakarta.persistence.Temporal;
 import jakarta.persistence.TemporalType;
 
 import org.apache.fineract.infrastructure.core.domain.AbstractAuditableCustom;
+import org.apache.fineract.infrastructure.core.service.DateUtils;
 import org.apache.fineract.portfolio.tax.api.TaxApiConstants;
 import org.apache.fineract.useradministration.domain.AppUser;
-import org.joda.time.LocalDate;
 
 @Entity
 @Table(name = "m_tax_group_mappings")
@@ -58,10 +59,10 @@ public class TaxGroupMappings extends AbstractAuditableCustom<AppUser, Long> {
 
         this.taxComponent = taxComponent;
         if (startDate != null) {
-            this.startDate = startDate.toDate();
+            this.startDate = DateUtils.toDateAtStartOfDay(startDate);
         }
         if (endDate != null) {
-            this.endDate = endDate.toDate();
+            this.endDate = DateUtils.toDateAtStartOfDay(endDate);
         }
     }
 
@@ -105,7 +106,7 @@ public class TaxGroupMappings extends AbstractAuditableCustom<AppUser, Long> {
     public LocalDate startDate() {
         LocalDate startDate = null;
         if (this.startDate != null) {
-            startDate = new LocalDate(this.startDate);
+            startDate = DateUtils.toJavaLocalDate(this.startDate);
         }
         return startDate;
     }
@@ -113,7 +114,7 @@ public class TaxGroupMappings extends AbstractAuditableCustom<AppUser, Long> {
     public LocalDate endDate() {
         LocalDate endDate = null;
         if (this.endDate != null) {
-            endDate = new LocalDate(this.endDate);
+            endDate = DateUtils.toJavaLocalDate(this.endDate);
         }
         return endDate;
     }
