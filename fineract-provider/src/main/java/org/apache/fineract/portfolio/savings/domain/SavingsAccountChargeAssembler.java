@@ -40,6 +40,7 @@ import org.apache.fineract.infrastructure.core.data.ApiParameterError;
 import org.apache.fineract.infrastructure.core.data.DataValidatorBuilder;
 import org.apache.fineract.infrastructure.core.exception.PlatformApiDataValidationException;
 import org.apache.fineract.infrastructure.core.serialization.FromJsonHelper;
+import org.apache.fineract.infrastructure.core.service.DateUtils;
 import org.apache.fineract.portfolio.charge.domain.Charge;
 import org.apache.fineract.portfolio.charge.domain.ChargeCalculationType;
 import org.apache.fineract.portfolio.charge.domain.ChargeRepositoryWrapper;
@@ -160,7 +161,7 @@ public class SavingsAccountChargeAssembler {
             }
             final boolean status = true;
             final SavingsAccountCharge savingsAccountCharge = SavingsAccountCharge.createNewWithoutSavingsAccount(charge,
-                    charge.getAmount(), chargeTime, chargeCalculation, null, status, charge.getFeeOnMonthDay(), charge.feeInterval());
+                    charge.getAmount(), chargeTime, chargeCalculation, null, status, DateUtils.toJodaMonthDay(charge.getFeeOnMonthDay()), charge.feeInterval());
             savingsAccountCharges.add(savingsAccountCharge);
         }
         return savingsAccountCharges;

@@ -43,6 +43,7 @@ import org.apache.commons.lang3.builder.EqualsBuilder;
 import org.apache.commons.lang3.builder.HashCodeBuilder;
 import org.apache.fineract.infrastructure.core.api.JsonCommand;
 import org.apache.fineract.infrastructure.core.domain.AbstractPersistableCustom;
+import org.apache.fineract.infrastructure.core.service.DateUtils;
 import org.apache.fineract.organisation.monetary.domain.MonetaryCurrency;
 import org.apache.fineract.organisation.monetary.domain.Money;
 import org.apache.fineract.organisation.monetary.domain.MoneyHelper;
@@ -140,7 +141,7 @@ public class SavingsAccountCharge extends AbstractPersistableCustom<Long> {
         // If these values is not sent as parameter, then derive from Charge
         // definition
         amount = (amount == null) ? chargeDefinition.getAmount() : amount;
-        feeOnMonthDay = (feeOnMonthDay == null) ? chargeDefinition.getFeeOnMonthDay() : feeOnMonthDay;
+        feeOnMonthDay = (feeOnMonthDay == null) ? DateUtils.toJodaMonthDay(chargeDefinition.getFeeOnMonthDay()) : feeOnMonthDay;
         feeInterval = (feeInterval == null) ? chargeDefinition.getFeeInterval() : feeInterval;
 
         return new SavingsAccountCharge(savingsAccount, chargeDefinition, amount, chargeTime, chargeCalculation, dueDate, status,
@@ -177,7 +178,7 @@ public class SavingsAccountCharge extends AbstractPersistableCustom<Long> {
         }
 
         if (isAnnualFee() || isMonthlyFee()) {
-            feeOnMonthDay = (feeOnMonthDay == null) ? chargeDefinition.getFeeOnMonthDay() : feeOnMonthDay;
+            feeOnMonthDay = (feeOnMonthDay == null) ? DateUtils.toJodaMonthDay(chargeDefinition.getFeeOnMonthDay()) : feeOnMonthDay;
             if (feeOnMonthDay == null) {
                 final String defaultUserMessage = "Savings Account charge is missing due date.";
                 throw new SavingsAccountChargeWithoutMandatoryFieldException("savingsaccount.charge", dueAsOfDateParamName,

@@ -19,6 +19,7 @@
 package org.apache.fineract.portfolio.charge.domain;
 
 import java.math.BigDecimal;
+import java.time.MonthDay;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -51,7 +52,6 @@ import org.apache.fineract.portfolio.charge.service.ChargeEnumerations;
 import org.apache.fineract.portfolio.loanaccount.domain.LoanCharge;
 import org.apache.fineract.portfolio.tax.data.TaxGroupData;
 import org.apache.fineract.portfolio.tax.domain.TaxGroup;
-import org.joda.time.MonthDay;
 import org.apache.fineract.infrastructure.core.domain.AbstractPersistableCustom;
 
 @Entity
@@ -130,7 +130,7 @@ public class Charge extends AbstractPersistableCustom<Long> {
 
         final boolean penalty = command.booleanPrimitiveValueOfParameterNamed("penalty");
         final boolean active = command.booleanPrimitiveValueOfParameterNamed("active");
-        final MonthDay feeOnMonthDay = command.extractMonthDayNamed("feeOnMonthDay");
+        final MonthDay feeOnMonthDay = command.extractJavaMonthDayNamed("feeOnMonthDay");
         final Integer feeInterval = command.integerValueOfParameterNamed("feeInterval");
         final BigDecimal minCap = command.bigDecimalValueOfParameterNamed("minCap");
         final BigDecimal maxCap = command.bigDecimalValueOfParameterNamed("maxCap");
@@ -164,7 +164,7 @@ public class Charge extends AbstractPersistableCustom<Long> {
         final DataValidatorBuilder baseDataValidator = new DataValidatorBuilder(dataValidationErrors).resource("charges");
 
         if (isMonthlyFee() || isAnnualFee()) {
-            this.feeOnMonth = feeOnMonthDay.getMonthOfYear();
+            this.feeOnMonth = feeOnMonthDay.getMonthValue();
             this.feeOnDay = feeOnMonthDay.getDayOfMonth();
         }
         this.feeInterval = feeInterval;
@@ -359,7 +359,7 @@ public class Charge extends AbstractPersistableCustom<Long> {
                 // if charge time is changed to monthly then validate for
                 // feeOnMonthDay and feeInterval
                 if (isMonthlyFee()) {
-                    final MonthDay monthDay = command.extractMonthDayNamed("feeOnMonthDay");
+                    final MonthDay monthDay = command.extractJavaMonthDayNamed("feeOnMonthDay");
                     baseDataValidator.reset().parameter("feeOnMonthDay").value(monthDay).notNull();
 
                     final Integer feeInterval = command.integerValueOfParameterNamed("feeInterval");
@@ -430,7 +430,7 @@ public class Charge extends AbstractPersistableCustom<Long> {
         }
 
         if (command.hasParameter("feeOnMonthDay")) {
-            final MonthDay monthDay = command.extractMonthDayNamed("feeOnMonthDay");
+            final MonthDay monthDay = command.extractJavaMonthDayNamed("feeOnMonthDay");
             final String actualValueEntered = command.stringValueOfParameterNamed("feeOnMonthDay");
             final Integer dayOfMonthValue = monthDay.getDayOfMonth();
             if (this.feeOnDay != dayOfMonthValue) {
@@ -439,7 +439,7 @@ public class Charge extends AbstractPersistableCustom<Long> {
                 this.feeOnDay = dayOfMonthValue;
             }
 
-            final Integer monthOfYear = monthDay.getMonthOfYear();
+            final Integer monthOfYear = monthDay.getMonthValue();
             if (this.feeOnMonth != monthOfYear) {
                 actualChanges.put("feeOnMonthDay", actualValueEntered);
                 actualChanges.put("locale", localeAsInput);
@@ -577,7 +577,7 @@ public class Charge extends AbstractPersistableCustom<Long> {
     public MonthDay getFeeOnMonthDay() {
         MonthDay feeOnMonthDay = null;
         if (this.feeOnDay != null && this.feeOnMonth != null) {
-            feeOnMonthDay = new MonthDay(this.feeOnMonth, this.feeOnDay);
+            feeOnMonthDay = MonthDay.of(this.feeOnMonth, this.feeOnDay);
         }
         return feeOnMonthDay;
     }

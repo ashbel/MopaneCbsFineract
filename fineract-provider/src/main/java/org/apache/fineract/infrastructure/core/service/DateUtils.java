@@ -115,6 +115,14 @@ public class DateUtils {
         return date == null ? null : new LocalDate(date.getYear(), date.getMonthValue(), date.getDayOfMonth());
     }
 
+    public static java.time.MonthDay toJavaMonthDay(final org.joda.time.MonthDay monthDay) {
+        return monthDay == null ? null : java.time.MonthDay.of(monthDay.getMonthOfYear(), monthDay.getDayOfMonth());
+    }
+
+    public static org.joda.time.MonthDay toJodaMonthDay(final java.time.MonthDay monthDay) {
+        return monthDay == null ? null : new org.joda.time.MonthDay(monthDay.getMonthValue(), monthDay.getDayOfMonth());
+    }
+
     /**
      * The start of the given day in the server's zone, as entities with {@code java.util.Date} date columns store it:
      * the same instant Joda's {@code LocalDate.toDate()} gives.

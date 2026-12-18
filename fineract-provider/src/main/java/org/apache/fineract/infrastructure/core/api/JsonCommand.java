@@ -383,6 +383,10 @@ public final class JsonCommand {
         return this.fromApiJsonHelper.extractLocalTimeNamed(parameterName, this.parsedCommand);
     }
 
+    public java.time.MonthDay extractJavaMonthDayNamed(final String parameterName) {
+        return DateUtils.toJavaMonthDay(extractMonthDayNamed(parameterName));
+    }
+
     public MonthDay extractMonthDayNamed(final String parameterName) {
         return this.fromApiJsonHelper.extractMonthDayNamed(parameterName, this.parsedCommand);
     }
