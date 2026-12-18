@@ -567,10 +567,12 @@ public class CalendarUtils {
         LocalDate newRepaymentDate = getNextRecurringDate(recur, seedDate, tmpDate);
         final LocalDate nextRepaymentDate = getNextRecurringDate(recur, seedDate, newRepaymentDate);
 
-        newRepaymentDate = WorkingDaysUtil.getOffSetDateIfNonWorkingDay(newRepaymentDate, nextRepaymentDate, workingDays);
+        newRepaymentDate = DateUtils.toJodaLocalDate(WorkingDaysUtil.getOffSetDateIfNonWorkingDay(
+                DateUtils.toJavaLocalDate(newRepaymentDate), DateUtils.toJavaLocalDate(nextRepaymentDate), workingDays));
         if (isSkipRepaymentOnFirstDayOfMonth) {
             LocalDate newRepaymentDateTemp = adjustRecurringDate(newRepaymentDate, numberOfDays);
-            return WorkingDaysUtil.getOffSetDateIfNonWorkingDay(newRepaymentDateTemp, nextRepaymentDate, workingDays);
+            return DateUtils.toJodaLocalDate(WorkingDaysUtil.getOffSetDateIfNonWorkingDay(
+                    DateUtils.toJavaLocalDate(newRepaymentDateTemp), DateUtils.toJavaLocalDate(nextRepaymentDate), workingDays));
         }
 
         return newRepaymentDate;
@@ -773,13 +775,15 @@ public class CalendarUtils {
 
         LocalDate nextRepaymentDate = null;
         if (applyWorkingDays) {
-            if (WorkingDaysUtil.isNonWorkingDay(workingDays, newRepaymentDate)
-                    && WorkingDaysUtil.getRepaymentRescheduleType(workingDays, newRepaymentDate).isMoveToNextRepaymentDay()) {
+            if (WorkingDaysUtil.isNonWorkingDay(workingDays, DateUtils.toJavaLocalDate(newRepaymentDate))
+                    && WorkingDaysUtil.getRepaymentRescheduleType(workingDays,
+                            DateUtils.toJavaLocalDate(newRepaymentDate)).isMoveToNextRepaymentDay()) {
                 newRepaymentDate = getNextRepaymentMeetingDate(recurringRule, seedDate, newRepaymentDate.plusDays(1),
                         loanRepaymentInterval, frequency, workingDays, isSkipRepaymentOnFirstDayOfMonth, numberOfDays, isCalledFirstTime,
                         applyWorkingDays);
             } else {
-                newRepaymentDate = WorkingDaysUtil.getOffSetDateIfNonWorkingDay(newRepaymentDate, nextRepaymentDate, workingDays);
+                newRepaymentDate = DateUtils.toJodaLocalDate(WorkingDaysUtil.getOffSetDateIfNonWorkingDay(
+                        DateUtils.toJavaLocalDate(newRepaymentDate), DateUtils.toJavaLocalDate(nextRepaymentDate), workingDays));
             }
         }
         
@@ -792,13 +796,16 @@ public class CalendarUtils {
         if (isSkipRepaymentOnFirstDayOfMonth) {
             final LocalDate newRepaymentDateTemp = adjustRecurringDate(newRepaymentDate, numberOfDays);
             if (applyWorkingDays) {
-                if (WorkingDaysUtil.isNonWorkingDay(workingDays, newRepaymentDateTemp)
-                        && WorkingDaysUtil.getRepaymentRescheduleType(workingDays, newRepaymentDateTemp).isMoveToNextRepaymentDay()) {
+                if (WorkingDaysUtil.isNonWorkingDay(workingDays, DateUtils.toJavaLocalDate(newRepaymentDateTemp))
+                        && WorkingDaysUtil.getRepaymentRescheduleType(workingDays,
+                                DateUtils.toJavaLocalDate(newRepaymentDateTemp)).isMoveToNextRepaymentDay()) {
                     newRepaymentDate = getNextRepaymentMeetingDate(recurringRule, seedDate, newRepaymentDate.plusDays(1),
                             loanRepaymentInterval, frequency, workingDays, isSkipRepaymentOnFirstDayOfMonth, numberOfDays,
                             isCalledFirstTime, applyWorkingDays);
                 } else {
-                    newRepaymentDate = WorkingDaysUtil.getOffSetDateIfNonWorkingDay(newRepaymentDateTemp, nextRepaymentDate, workingDays);
+                    newRepaymentDate = DateUtils.toJodaLocalDate(WorkingDaysUtil.getOffSetDateIfNonWorkingDay(
+                            DateUtils.toJavaLocalDate(newRepaymentDateTemp), DateUtils.toJavaLocalDate(nextRepaymentDate),
+                            workingDays));
                 }
             }
         }

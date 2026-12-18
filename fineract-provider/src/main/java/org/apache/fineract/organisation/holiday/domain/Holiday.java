@@ -27,6 +27,8 @@ import static org.apache.fineract.organisation.holiday.api.HolidayApiConstants.t
 import static org.apache.fineract.portfolio.savings.SavingsApiConstants.dateFormatParamName;
 import static org.apache.fineract.portfolio.savings.SavingsApiConstants.localeParamName;
 
+import org.apache.fineract.infrastructure.core.service.DateUtils;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashSet;
@@ -53,7 +55,6 @@ import org.apache.fineract.infrastructure.core.data.DataValidatorBuilder;
 import org.apache.fineract.infrastructure.core.exception.PlatformApiDataValidationException;
 import org.apache.fineract.organisation.holiday.api.HolidayApiConstants;
 import org.apache.fineract.organisation.office.domain.Office;
-import org.joda.time.LocalDate;
 import org.apache.fineract.infrastructure.core.domain.AbstractPersistableCustom;
 
 import com.google.gson.JsonArray;
@@ -95,8 +96,8 @@ public class Holiday extends AbstractPersistableCustom<Long> {
 
     public static Holiday createNew(final Set<Office> offices, final JsonCommand command) {
         final String name = command.stringValueOfParameterNamed(HolidayApiConstants.nameParamName);
-        final LocalDate fromDate = command.localDateValueOfParameterNamed(HolidayApiConstants.fromDateParamName);
-        final LocalDate toDate = command.localDateValueOfParameterNamed(HolidayApiConstants.toDateParamName);
+        final LocalDate fromDate = command.javaLocalDateValueOfParameterNamed(HolidayApiConstants.fromDateParamName);
+        final LocalDate toDate = command.javaLocalDateValueOfParameterNamed(HolidayApiConstants.toDateParamName);
         Integer reschedulingType = null;
         if(command.parameterExists(HolidayApiConstants.reschedulingType)){
             reschedulingType = command.integerValueOfParameterNamed(HolidayApiConstants.reschedulingType);
@@ -104,7 +105,7 @@ public class Holiday extends AbstractPersistableCustom<Long> {
         LocalDate repaymentsRescheduledTo = null;
         if(reschedulingType == null || reschedulingType.equals(RescheduleType.RESCHEDULETOSPECIFICDATE.getValue())){
             repaymentsRescheduledTo = command
-                    .localDateValueOfParameterNamed(HolidayApiConstants.repaymentsRescheduledToParamName);
+                    .javaLocalDateValueOfParameterNamed(HolidayApiConstants.repaymentsRescheduledToParamName);
         }
         final Integer status = HolidayStatusType.PENDING_FOR_ACTIVATION.getValue();
         final boolean processed = false;// default it to false. Only batch job
@@ -148,33 +149,33 @@ public class Holiday extends AbstractPersistableCustom<Long> {
         } 
 
         if (currentStatus.isPendingActivation()) {
-            if (command.isChangeInLocalDateParameterNamed(fromDateParamName, getFromDateLocalDate())) {
+            if (command.isChangeInJavaLocalDateParameterNamed(fromDateParamName, getFromDateLocalDate())) {
                 final String valueAsInput = command.stringValueOfParameterNamed(fromDateParamName);
                 actualChanges.put(fromDateParamName, valueAsInput);
                 actualChanges.put(dateFormatParamName, dateFormatAsInput);
                 actualChanges.put(localeParamName, localeAsInput);
-                final LocalDate newValue = command.localDateValueOfParameterNamed(fromDateParamName);
-                this.fromDate = newValue.toDate();
+                final LocalDate newValue = command.javaLocalDateValueOfParameterNamed(fromDateParamName);
+                this.fromDate = DateUtils.toDateAtStartOfDay(newValue);
             }
 
-            if (command.isChangeInLocalDateParameterNamed(toDateParamName, getToDateLocalDate())) {
+            if (command.isChangeInJavaLocalDateParameterNamed(toDateParamName, getToDateLocalDate())) {
                 final String valueAsInput = command.stringValueOfParameterNamed(toDateParamName);
                 actualChanges.put(toDateParamName, valueAsInput);
                 actualChanges.put(dateFormatParamName, dateFormatAsInput);
                 actualChanges.put(localeParamName, localeAsInput);
 
-                final LocalDate newValue = command.localDateValueOfParameterNamed(toDateParamName);
-                this.toDate = newValue.toDate();
+                final LocalDate newValue = command.javaLocalDateValueOfParameterNamed(toDateParamName);
+                this.toDate = DateUtils.toDateAtStartOfDay(newValue);
             }
 
-            if (command.isChangeInLocalDateParameterNamed(repaymentsRescheduledToParamName, getRepaymentsRescheduledToLocalDate())) {
+            if (command.isChangeInJavaLocalDateParameterNamed(repaymentsRescheduledToParamName, getRepaymentsRescheduledToLocalDate())) {
                 final String valueAsInput = command.stringValueOfParameterNamed(repaymentsRescheduledToParamName);
                 actualChanges.put(repaymentsRescheduledToParamName, valueAsInput);
                 actualChanges.put(dateFormatParamName, dateFormatAsInput);
                 actualChanges.put(localeParamName, localeAsInput);
 
-                final LocalDate newValue = command.localDateValueOfParameterNamed(repaymentsRescheduledToParamName);
-                this.repaymentsRescheduledTo = newValue.toDate();
+                final LocalDate newValue = command.javaLocalDateValueOfParameterNamed(repaymentsRescheduledToParamName);
+                this.repaymentsRescheduledTo = DateUtils.toDateAtStartOfDay(newValue);
             }
 
             if (command.hasParameter(officesParamName)) {
@@ -184,15 +185,15 @@ public class Holiday extends AbstractPersistableCustom<Long> {
                 }
             }
         } else {
-            if (command.isChangeInLocalDateParameterNamed(fromDateParamName, getFromDateLocalDate())) {
+            if (command.isChangeInJavaLocalDateParameterNamed(fromDateParamName, getFromDateLocalDate())) {
                 baseDataValidator.reset().parameter(fromDateParamName).failWithCode("cannot.edit.holiday.in.active.state");
             }
 
-            if (command.isChangeInLocalDateParameterNamed(toDateParamName, getToDateLocalDate())) {
+            if (command.isChangeInJavaLocalDateParameterNamed(toDateParamName, getToDateLocalDate())) {
                 baseDataValidator.reset().parameter(toDateParamName).failWithCode("cannot.edit.holiday.in.active.state");
             }
 
-            if (command.isChangeInLocalDateParameterNamed(repaymentsRescheduledToParamName, getRepaymentsRescheduledToLocalDate())) {
+            if (command.isChangeInJavaLocalDateParameterNamed(repaymentsRescheduledToParamName, getRepaymentsRescheduledToLocalDate())) {
                 baseDataValidator.reset().parameter(repaymentsRescheduledToParamName).failWithCode("cannot.edit.holiday.in.active.state");
             }
 
@@ -232,15 +233,15 @@ public class Holiday extends AbstractPersistableCustom<Long> {
         }
 
         if (fromDate != null) {
-            this.fromDate = fromDate.toDate();
+            this.fromDate = DateUtils.toDateAtStartOfDay(fromDate);
         }
 
         if (toDate != null) {
-            this.toDate = toDate.toDate();
+            this.toDate = DateUtils.toDateAtStartOfDay(toDate);
         }
 
         if (repaymentsRescheduledTo != null) {
-            this.repaymentsRescheduledTo = repaymentsRescheduledTo.toDate();
+            this.repaymentsRescheduledTo = DateUtils.toDateAtStartOfDay(repaymentsRescheduledTo);
         }
 
         this.status = status;
@@ -263,7 +264,7 @@ public class Holiday extends AbstractPersistableCustom<Long> {
     public LocalDate getRepaymentsRescheduledToLocalDate() {
         LocalDate repaymentsRescheduledTo = null;
         if (this.repaymentsRescheduledTo != null) {
-            repaymentsRescheduledTo = new LocalDate(this.repaymentsRescheduledTo);
+            repaymentsRescheduledTo = DateUtils.toJavaLocalDate(this.repaymentsRescheduledTo);
         }
         return repaymentsRescheduledTo;
     }
@@ -279,7 +280,7 @@ public class Holiday extends AbstractPersistableCustom<Long> {
     public LocalDate getFromDateLocalDate() {
         LocalDate fromDate = null;
         if (this.fromDate != null) {
-            fromDate = new LocalDate(this.fromDate);
+            fromDate = DateUtils.toJavaLocalDate(this.fromDate);
         }
         return fromDate;
     }
@@ -287,7 +288,7 @@ public class Holiday extends AbstractPersistableCustom<Long> {
     public LocalDate getToDateLocalDate() {
         LocalDate toDate = null;
         if (this.toDate != null) {
-            toDate = new LocalDate(this.toDate);
+            toDate = DateUtils.toJavaLocalDate(this.toDate);
         }
         return toDate;
     }

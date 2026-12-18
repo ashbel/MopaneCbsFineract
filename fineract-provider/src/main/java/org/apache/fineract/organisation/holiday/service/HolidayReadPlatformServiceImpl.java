@@ -18,6 +18,7 @@
  */
 package org.apache.fineract.organisation.holiday.service;
 
+import java.time.LocalDate;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.text.DateFormat;
@@ -34,7 +35,6 @@ import org.apache.fineract.infrastructure.security.service.PlatformSecurityConte
 import org.apache.fineract.organisation.holiday.data.HolidayData;
 import org.apache.fineract.organisation.holiday.domain.RescheduleType;
 import org.apache.fineract.organisation.holiday.exception.HolidayNotFoundException;
-import org.joda.time.LocalDate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -74,9 +74,9 @@ public class HolidayReadPlatformServiceImpl implements HolidayReadPlatformServic
             final Long id = rs.getLong("id");
             final String name = rs.getString("name");
             final String description = rs.getString("description");
-            final LocalDate fromDate = JdbcSupport.getLocalDate(rs, "fromDate");
-            final LocalDate toDate = JdbcSupport.getLocalDate(rs, "toDate");
-            final LocalDate repaymentsScheduleTO = JdbcSupport.getLocalDate(rs, "repaymentsScheduleTO");
+            final LocalDate fromDate = JdbcSupport.getJavaLocalDate(rs, "fromDate");
+            final LocalDate toDate = JdbcSupport.getJavaLocalDate(rs, "toDate");
+            final LocalDate repaymentsScheduleTO = JdbcSupport.getJavaLocalDate(rs, "repaymentsScheduleTO");
             final Integer statusEnum = JdbcSupport.getInteger(rs, "statusEnum");
             final Integer reschedulingType = JdbcSupport.getInteger(rs, "reschedulingType");
             final EnumOptionData status = HolidayEnumerations.holidayStatusType(statusEnum);

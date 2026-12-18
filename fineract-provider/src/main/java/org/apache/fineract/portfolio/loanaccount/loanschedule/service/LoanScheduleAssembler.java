@@ -1041,7 +1041,7 @@ public class LoanScheduleAssembler {
     }
 
     private void validateDisbursementDateIsOnNonWorkingDay(final LocalDate disbursementDate, final WorkingDays workingDays) {
-        if (!WorkingDaysUtil.isWorkingDay(workingDays, disbursementDate)) {
+        if (!WorkingDaysUtil.isWorkingDay(workingDays, DateUtils.toJavaLocalDate(disbursementDate))) {
             final String errorMessage = "The expected disbursement date cannot be on a non working day";
             throw new LoanApplicationDateException("disbursement.date.on.non.working.day", errorMessage, disbursementDate);
         }
@@ -1050,7 +1050,7 @@ public class LoanScheduleAssembler {
     private void validateDisbursementDateIsOnHoliday(final LocalDate disbursementDate, final boolean isHolidayEnabled,
             final List<Holiday> holidays) {
         if (isHolidayEnabled) {
-            if (HolidayUtil.isHoliday(disbursementDate, holidays)) {
+            if (HolidayUtil.isHoliday(DateUtils.toJavaLocalDate(disbursementDate), holidays)) {
                 final String errorMessage = "The expected disbursement date cannot be on a holiday";
                 throw new LoanApplicationDateException("disbursement.date.on.holiday", errorMessage, disbursementDate);
             }

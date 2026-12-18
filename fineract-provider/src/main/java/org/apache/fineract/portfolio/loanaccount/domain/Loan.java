@@ -4548,7 +4548,8 @@ public class Loan extends AbstractPersistableCustom<Long> {
                 }
 
                 if (isHolidayEnabled) {
-                    newRepaymentDate = HolidayUtil.getRepaymentRescheduleDateToIfHoliday(newRepaymentDate, holidays);
+                    newRepaymentDate = DateUtils.toJodaLocalDate(
+                            HolidayUtil.getRepaymentRescheduleDateToIfHoliday(DateUtils.toJavaLocalDate(newRepaymentDate), holidays));
                 }
                 if (latestRepaymentDate == null || latestRepaymentDate.isBefore(newRepaymentDate)) {
                     latestRepaymentDate = newRepaymentDate;
@@ -4605,7 +4606,8 @@ public class Loan extends AbstractPersistableCustom<Long> {
                 }
 
                 if (isHolidayEnabled) {
-                    newRepaymentDate = HolidayUtil.getRepaymentRescheduleDateToIfHoliday(newRepaymentDate, holidays);
+                    newRepaymentDate = DateUtils.toJodaLocalDate(
+                            HolidayUtil.getRepaymentRescheduleDateToIfHoliday(DateUtils.toJavaLocalDate(newRepaymentDate), holidays));
                 }
                 if (latestRepaymentDate == null || latestRepaymentDate.isBefore(newRepaymentDate)) {
                     latestRepaymentDate = newRepaymentDate;
@@ -4650,6 +4652,8 @@ public class Loan extends AbstractPersistableCustom<Long> {
     }
 
     public void applyHolidayToRepaymentScheduleDates(final Holiday holiday) {
+        final LocalDate holidayFrom = DateUtils.toJodaLocalDate(holiday.getFromDateLocalDate());
+        final LocalDate holidayTo = DateUtils.toJodaLocalDate(holiday.getToDateLocalDate());
         // first repayment's from date is same as disbursement date.
         LocalDate tmpFromDate = getDisbursementDate();
         // Loop through all loanRepayments
@@ -4662,16 +4666,16 @@ public class Loan extends AbstractPersistableCustom<Long> {
             if (!loanRepaymentScheduleInstallment.getFromDate().isEqual(tmpFromDate)) {
                 loanRepaymentScheduleInstallment.updateFromDate(tmpFromDate);
             }
-            if (oldDueDate.isAfter(holiday.getToDateLocalDate())) {
+            if (oldDueDate.isAfter(holidayTo)) {
                 break;
             }
 
-            if (oldDueDate.equals(holiday.getFromDateLocalDate()) || oldDueDate.equals(holiday.getToDateLocalDate())
-                    || oldDueDate.isAfter(holiday.getFromDateLocalDate()) && oldDueDate.isBefore(holiday.getToDateLocalDate())) {
+            if (oldDueDate.equals(holidayFrom) || oldDueDate.equals(holidayTo)
+                    || oldDueDate.isAfter(holidayFrom) && oldDueDate.isBefore(holidayTo)) {
                 // FIXME: AA do we need to apply non-working days.
                 // Assuming holiday's repayment reschedule to date cannot be
                 // created on a non-working day.
-                final LocalDate newRepaymentDate = holiday.getRepaymentsRescheduledToLocalDate();
+                final LocalDate newRepaymentDate = DateUtils.toJodaLocalDate(holiday.getRepaymentsRescheduledToLocalDate());
                 loanRepaymentScheduleInstallment.updateDueDate(newRepaymentDate);
             }
             tmpFromDate = loanRepaymentScheduleInstallment.getDueDate();
@@ -4680,7 +4684,7 @@ public class Loan extends AbstractPersistableCustom<Long> {
 
     private void validateDisbursementDateIsOnNonWorkingDay(final WorkingDays workingDays, final boolean allowTransactionsOnNonWorkingDay) {
         if (!allowTransactionsOnNonWorkingDay) {
-            if (!WorkingDaysUtil.isWorkingDay(workingDays, getDisbursementDate())) {
+            if (!WorkingDaysUtil.isWorkingDay(workingDays, DateUtils.toJavaLocalDate(getDisbursementDate()))) {
                 final String errorMessage = "Expected disbursement date cannot be on a non working day";
                 throw new LoanApplicationDateException("disbursement.date.on.non.working.day", errorMessage,
                         getExpectedDisbursedOnLocalDate());
@@ -4690,7 +4694,7 @@ public class Loan extends AbstractPersistableCustom<Long> {
 
     private void validateDisbursementDateIsOnHoliday(final boolean allowTransactionsOnHoliday, final List<Holiday> holidays) {
         if (!allowTransactionsOnHoliday) {
-            if (HolidayUtil.isHoliday(getDisbursementDate(), holidays)) {
+            if (HolidayUtil.isHoliday(DateUtils.toJavaLocalDate(getDisbursementDate()), holidays)) {
                 final String errorMessage = "Expected disbursement date cannot be on a holiday";
                 throw new LoanApplicationDateException("disbursement.date.on.holiday", errorMessage, getExpectedDisbursedOnLocalDate());
             }
@@ -4700,7 +4704,7 @@ public class Loan extends AbstractPersistableCustom<Long> {
     public void validateRepaymentDateIsOnNonWorkingDay(final LocalDate repaymentDate, final WorkingDays workingDays,
             final boolean allowTransactionsOnNonWorkingDay) {
         if (!allowTransactionsOnNonWorkingDay) {
-            if (!WorkingDaysUtil.isWorkingDay(workingDays, repaymentDate)) {
+            if (!WorkingDaysUtil.isWorkingDay(workingDays, DateUtils.toJavaLocalDate(repaymentDate))) {
                 final String errorMessage = "Repayment date cannot be on a non working day";
                 throw new LoanApplicationDateException("repayment.date.on.non.working.day", errorMessage, repaymentDate);
             }
@@ -4710,7 +4714,7 @@ public class Loan extends AbstractPersistableCustom<Long> {
     public void validateRepaymentDateIsOnHoliday(final LocalDate repaymentDate, final boolean allowTransactionsOnHoliday,
             final List<Holiday> holidays) {
         if (!allowTransactionsOnHoliday) {
-            if (HolidayUtil.isHoliday(repaymentDate, holidays)) {
+            if (HolidayUtil.isHoliday(DateUtils.toJavaLocalDate(repaymentDate), holidays)) {
                 final String errorMessage = "Repayment date cannot be on a holiday";
                 throw new LoanApplicationDateException("repayment.date.on.holiday", errorMessage, repaymentDate);
             }
