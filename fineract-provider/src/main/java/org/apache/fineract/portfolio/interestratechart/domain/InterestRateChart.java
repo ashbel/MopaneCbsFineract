@@ -200,12 +200,17 @@ public class InterestRateChart extends AbstractPersistableCustom<Long> {
         return this.chartSlabs;
     }
 
-    public void update(JsonCommand command, final Map<String, Object> actualChanges) {
+    /**
+     * Updates a chart on its own, against the other charts of its product (which it must not overlap) and in the
+     * product's currency (for new slabs).
+     */
+    public void update(JsonCommand command, final Map<String, Object> actualChanges, final Set<InterestRateChart> productCharts,
+            final String currencyCode) {
         final List<ApiParameterError> dataValidationErrors = new ArrayList<>();
         final DataValidatorBuilder baseDataValidator = new DataValidatorBuilder(dataValidationErrors)
                 .resource(INTERESTRATE_CHART_RESOURCE_NAME);
 
-        this.update(command, actualChanges, baseDataValidator, null, null);
+        this.update(command, actualChanges, baseDataValidator, productCharts, currencyCode);
 
         throwExceptionIfValidationWarningsExist(dataValidationErrors);
 
