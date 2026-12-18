@@ -70,7 +70,7 @@ public class StaffMobileActivationCode extends AbstractPersistableCustom<Long> {
         this.expiresOnUtc = expiresOnUtc;
         this.status = StaffMobileActivationCodeStatus.ACTIVE;
         this.createdById = createdById;
-        this.createdOnUtc = DateUtils.getLocalDateTimeOfTenant().toDate();
+        this.createdOnUtc = DateUtils.toDate(DateUtils.getJavaLocalDateTimeOfTenant());
     }
 
     public static StaffMobileActivationCode create(final Long appUserId, final String code, final Date expiresOnUtc,
@@ -81,7 +81,7 @@ public class StaffMobileActivationCode extends AbstractPersistableCustom<Long> {
     public void markUsed(final Long deviceId) {
         this.status = StaffMobileActivationCodeStatus.USED;
         this.usedByDeviceId = deviceId;
-        this.usedOnUtc = DateUtils.getLocalDateTimeOfTenant().toDate();
+        this.usedOnUtc = DateUtils.toDate(DateUtils.getJavaLocalDateTimeOfTenant());
     }
 
     public void revoke() {
@@ -96,7 +96,7 @@ public class StaffMobileActivationCode extends AbstractPersistableCustom<Long> {
         if (!StaffMobileActivationCodeStatus.ACTIVE.equals(this.status)) {
             return false;
         }
-        final Date now = DateUtils.getLocalDateTimeOfTenant().toDate();
+        final Date now = DateUtils.toDate(DateUtils.getJavaLocalDateTimeOfTenant());
         return this.expiresOnUtc != null && !this.expiresOnUtc.before(now);
     }
 

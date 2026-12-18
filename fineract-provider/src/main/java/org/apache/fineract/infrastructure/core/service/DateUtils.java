@@ -211,6 +211,22 @@ public class DateUtils {
         return toJodaLocalDate(date).toString(DateTimeFormat.forPattern(pattern).withLocale(locale));
     }
 
+    /**
+     * Parses a date with a Joda-style pattern and locale: see {@link #parseJavaLocalDateTime(String, String, Locale)}.
+     * Throws {@link IllegalArgumentException} for text that does not match, as Joda did.
+     */
+    public static java.time.LocalDate parseJavaLocalDate(final String text, final String pattern, final Locale locale) {
+        return toJavaLocalDate(LocalDate.parse(text, DateTimeFormat.forPattern(pattern).withLocale(locale)));
+    }
+
+    /**
+     * Parses an ISO date with an optional time and no offset, as Joda's {@code LocalDateTime.parse(String)} does: it also
+     * takes forms java.time does not, such as a date alone.
+     */
+    public static java.time.LocalDateTime parseJavaIsoLocalDateTime(final String text) {
+        return toJavaLocalDateTime(LocalDateTime.parse(text));
+    }
+
     public static LocalDateTime getLocalDateTimeOfTenant() {
 
         LocalDateTime today = new LocalDateTime();

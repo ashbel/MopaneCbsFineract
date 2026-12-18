@@ -54,7 +54,7 @@ public class DeviceRegistration extends AbstractPersistableCustom<Long> {
 	private DeviceRegistration(final Client client, final String registrationId) {
 		this.client = client;
 		this.registrationId = registrationId;
-		this.updatedOnDate = DateUtils.getLocalDateTimeOfTenant().toDate();
+		this.updatedOnDate = DateUtils.toDate(DateUtils.getJavaLocalDateTimeOfTenant());
 	}
 
 	public static DeviceRegistration instance(final Client client,

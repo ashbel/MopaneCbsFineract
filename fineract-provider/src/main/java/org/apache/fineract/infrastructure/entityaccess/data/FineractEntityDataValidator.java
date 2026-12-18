@@ -18,6 +18,7 @@
  */
 package org.apache.fineract.infrastructure.entityaccess.data;
 
+import java.time.LocalDate;
 import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -45,7 +46,6 @@ import org.apache.fineract.useradministration.domain.Role;
 import org.apache.fineract.useradministration.domain.RoleRepository;
 import org.apache.fineract.useradministration.exception.RoleNotFoundException;
 import org.apache.fineract.infrastructure.entityaccess.api.FineractEntityApiResourceConstants;
-import org.joda.time.LocalDate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -113,12 +113,12 @@ public class FineractEntityDataValidator {
         }
 
         if (this.fromApiJsonHelper.parameterExists(FineractEntityApiResourceConstants.startDate, element)) {
-            final LocalDate startDate = this.fromApiJsonHelper.extractLocalDateNamed(FineractEntityApiResourceConstants.startDate, element);
+            final LocalDate startDate = this.fromApiJsonHelper.extractJavaLocalDateNamed(FineractEntityApiResourceConstants.startDate, element);
             baseDataValidator.reset().parameter(FineractEntityApiResourceConstants.startDate).value(startDate);
         }
 
         if (this.fromApiJsonHelper.parameterExists(FineractEntityApiResourceConstants.endDate, element)) {
-            final LocalDate endDate = this.fromApiJsonHelper.extractLocalDateNamed(FineractEntityApiResourceConstants.endDate, element);
+            final LocalDate endDate = this.fromApiJsonHelper.extractJavaLocalDateNamed(FineractEntityApiResourceConstants.endDate, element);
             baseDataValidator.reset().parameter(FineractEntityApiResourceConstants.endDate).value(endDate);
         }
 

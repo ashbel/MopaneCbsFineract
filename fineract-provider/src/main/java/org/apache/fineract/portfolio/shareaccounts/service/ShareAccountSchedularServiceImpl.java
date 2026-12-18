@@ -52,7 +52,7 @@ public class ShareAccountSchedularServiceImpl implements ShareAccountSchedularSe
         ShareAccountDividendDetails shareAccountDividendDetails = this.shareAccountDividendRepository.findById(dividendDetailId).orElse(null);
         final SavingsAccount savingsAccount = this.savingsAccountAssembler.assembleFrom(savingsId);
         SavingsAccountTransaction savingsAccountTransaction = this.savingsAccountDomainService.handleDividendPayout(savingsAccount,
-                DateUtils.getLocalDateOfTenant(), shareAccountDividendDetails.getAmount());
+                DateUtils.getLocalDateOfTenant(), shareAccountDividendDetails.getAmount()); // Joda boundary: savings
         shareAccountDividendDetails.update(ShareAccountDividendStatusType.POSTED.getValue(), savingsAccountTransaction.getId());
         this.shareAccountDividendRepository.save(shareAccountDividendDetails);
     }

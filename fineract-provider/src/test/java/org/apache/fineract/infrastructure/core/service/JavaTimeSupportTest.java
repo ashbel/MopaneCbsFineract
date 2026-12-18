@@ -163,6 +163,30 @@ public class JavaTimeSupportTest {
     }
 
     @Test
+    public void parsesAddressAndDeviceDatesLikeJoda() {
+        assertEquals(java.time.LocalDate.of(2016, 3, 1), DateUtils.parseJavaLocalDate("2016-3-1", "yyyy-MM-dd", java.util.Locale.ENGLISH));
+        assertEquals(java.time.LocalDate.of(2016, 2, 29), DateUtils.parseJavaLocalDate("2016-02-29", "yyyy-MM-dd", java.util.Locale.ENGLISH));
+        try {
+            DateUtils.parseJavaLocalDate("29 February 2016", "yyyy-MM-dd", java.util.Locale.ENGLISH);
+            org.junit.Assert.fail("expected the text to be refused");
+        } catch (IllegalArgumentException expected) {
+            // as Joda did
+        }
+        for (final String text : new String[] { "2016-03-01", "2016-03-01T10:15", "2016-03-01T10:15:30.250", "2016-061" }) {
+            assertEquals(text, DateUtils.toJavaLocalDateTime(org.joda.time.LocalDateTime.parse(text)), DateUtils.parseJavaIsoLocalDateTime(text));
+        }
+    }
+
+    @Test
+    public void weekDaysKeepTheirNumbers() {
+        assertEquals(org.joda.time.DateTimeConstants.MONDAY, org.apache.fineract.portfolio.common.domain.DayOfWeekType.MONDAY.getValue().intValue());
+        assertEquals(org.joda.time.DateTimeConstants.SUNDAY, org.apache.fineract.portfolio.common.domain.DayOfWeekType.SUNDAY.getValue().intValue());
+        for (final org.apache.fineract.portfolio.common.domain.DayOfWeekType day : org.apache.fineract.portfolio.common.domain.DayOfWeekType.values()) {
+            assertEquals(day, org.apache.fineract.portfolio.common.domain.DayOfWeekType.fromInt(day.getValue()));
+        }
+    }
+
+    @Test
     public void readsDateColumnsLikeJoda() throws Exception {
         final ResultSet rs = mock(ResultSet.class);
         when(rs.getDate("joiningDate")).thenReturn(java.sql.Date.valueOf("2016-02-29"));

@@ -18,6 +18,7 @@
  */
 package org.apache.fineract.infrastructure.configuration.data;
 
+import java.time.LocalDate;
 import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -27,7 +28,6 @@ import java.util.Map;
 import java.util.Set;
 
 import org.apache.commons.lang3.StringUtils;
-import org.joda.time.LocalDate;
 import org.apache.fineract.infrastructure.core.api.JsonCommand;
 import org.apache.fineract.infrastructure.core.data.ApiParameterError;
 import org.apache.fineract.infrastructure.core.data.DataValidatorBuilder;
@@ -83,7 +83,7 @@ public class GlobalConfigurationDataValidator {
         
 		if (this.fromApiJsonHelper.parameterExists(GlobalConfigurationApiConstant.DATE_VALUE, element)) {
 			final LocalDate dateValue = this.fromApiJsonHelper
-					.extractLocalDateNamed(GlobalConfigurationApiConstant.DATE_VALUE, element);
+					.extractJavaLocalDateNamed(GlobalConfigurationApiConstant.DATE_VALUE, element);
 			baseDataValidator.reset().parameter(GlobalConfigurationApiConstant.DATE_VALUE).value(dateValue).notNull();
 		}
 

@@ -18,6 +18,8 @@
  */
 package org.apache.fineract.infrastructure.gcm.service;
 
+import org.apache.fineract.infrastructure.core.service.DateUtils;
+import java.time.LocalDate;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.Collection;
@@ -28,7 +30,6 @@ import org.apache.fineract.infrastructure.gcm.domain.DeviceRegistrationData;
 import org.apache.fineract.infrastructure.gcm.exception.DeviceRegistrationNotFoundException;
 import org.apache.fineract.infrastructure.security.service.PlatformSecurityContext;
 import org.apache.fineract.portfolio.client.data.ClientData;
-import org.joda.time.LocalDate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -76,14 +77,14 @@ public class DeviceRegistrationReadPlatformServiceImpl implements
 				throws SQLException {
 
 			final Long id = JdbcSupport.getLong(rs, "id");
-			final LocalDate updatedOnDate = JdbcSupport.getLocalDate(rs,
+			final LocalDate updatedOnDate = JdbcSupport.getJavaLocalDate(rs,
 					"updatedOnDate");
 			final String registrationId = rs.getString("registrationId");
 			final Long clientId = rs.getLong("clientId");
 			final String clientName = rs.getString("clientName");
 			ClientData clientData = ClientData.instance(clientId, clientName);
 			return DeviceRegistrationData.instance(id, clientData,
-					registrationId, updatedOnDate.toDate());
+					registrationId, DateUtils.toDateAtStartOfDay(updatedOnDate));
 		}
 	}
 

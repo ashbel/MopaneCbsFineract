@@ -18,17 +18,16 @@
  */
 package org.apache.fineract.portfolio.common.domain;
 
-import org.joda.time.DateTimeConstants;
 
 public enum DayOfWeekType {
 
-	MONDAY(DateTimeConstants.MONDAY, "weekDayType.monday"),
-	TUESDAY(DateTimeConstants.TUESDAY, "weekDayType.tuesday"),
-	WEDNESDAY(DateTimeConstants.WEDNESDAY, "weekDayType.wednesday"),
-	THURSDAY(DateTimeConstants.THURSDAY, "weekDayType.thursday"),
-	FRIDAY(DateTimeConstants.FRIDAY, "weekDayType.friday"),
-	SATURDAY(DateTimeConstants.SATURDAY, "weekDayType.saturday"),
-	SUNDAY(DateTimeConstants.SUNDAY, "weekDayType.sunday"),
+	MONDAY(java.time.DayOfWeek.MONDAY.getValue(), "weekDayType.monday"),
+	TUESDAY(java.time.DayOfWeek.TUESDAY.getValue(), "weekDayType.tuesday"),
+	WEDNESDAY(java.time.DayOfWeek.WEDNESDAY.getValue(), "weekDayType.wednesday"),
+	THURSDAY(java.time.DayOfWeek.THURSDAY.getValue(), "weekDayType.thursday"),
+	FRIDAY(java.time.DayOfWeek.FRIDAY.getValue(), "weekDayType.friday"),
+	SATURDAY(java.time.DayOfWeek.SATURDAY.getValue(), "weekDayType.saturday"),
+	SUNDAY(java.time.DayOfWeek.SUNDAY.getValue(), "weekDayType.sunday"),
 	INVALID(0, "weekDayType.invalid");
 	
 	private final Integer value;

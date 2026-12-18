@@ -28,6 +28,7 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 import org.junit.Test;
@@ -45,7 +46,20 @@ public class JodaFreePackagesTest {
             "infrastructure/core/domain/FineractAuditingEntityListener.java", "portfolio/shareproducts", "portfolio/shareaccounts",
             "commands", "portfolio/note", "infrastructure/security", "notification", "accounting/closure", "accounting/accrual",
             "portfolio/tax", "portfolio/floatingrates", "portfolio/search", "accounting/journalentry",
-            "portfolio/charge", "portfolio/meeting");
+            "portfolio/charge", "portfolio/meeting", "infrastructure/gcm", "infrastructure/entityaccess",
+            "infrastructure/creditbureau", "infrastructure/configuration", "portfolio/address", "portfolio/common",
+            "portfolio/self/registration", "mopane/mobiledevice", "mopane/whatsapp");
+
+    /**
+     * Calls that hand back a Joda value without the caller importing Joda. A migrated package may still make one where
+     * it passes the value straight to a module that is still on Joda: such a line converts it ({@code toJava...}) or
+     * says so with a {@code // Joda boundary:} comment.
+     */
+    private static final Pattern JODA_RETURNING_CALL = Pattern.compile("\\b(getLocalDateOfTenant|getLocalDateTimeOfTenant"
+            + "|getDateTimeZoneOfTenant|JdbcSupport\\.getDateTime|JdbcSupport\\.getLocalDate|JdbcSupport\\.getLocalTime"
+            + "|extractMonthDayNamed|extractLocalDateNamed|extractLocalTimeNamed|extractLocalDateAsArrayNamed"
+            + "|isChangeInLocalTimeParameterNamed|isChangeInLocalDateParameterNamed|localDateValueOfParameterNamed"
+            + "|localTimeValueOfParameterNamed|DateUtils\\.parseLocalDate|DateUtils\\.isDateInTheFuture)\\(");
 
     @Test
     public void migratedPackagesDoNotUseJoda() throws IOException {
@@ -59,8 +73,16 @@ public class JodaFreePackagesTest {
             try (Stream<Path> files = Files.walk(dir)) {
                 files.filter(p -> p.toString().endsWith(".java")).forEach(p -> {
                     try {
-                        if (new String(Files.readAllBytes(p), StandardCharsets.UTF_8).contains("org.joda.time")) {
+                        final String source = new String(Files.readAllBytes(p), StandardCharsets.UTF_8);
+                        if (source.contains("org.joda.time")) {
                             offenders.add(root.relativize(p).toString());
+                        }
+                        final String[] lines = source.split("\\R", -1);
+                        for (int i = 0; i < lines.length; i++) {
+                            if (JODA_RETURNING_CALL.matcher(lines[i]).find() && !lines[i].contains("toJava")
+                                    && !lines[i].contains("// Joda boundary:")) {
+                                offenders.add(root.relativize(p) + ":" + (i + 1) + " " + lines[i].trim());
+                            }
                         }
                     } catch (IOException e) {
                         throw new IllegalStateException(e);
@@ -68,6 +90,23 @@ public class JodaFreePackagesTest {
                 });
             }
         }
-        assertTrue("These files in migrated packages use Joda-Time again: " + offenders, offenders.isEmpty());
+        assertTrue("These files in migrated packages use Joda-Time again, directly or through a call that returns a Joda "
+                + "value: " + offenders, offenders.isEmpty());
+    }
+
+    @Test
+    public void recognisesCallsThatReturnJodaValues() {
+        for (final String joda : new String[] { "DateUtils.getLocalDateOfTenant().toDate()", "DateUtils.getLocalDateTimeOfTenant()",
+                "JdbcSupport.getLocalDate(rs, \"d\")", "command.localDateValueOfParameterNamed(\"d\")",
+                "helper.extractLocalDateNamed(\"d\", e)", "command.isChangeInLocalDateParameterNamed(\"d\", v)",
+                "helper.extractMonthDayNamed(\"d\", e)" }) {
+            assertTrue(joda, JODA_RETURNING_CALL.matcher(joda).find());
+        }
+        for (final String java : new String[] { "DateUtils.getJavaLocalDateOfTenant()", "DateUtils.getJavaLocalDateTimeOfTenant()",
+                "JdbcSupport.getJavaLocalDate(rs, \"d\")", "command.javaLocalDateValueOfParameterNamed(\"d\")",
+                "helper.extractJavaLocalDateNamed(\"d\", e)", "command.isChangeInJavaLocalDateParameterNamed(\"d\", v)",
+                "helper.extractJavaMonthDayNamed(\"d\", e)" }) {
+            assertTrue(java, !JODA_RETURNING_CALL.matcher(java).find());
+        }
     }
 }
