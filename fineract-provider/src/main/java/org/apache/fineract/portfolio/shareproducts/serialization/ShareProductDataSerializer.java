@@ -21,6 +21,7 @@ package org.apache.fineract.portfolio.shareproducts.serialization;
 import java.lang.reflect.Type;
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -52,7 +53,6 @@ import org.apache.fineract.portfolio.shareproducts.data.ShareProductMarketPriceD
 import org.apache.fineract.portfolio.shareproducts.domain.ShareProduct;
 import org.apache.fineract.portfolio.shareproducts.domain.ShareProductMarketPrice;
 import org.apache.fineract.useradministration.domain.AppUser;
-import org.joda.time.LocalDate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -220,11 +220,11 @@ public class ShareProductDataSerializer {
             JsonArray array = this.fromApiJsonHelper.extractJsonArrayNamed(ShareProductApiConstants.marketprice_paramname, element);
             for (JsonElement arrayElement : array) {
                 Long id = this.fromApiJsonHelper.extractLongNamed(ShareProductApiConstants.id_paramname, arrayElement);
-                LocalDate localDate = this.fromApiJsonHelper.extractLocalDateNamed(ShareProductApiConstants.startdate_paramname,
+                LocalDate localDate = this.fromApiJsonHelper.extractJavaLocalDateNamed(ShareProductApiConstants.startdate_paramname,
                         arrayElement);
                 final BigDecimal shareValue = this.fromApiJsonHelper.extractBigDecimalWithLocaleNamed(
                         ShareProductApiConstants.sharevalue_paramname, arrayElement);
-                ShareProductMarketPriceData obj = new ShareProductMarketPriceData(id, localDate.toDate(), shareValue);
+                ShareProductMarketPriceData obj = new ShareProductMarketPriceData(id, DateUtils.toDateAtStartOfDay(localDate), shareValue);
                 set.add(obj);
             }
         }
@@ -237,11 +237,11 @@ public class ShareProductDataSerializer {
             set = new HashSet<>();
             JsonArray array = this.fromApiJsonHelper.extractJsonArrayNamed(ShareProductApiConstants.marketprice_paramname, element);
             for (JsonElement arrayElement : array) {
-                LocalDate localDate = this.fromApiJsonHelper.extractLocalDateNamed(ShareProductApiConstants.startdate_paramname,
+                LocalDate localDate = this.fromApiJsonHelper.extractJavaLocalDateNamed(ShareProductApiConstants.startdate_paramname,
                         arrayElement);
                 final BigDecimal shareValue = this.fromApiJsonHelper.extractBigDecimalWithLocaleNamed(
                         ShareProductApiConstants.sharevalue_paramname, arrayElement);
-                ShareProductMarketPrice obj = new ShareProductMarketPrice(localDate.toDate(), shareValue);
+                ShareProductMarketPrice obj = new ShareProductMarketPrice(DateUtils.toDateAtStartOfDay(localDate), shareValue);
                 set.add(obj);
             }
         }
@@ -483,12 +483,12 @@ public class ShareProductDataSerializer {
 
         JsonElement element = jsonCommand.parsedJson();
 
-        final LocalDate dividendPeriodStartDate = this.fromApiJsonHelper.extractLocalDateNamed(
+        final LocalDate dividendPeriodStartDate = this.fromApiJsonHelper.extractJavaLocalDateNamed(
                 ShareProductApiConstants.dividendPeriodStartDateParamName, element);
         baseDataValidator.reset().parameter(ShareProductApiConstants.dividendPeriodStartDateParamName).value(dividendPeriodStartDate)
                 .notBlank();
 
-        final LocalDate dividendPeriodEndDate = this.fromApiJsonHelper.extractLocalDateNamed(
+        final LocalDate dividendPeriodEndDate = this.fromApiJsonHelper.extractJavaLocalDateNamed(
                 ShareProductApiConstants.dividendPeriodEndDateParamName, element);
         baseDataValidator.reset().parameter(ShareProductApiConstants.dividendPeriodStartDateParamName).value(dividendPeriodEndDate)
                 .notBlank().validateDateAfter(dividendPeriodStartDate);

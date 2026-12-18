@@ -952,6 +952,27 @@ public class DataValidatorBuilder {
         return this;
     }
 
+    /**
+     * {@link #validateDateAfter(LocalDate)} for a value and date moved to {@link java.time.LocalDate}.
+     */
+    public DataValidatorBuilder validateDateAfter(final java.time.LocalDate date) {
+        if (this.value == null && this.ignoreNullValue) { return this; }
+
+        if (this.value != null && date != null) {
+            final java.time.LocalDate dateVal = (java.time.LocalDate) this.value;
+            if (date.isAfter(dateVal)) {
+                final StringBuilder validationErrorCode = new StringBuilder("validation.msg.").append(this.resource).append(".")
+                        .append(this.parameter).append(".is.less.than.date");
+                final StringBuilder defaultEnglishMessage = new StringBuilder("The ").append(this.parameter)
+                        .append(" must be greter than provided date").append(date);
+                final ApiParameterError error = ApiParameterError.parameterError(validationErrorCode.toString(),
+                        defaultEnglishMessage.toString(), this.parameter, dateVal, date);
+                this.dataValidationErrors.add(error);
+            }
+        }
+        return this;
+    }
+
     public DataValidatorBuilder validateDateBefore(final LocalDate date) {
         if (this.value == null && this.ignoreNullValue) { return this; }
 

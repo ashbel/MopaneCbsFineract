@@ -21,6 +21,7 @@ package org.apache.fineract.portfolio.shareaccounts.service;
 import java.math.BigDecimal;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Date;
@@ -60,9 +61,6 @@ import org.apache.fineract.portfolio.shareaccounts.domain.ShareAccountStatusType
 import org.apache.fineract.portfolio.shareproducts.data.ShareProductData;
 import org.apache.fineract.portfolio.shareproducts.data.ShareProductMarketPriceData;
 import org.apache.fineract.portfolio.shareproducts.service.ShareProductDropdownReadPlatformService;
-import org.joda.time.LocalDate;
-import org.joda.time.format.DateTimeFormat;
-import org.joda.time.format.DateTimeFormatter;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -80,7 +78,6 @@ public class ShareAccountReadPlatformServiceImpl implements ShareAccountReadPlat
     private final ShareAccountChargeReadPlatformService shareAccountChargeReadPlatformService;
     private final PurchasedSharesReadPlatformService purchasedSharesReadPlatformService;
     private final JdbcTemplate jdbcTemplate;
-    private final DateTimeFormatter formatter = DateTimeFormat.forPattern("yyyy-MM-dd");
     private final PaginationHelper<AccountData> shareAccountDataPaginationHelper = new PaginationHelper<>();
     
     @Autowired
@@ -224,7 +221,7 @@ public class ShareAccountReadPlatformServiceImpl implements ShareAccountReadPlat
             sb.append(" and (sa.status_enum = ? or (sa.status_enum = ? ");
             sb.append(" and sa.closed_date >  ?)) ");
             params.add(ShareAccountStatusType.CLOSED.getValue());
-            params.add(formatter.print(startDate));
+            params.add(startDate.toString());
         } else {
             sb.append(" and sa.status_enum = ? ");
         }
@@ -304,27 +301,27 @@ public class ShareAccountReadPlatformServiceImpl implements ShareAccountReadPlat
             final Integer statusEnum = JdbcSupport.getInteger(rs, "statusEnum");
             final ShareAccountStatusEnumData status = SharesEnumerations.status(statusEnum);
 
-            final LocalDate submittedOnDate = JdbcSupport.getLocalDate(rs, "submittedDate");
+            final LocalDate submittedOnDate = JdbcSupport.getJavaLocalDate(rs, "submittedDate");
             final String submittedByUsername = rs.getString("submittedByUsername");
             final String submittedByFirstname = rs.getString("submittedByFirstname");
             final String submittedByLastname = rs.getString("submittedByLastname");
 
-            final LocalDate rejectedOnDate = JdbcSupport.getLocalDate(rs, "rejectedDate");
+            final LocalDate rejectedOnDate = JdbcSupport.getJavaLocalDate(rs, "rejectedDate");
             final String rejectedByUsername = rs.getString("rejectedByUsername");
             final String rejectedByFirstname = rs.getString("rejectedByFirstname");
             final String rejectedByLastname = rs.getString("rejectedByLastname");
 
-            final LocalDate approvedOnDate = JdbcSupport.getLocalDate(rs, "approvedDate");
+            final LocalDate approvedOnDate = JdbcSupport.getJavaLocalDate(rs, "approvedDate");
             final String approvedByUsername = rs.getString("approvedByUsername");
             final String approvedByFirstname = rs.getString("approvedByFirstname");
             final String approvedByLastname = rs.getString("approvedByLastname");
 
-            final LocalDate activatedOnDate = JdbcSupport.getLocalDate(rs, "activatedDate");
+            final LocalDate activatedOnDate = JdbcSupport.getJavaLocalDate(rs, "activatedDate");
             final String activatedByUsername = rs.getString("activatedByUsername");
             final String activatedByFirstname = rs.getString("activatedByFirstname");
             final String activatedByLastname = rs.getString("activatedByLastname");
 
-            final LocalDate closedOnDate = JdbcSupport.getLocalDate(rs, "closedDate");
+            final LocalDate closedOnDate = JdbcSupport.getJavaLocalDate(rs, "closedDate");
             final String closedByUsername = rs.getString("closedByUsername");
             final String closedByFirstname = rs.getString("closedByFirstname");
             final String closedByLastname = rs.getString("closedByLastname");
@@ -455,7 +452,7 @@ public class ShareAccountReadPlatformServiceImpl implements ShareAccountReadPlat
         public ShareAccountTransactionData mapRow(ResultSet rs, @SuppressWarnings("unused") int rowNum) throws SQLException {
             final Long id = rs.getLong("purchasedId");
             final Long accountId = rs.getLong("accountId");
-            final LocalDate transactionDate = new LocalDate(rs.getDate("transactionDate"));
+            final LocalDate transactionDate = JdbcSupport.getJavaLocalDate(rs, "transactionDate");
             final Long numberOfShares = JdbcSupport.getLong(rs, "purchasedShares");
             final BigDecimal purchasedPrice = rs.getBigDecimal("unitPrice");
             final Integer status = rs.getInt("purchaseStatus");
@@ -490,7 +487,7 @@ public class ShareAccountReadPlatformServiceImpl implements ShareAccountReadPlat
         @Override
         public ShareAccountDividendData mapRow(ResultSet rs, int rowNum) throws SQLException {
             final Long id = rs.getLong("id");
-            final Date postedDate = JdbcSupport.getLocalDate(rs, "created_date").toDate();
+            final Date postedDate = DateUtils.toDateAtStartOfDay(JdbcSupport.getJavaLocalDate(rs, "created_date"));
             final BigDecimal postedAmount = JdbcSupport.getBigDecimalDefaultToNullIfZero(rs, "amount");
             final Long savingTransactionId = rs.getLong("savings_transaction_id");
             final Integer status = rs.getInt("status") ;
