@@ -18,6 +18,7 @@
  */
 package org.apache.fineract.infrastructure.core.service;
 
+import org.apache.fineract.infrastructure.core.boot.db.SlowQueryLog;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -42,6 +43,13 @@ import org.springframework.stereotype.Service;
  */
 @Service
 public class TomcatJdbcDataSourcePerTenantService implements RoutingDataSourceService {
+
+    /**
+     * The interceptors of every connection pool: slow queries are logged by {@link SlowQueryLog}, not Tomcat's
+     * SlowQueryReport, which could fail queries once it had seen more than 1000 distinct ones.
+     */
+    public static final String JDBC_INTERCEPTORS = "org.apache.tomcat.jdbc.pool.interceptor.ConnectionState;"
+            + "org.apache.tomcat.jdbc.pool.interceptor.StatementFinalizer;" + SlowQueryLog.INTERCEPTOR;
 
     private final Map<Long, DataSource> tenantToDataSourceMap = new HashMap<>(1);
     private final DataSource tenantDataSource;
@@ -120,8 +128,7 @@ public class TomcatJdbcDataSourcePerTenantService implements RoutingDataSourceSe
         // poolConfiguration.setTimeBetweenEvictionRunsMillis(tenant.getTimeBetweenEvictionRunsMillis());
         // poolConfiguration.setMinEvictableIdleTimeMillis(tenant.getMinEvictableIdleTimeMillis());
 
-        poolConfiguration.setJdbcInterceptors("org.apache.tomcat.jdbc.pool.interceptor.ConnectionState;"
-                + "org.apache.tomcat.jdbc.pool.interceptor.StatementFinalizer;org.apache.tomcat.jdbc.pool.interceptor.SlowQueryReport");
+        poolConfiguration.setJdbcInterceptors(JDBC_INTERCEPTORS);
 
         return new org.apache.tomcat.jdbc.pool.DataSource(poolConfiguration);
     }

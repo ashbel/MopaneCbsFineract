@@ -18,6 +18,7 @@
  */
 package org.apache.fineract.infrastructure.core.boot.db;
 
+import org.apache.fineract.infrastructure.core.service.TomcatJdbcDataSourcePerTenantService;
 import jakarta.validation.constraints.NotNull;
 
 import org.apache.tomcat.jdbc.pool.PoolProperties;
@@ -92,8 +93,7 @@ public class DataSourceProperties extends PoolProperties {
         setLogAbandoned(true);
         setSuspectTimeout(60);
 
-        setJdbcInterceptors("org.apache.tomcat.jdbc.pool.interceptor.ConnectionState;"
-                + "org.apache.tomcat.jdbc.pool.interceptor.StatementFinalizer;org.apache.tomcat.jdbc.pool.interceptor.SlowQueryReport");
+        setJdbcInterceptors(TomcatJdbcDataSourcePerTenantService.JDBC_INTERCEPTORS);
     }
 
     @Override
