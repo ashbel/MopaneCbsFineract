@@ -101,10 +101,10 @@ public class CenterImportHandler implements ImportHandler {
             return null;
         else {
             if(repeatsOnDay==null)
-                return CalendarData.importInstanceNoRepeatsOnDay(DateUtils.toJodaLocalDate(meetingStartDate), isRepeating,
+                return CalendarData.importInstanceNoRepeatsOnDay(DateUtils.toJodaLocalDate(meetingStartDate), isRepeating, // Joda boundary: calendars still on Joda-Time
                         frequencyEnum, interval, row.getRowNum(),locale,dateFormat);
             else
-                return CalendarData.importInstanceWithRepeatsOnDay(DateUtils.toJodaLocalDate(meetingStartDate), isRepeating,
+                return CalendarData.importInstanceWithRepeatsOnDay(DateUtils.toJodaLocalDate(meetingStartDate), isRepeating, // Joda boundary: calendars still on Joda-Time
                         frequencyEnum, interval, repeatsOnDayEnum, row.getRowNum(),locale,dateFormat);
         }
     }

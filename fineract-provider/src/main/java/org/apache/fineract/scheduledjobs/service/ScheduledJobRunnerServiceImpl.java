@@ -340,7 +340,7 @@ public class ScheduledJobRunnerServiceImpl implements ScheduledJobRunnerService 
                 installmentNumber++;
                 // savings is still on Joda-Time
                 lastDepositDate = DateUtils.toJavaLocalDate(
-                        DepositAccountUtils.calculateNextDepositDate(DateUtils.toJodaLocalDate(lastDepositDate), recurrence));
+                        DepositAccountUtils.calculateNextDepositDate(DateUtils.toJodaLocalDate(lastDepositDate), recurrence)); // Joda boundary: deposit schedules still on Joda-Time
 
                 if (sb.length() > 0) {
                     sb.append(", ");

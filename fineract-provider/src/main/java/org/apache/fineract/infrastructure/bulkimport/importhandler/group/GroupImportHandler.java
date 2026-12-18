@@ -98,9 +98,9 @@ public class GroupImportHandler implements ImportHandler {
             return null;
         else {
             if(repeatsOnDay==null)
-                return CalendarData.importInstanceNoRepeatsOnDay(DateUtils.toJodaLocalDate(meetingStartDate), isRepeating, frequencyEnum, interval, row.getRowNum(),locale,dateFormat);
+                return CalendarData.importInstanceNoRepeatsOnDay(DateUtils.toJodaLocalDate(meetingStartDate), isRepeating, frequencyEnum, interval, row.getRowNum(),locale,dateFormat); // Joda boundary: calendars still on Joda-Time
             else
-                return CalendarData.importInstanceWithRepeatsOnDay(DateUtils.toJodaLocalDate(meetingStartDate), isRepeating, frequencyEnum, interval, repeatsOnDayEnum, row.getRowNum(),locale,dateFormat);
+                return CalendarData.importInstanceWithRepeatsOnDay(DateUtils.toJodaLocalDate(meetingStartDate), isRepeating, frequencyEnum, interval, repeatsOnDayEnum, row.getRowNum(),locale,dateFormat); // Joda boundary: calendars still on Joda-Time
         }
     }
     private GroupGeneralData readGroup(Row row,String locale,String dateFormat) {

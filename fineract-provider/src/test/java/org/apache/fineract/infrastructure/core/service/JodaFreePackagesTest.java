@@ -65,13 +65,13 @@ public class JodaFreePackagesTest {
             "infrastructure/bulkimport/importhandler/helper/DateSerializer.java");
 
     /**
-     * Calls that hand back a Joda value without the caller importing Joda. A migrated package may still make one where
-     * it passes the value straight to a module that is still on Joda: such a line converts it, by passing the call straight
-     * into a {@code toJava...} conversion, or
-     * says so with a {@code // Joda boundary:} comment.
+     * Calls that hand back a Joda value without the caller importing Joda, {@code DateUtils.toJodaLocalDate} included. A
+     * migrated package may still make one where it passes the value straight to a module that is still on Joda: such a
+     * line converts it, by passing the call straight into a {@code toJava...} conversion, or says so with a
+     * {@code // Joda boundary:} comment naming that module, so the remaining boundaries can be found with grep.
      */
     private static final Pattern JODA_RETURNING_CALL = Pattern.compile("\\b(getLocalDateOfTenant|getLocalDateTimeOfTenant"
-            + "|getDateTimeZoneOfTenant|JdbcSupport\\.getDateTime|JdbcSupport\\.getLocalDate|JdbcSupport\\.getLocalTime"
+            + "|getDateTimeZoneOfTenant|DateUtils\\.toJodaLocalDate|JdbcSupport\\.getDateTime|JdbcSupport\\.getLocalDate|JdbcSupport\\.getLocalTime"
             + "|extractMonthDayNamed|extractLocalDateNamed|extractLocalTimeNamed|extractLocalDateAsArrayNamed"
             + "|isChangeInLocalTimeParameterNamed|isChangeInLocalDateParameterNamed|localDateValueOfParameterNamed"
             + "|localTimeValueOfParameterNamed|DateUtils\\.parseLocalDate|DateUtils\\.isDateInTheFuture)\\(");
@@ -121,7 +121,7 @@ public class JodaFreePackagesTest {
         for (final String joda : new String[] { "DateUtils.getLocalDateOfTenant().toDate()", "DateUtils.getLocalDateTimeOfTenant()",
                 "JdbcSupport.getLocalDate(rs, \"d\")", "command.localDateValueOfParameterNamed(\"d\")",
                 "helper.extractLocalDateNamed(\"d\", e)", "command.isChangeInLocalDateParameterNamed(\"d\", v)",
-                "helper.extractMonthDayNamed(\"d\", e)" }) {
+                "helper.extractMonthDayNamed(\"d\", e)", "DateUtils.toJodaLocalDate(date)" }) {
             assertTrue(joda, JODA_RETURNING_CALL.matcher(joda).find());
         }
         for (final String java : new String[] { "DateUtils.getJavaLocalDateOfTenant()", "DateUtils.getJavaLocalDateTimeOfTenant()",

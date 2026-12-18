@@ -91,7 +91,7 @@ public class LoanRepaymentImportHandler implements ImportHandler {
         Integer routingCode = ImportHandlerUtils.readAsInt(LoanRepaymentConstants.ROUTING_CODE_COL, row);
         Integer receiptNumber = ImportHandlerUtils.readAsInt(LoanRepaymentConstants.RECEIPT_NO_COL, row);
         Integer bankNumber = ImportHandlerUtils.readAsInt(LoanRepaymentConstants.BANK_NO_COL, row);
-        return LoanTransactionData.importInstance(repaymentAmount, DateUtils.toJodaLocalDate(repaymentDate), repaymentTypeId, accountNumber,
+        return LoanTransactionData.importInstance(repaymentAmount, DateUtils.toJodaLocalDate(repaymentDate), repaymentTypeId, accountNumber, // Joda boundary: loans still on Joda-Time
                 checkNumber, routingCode, receiptNumber, bankNumber, loanAccountId, "", row.getRowNum(),locale,dateFormat);
     }
 

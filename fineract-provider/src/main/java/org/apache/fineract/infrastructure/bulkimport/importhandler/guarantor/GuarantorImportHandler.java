@@ -110,7 +110,7 @@ public class GuarantorImportHandler implements ImportHandler {
         BigDecimal amount = BigDecimal.valueOf(ImportHandlerUtils.readAsDouble(GuarantorConstants.AMOUNT, row));
 
         return GuarantorData.importInstance(guarantorTypeId,clientRelationshipTypeId,entityId,firstname,
-                lastname,addressLine1, addressLine2,city,DateUtils.toJodaLocalDate(dob),zip,savingsId,amount, row.getRowNum(), loanAccountId,locale,dateFormat);
+                lastname,addressLine1, addressLine2,city,DateUtils.toJodaLocalDate(dob),zip,savingsId,amount, row.getRowNum(), loanAccountId,locale,dateFormat); // Joda boundary: loan guarantors still on Joda-Time
     }
 
     public Count importEntity(String dateFormat) {

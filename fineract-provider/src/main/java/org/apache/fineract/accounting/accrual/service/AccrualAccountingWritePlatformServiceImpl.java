@@ -54,7 +54,7 @@ public class AccrualAccountingWritePlatformServiceImpl implements AccrualAccount
     public CommandProcessingResult executeLoansPeriodicAccrual(JsonCommand command) {
         this.accountingDataValidator.validateLoanPeriodicAccrualData(command.json());
         LocalDate tilldate = command.javaLocalDateValueOfParameterNamed(accrueTillParamName);
-        String errorlog = this.loanAccrualPlatformService.addPeriodicAccruals(DateUtils.toJodaLocalDate(tilldate));
+        String errorlog = this.loanAccrualPlatformService.addPeriodicAccruals(DateUtils.toJodaLocalDate(tilldate)); // Joda boundary: loan accruals still on Joda-Time
         if (errorlog.length() > 0) {
             final List<ApiParameterError> dataValidationErrors = new ArrayList<>();
             final DataValidatorBuilder baseDataValidator = new DataValidatorBuilder(dataValidationErrors)
