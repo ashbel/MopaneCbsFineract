@@ -163,7 +163,7 @@ public class CollectionSheetDatesIntegrationTest {
     }
 
     private static LocalDate today() {
-        return LocalDate.now(ZoneId.of("Asia/Kolkata"));
+        return LocalDate.now(ZoneId.of(Utils.TENANT_TIME_ZONE));
     }
 
     private static List<Integer> asList(final LocalDate date) {
