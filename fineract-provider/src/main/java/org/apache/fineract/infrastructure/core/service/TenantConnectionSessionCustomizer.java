@@ -18,6 +18,7 @@
  */
 package org.apache.fineract.infrastructure.core.service;
 
+import org.apache.fineract.infrastructure.core.domain.AuditingDescriptorEventListener;
 import org.eclipse.persistence.internal.databaseaccess.Accessor;
 import org.eclipse.persistence.sessions.DatabaseLogin;
 import org.eclipse.persistence.sessions.Session;
@@ -39,6 +40,9 @@ public class TenantConnectionSessionCustomizer implements SessionCustomizer {
         // Must run before login. ServerSession refuses pool changes once connected,
         // and login replaces a pool whose type conflicts with external pooling.
         install((ServerSession) session);
+        // This is the persistence unit's only session customizer, so it also
+        // installs the INSERT-time auditing hook (see that class for why).
+        AuditingDescriptorEventListener.install(session);
     }
 
     private static void install(final ServerSession server) {
