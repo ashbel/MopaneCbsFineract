@@ -540,7 +540,7 @@ public class GroupingTypesWritePlatformServiceJpaRepositoryImpl implements Group
                     if (this.loanRepositoryWrapper.doNonClosedLoanAccountsExistForClient(client.getId())) {
                         for (final Loan loan : this.loanRepositoryWrapper.findLoanByClientId(client.getId())) {
                             if (loan.isDisbursed() && !loan.isClosed()) {
-                                loan.reassignLoanOfficer(staff, DateUtils.toJodaLocalDate(loanOfficerReassignmentDate));
+                                loan.reassignLoanOfficer(staff, DateUtils.toJodaLocalDate(loanOfficerReassignmentDate)); // Joda boundary: loans still on Joda-Time
                             }
                         }
                     }
@@ -548,7 +548,7 @@ public class GroupingTypesWritePlatformServiceJpaRepositoryImpl implements Group
                         for (final SavingsAccount savingsAccount : this.savingsAccountRepositoryWrapper
                                 .findSavingAccountByClientId(client.getId())) {
                             if (!savingsAccount.isClosed()) {
-                                savingsAccount.reassignSavingsOfficer(staff, DateUtils.toJodaLocalDate(loanOfficerReassignmentDate));
+                                savingsAccount.reassignSavingsOfficer(staff, DateUtils.toJodaLocalDate(loanOfficerReassignmentDate)); // Joda boundary: savings still on Joda-Time
                             }
                         }
                     }

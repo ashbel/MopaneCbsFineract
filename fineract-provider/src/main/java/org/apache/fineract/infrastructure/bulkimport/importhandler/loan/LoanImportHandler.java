@@ -18,6 +18,8 @@
  */
 package org.apache.fineract.infrastructure.bulkimport.importhandler.loan;
 
+import org.apache.fineract.infrastructure.core.service.DateUtils;
+import java.time.LocalDate;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
@@ -36,7 +38,6 @@ import org.apache.fineract.infrastructure.core.data.CommandProcessingResult;
 import org.apache.fineract.infrastructure.core.data.EnumOptionData;
 import org.apache.fineract.portfolio.loanaccount.data.*;
 import org.apache.poi.ss.usermodel.*;
-import org.joda.time.LocalDate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -97,7 +98,7 @@ public class LoanImportHandler implements ImportHandler {
         String repaymentType = ImportHandlerUtils.readAsString(LoanConstants.REPAYMENT_TYPE_COL, row);
         Long repaymentTypeId = ImportHandlerUtils.getIdByName(workbook.getSheet(TemplatePopulateImportConstants.EXTRAS_SHEET_NAME), repaymentType);
         if (repaymentAmount!=null&&lastRepaymentDate!=null&&repaymentType!=null&&repaymentTypeId!=null)
-            return  LoanTransactionData.importInstance(repaymentAmount, lastRepaymentDate, repaymentTypeId, row.getRowNum(),locale,dateFormat);
+            return  LoanTransactionData.importInstance(repaymentAmount, DateUtils.toJodaLocalDate(lastRepaymentDate), repaymentTypeId, row.getRowNum(),locale,dateFormat); // Joda boundary: loans still on Joda-Time
         else
             return null;
     }
@@ -109,7 +110,7 @@ public class LoanImportHandler implements ImportHandler {
          linkAccountId =  ImportHandlerUtils.readAsLong(LoanConstants.LINK_ACCOUNT_ID, row).toString();
 
         if (disbursedDate!=null) {
-            return DisbursementData.importInstance(disbursedDate,linkAccountId,row.getRowNum(),locale,dateFormat);
+            return DisbursementData.importInstance(DateUtils.toJodaLocalDate(disbursedDate),linkAccountId,row.getRowNum(),locale,dateFormat); // Joda boundary: loans still on Joda-Time
         }
         return null;
     }
@@ -117,7 +118,7 @@ public class LoanImportHandler implements ImportHandler {
     private LoanApprovalData readLoanApproval(Row row,String locale,String dateFormat) {
         LocalDate approvedDate = ImportHandlerUtils.readAsDate(LoanConstants.APPROVED_DATE_COL, row);
         if (approvedDate!=null)
-            return LoanApprovalData.importInstance(approvedDate, row.getRowNum(),locale,dateFormat);
+            return LoanApprovalData.importInstance(DateUtils.toJodaLocalDate(approvedDate), row.getRowNum(),locale,dateFormat); // Joda boundary: loans still on Joda-Time
         else
             return null;
     }
@@ -246,22 +247,22 @@ public class LoanImportHandler implements ImportHandler {
         if (charge1!=null) {
             if ( ImportHandlerUtils.readAsDouble(LoanConstants.CHARGE_AMOUNT_1, row)!=null) {
                 charges.add(new LoanChargeData( ImportHandlerUtils.readAsLong(LoanConstants.CHARGE_ID_1, row),
-                        ImportHandlerUtils.readAsDate(LoanConstants.CHARGE_DUE_DATE_1, row),
+                        DateUtils.toJodaLocalDate(ImportHandlerUtils.readAsDate(LoanConstants.CHARGE_DUE_DATE_1, row)), // Joda boundary: loans still on Joda-Time
                         BigDecimal.valueOf( ImportHandlerUtils.readAsDouble(LoanConstants.CHARGE_AMOUNT_1, row))));
             }else {
                 charges.add(new LoanChargeData( ImportHandlerUtils.readAsLong(LoanConstants.CHARGE_ID_1, row),
-                        ImportHandlerUtils.readAsDate(LoanConstants.CHARGE_DUE_DATE_1, row),null));
+                        DateUtils.toJodaLocalDate(ImportHandlerUtils.readAsDate(LoanConstants.CHARGE_DUE_DATE_1, row)),null)); // Joda boundary: loans still on Joda-Time
             }
         }
 
         if (charge2!=null) {
             if ( ImportHandlerUtils.readAsDouble(LoanConstants.CHARGE_AMOUNT_2, row)!=null){
             charges.add(new LoanChargeData( ImportHandlerUtils.readAsLong(LoanConstants.CHARGE_ID_2, row),
-                    ImportHandlerUtils.readAsDate(LoanConstants.CHARGE_DUE_DATE_2, row),
+                    DateUtils.toJodaLocalDate(ImportHandlerUtils.readAsDate(LoanConstants.CHARGE_DUE_DATE_2, row)), // Joda boundary: loans still on Joda-Time
                     BigDecimal.valueOf( ImportHandlerUtils.readAsDouble(LoanConstants.CHARGE_AMOUNT_2, row))));
             }else {
                 charges.add(new LoanChargeData( ImportHandlerUtils.readAsLong(LoanConstants.CHARGE_ID_2, row),
-                        ImportHandlerUtils.readAsDate(LoanConstants.CHARGE_DUE_DATE_2, row),
+                        DateUtils.toJodaLocalDate(ImportHandlerUtils.readAsDate(LoanConstants.CHARGE_DUE_DATE_2, row)), // Joda boundary: loans still on Joda-Time
                        null));
             }
         }
@@ -269,28 +270,28 @@ public class LoanImportHandler implements ImportHandler {
         if (loanType!=null) {
             if (loanType.equals("individual")) {
                 Long clientId =  ImportHandlerUtils.getIdByName(workbook.getSheet(TemplatePopulateImportConstants.CLIENT_SHEET_NAME), clientOrGroupName);
-                return LoanAccountData.importInstanceIndividual(loanTypeEnumOption, clientId, productId, loanOfficerId, submittedOnDate, fundId,
+                return LoanAccountData.importInstanceIndividual(loanTypeEnumOption, clientId, productId, loanOfficerId, DateUtils.toJodaLocalDate(submittedOnDate), fundId, // Joda boundary: loans still on Joda-Time
                         principal, numberOfRepayments,
-                        repaidEvery, repaidEveryFrequencyEnums, loanTerm, loanTermFrequencyEnum, nominalInterestRate, submittedOnDate,
+                        repaidEvery, repaidEveryFrequencyEnums, loanTerm, loanTermFrequencyEnum, nominalInterestRate, DateUtils.toJodaLocalDate(submittedOnDate), // Joda boundary: loans still on Joda-Time
                         amortizationEnumOption, interestMethodEnum, interestCalculationPeriodEnum, arrearsTolerance, repaymentStrategyId,
-                        graceOnPrincipalPayment, graceOnInterestPayment, graceOnInterestCharged, interestChargedFromDate, firstRepaymentOnDate,
+                        graceOnPrincipalPayment, graceOnInterestPayment, graceOnInterestCharged, DateUtils.toJodaLocalDate(interestChargedFromDate), DateUtils.toJodaLocalDate(firstRepaymentOnDate), // Joda boundary: loans still on Joda-Time
                         row.getRowNum(), externalId, null, charges, linkAccountId,locale,dateFormat);
             } else if (loanType.equals("jlg")) {
                 Long clientId =  ImportHandlerUtils.getIdByName(workbook.getSheet(TemplatePopulateImportConstants.CLIENT_SHEET_NAME), clientOrGroupName);
-                return LoanAccountData.importInstanceIndividual(loanTypeEnumOption, clientId, productId, loanOfficerId, submittedOnDate, fundId,
+                return LoanAccountData.importInstanceIndividual(loanTypeEnumOption, clientId, productId, loanOfficerId, DateUtils.toJodaLocalDate(submittedOnDate), fundId, // Joda boundary: loans still on Joda-Time
                         principal, numberOfRepayments,
-                        repaidEvery, repaidEveryFrequencyEnums, loanTerm, loanTermFrequencyEnum, nominalInterestRate, submittedOnDate,
+                        repaidEvery, repaidEveryFrequencyEnums, loanTerm, loanTermFrequencyEnum, nominalInterestRate, DateUtils.toJodaLocalDate(submittedOnDate), // Joda boundary: loans still on Joda-Time
                         amortizationEnumOption, interestMethodEnum, interestCalculationPeriodEnum, arrearsTolerance, repaymentStrategyId,
-                        graceOnPrincipalPayment, graceOnInterestPayment, graceOnInterestCharged, interestChargedFromDate, firstRepaymentOnDate,
+                        graceOnPrincipalPayment, graceOnInterestPayment, graceOnInterestCharged, DateUtils.toJodaLocalDate(interestChargedFromDate), DateUtils.toJodaLocalDate(firstRepaymentOnDate), // Joda boundary: loans still on Joda-Time
                         row.getRowNum(), externalId, groupId, charges, linkAccountId,locale,dateFormat);
             } else {
                 Long groupIdforGroupLoan =  ImportHandlerUtils.getIdByName(workbook.getSheet(TemplatePopulateImportConstants.GROUP_SHEET_NAME), clientOrGroupName);
-                return LoanAccountData.importInstanceGroup(loanTypeEnumOption, groupIdforGroupLoan, productId, loanOfficerId, submittedOnDate, fundId,
+                return LoanAccountData.importInstanceGroup(loanTypeEnumOption, groupIdforGroupLoan, productId, loanOfficerId, DateUtils.toJodaLocalDate(submittedOnDate), fundId, // Joda boundary: loans still on Joda-Time
                         principal, numberOfRepayments,
                         repaidEvery, repaidEveryFrequencyEnums, loanTerm, loanTermFrequencyEnum, nominalInterestRate,
                         amortizationEnumOption, interestMethodEnum, interestCalculationPeriodEnum, arrearsTolerance,
                         repaymentStrategyId, graceOnPrincipalPayment, graceOnInterestPayment, graceOnInterestCharged,
-                        interestChargedFromDate, firstRepaymentOnDate, row.getRowNum(), externalId, linkAccountId,locale,dateFormat);
+                        DateUtils.toJodaLocalDate(interestChargedFromDate), DateUtils.toJodaLocalDate(firstRepaymentOnDate), row.getRowNum(), externalId, linkAccountId,locale,dateFormat); // Joda boundary: loans still on Joda-Time
             }
         }else {
             return null;

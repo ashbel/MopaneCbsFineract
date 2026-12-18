@@ -18,6 +18,7 @@
  */
 package org.apache.fineract.infrastructure.bulkimport.importhandler.sharedaccount;
 
+import java.time.LocalDate;
 import com.google.gson.GsonBuilder;
 import org.apache.fineract.commands.domain.CommandWrapper;
 import org.apache.fineract.commands.service.CommandWrapperBuilder;
@@ -30,11 +31,9 @@ import org.apache.fineract.infrastructure.bulkimport.importhandler.ImportHandler
 import org.apache.fineract.infrastructure.bulkimport.importhandler.helper.DateSerializer;
 import org.apache.fineract.infrastructure.core.data.CommandProcessingResult;
 import org.apache.fineract.infrastructure.core.exception.*;
-import org.apache.fineract.infrastructure.core.service.DateUtils;
 import org.apache.fineract.portfolio.shareaccounts.data.ShareAccountChargeData;
 import org.apache.fineract.portfolio.shareaccounts.data.ShareAccountData;
 import org.apache.poi.ss.usermodel.*;
-import org.joda.time.LocalDate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -132,8 +131,8 @@ public class SharedAccountImportHandler implements ImportHandler {
         String status=ImportHandlerUtils.readAsString(SharedAccountsConstants.STATUS_COL,row);
         statuses.add(status);
 
-        return ShareAccountData.importInstance(clientId,productId,totNoOfShares,externalId,DateUtils.toJavaLocalDate(submittedOnDate),minimumActivePeriodDays,
-                minimumActivePeriodFrequencyType,lockInPeriod,lockPeriodFrequencyType,DateUtils.toJavaLocalDate(applicationDate),allowDividendCalc,charges,
+        return ShareAccountData.importInstance(clientId,productId,totNoOfShares,externalId,submittedOnDate,minimumActivePeriodDays,
+                minimumActivePeriodFrequencyType,lockInPeriod,lockPeriodFrequencyType,applicationDate,allowDividendCalc,charges,
                 defaultSavingsAccountId,row.getRowNum(),locale,dateFormat);
     }
 

@@ -18,6 +18,7 @@
  */
 package org.apache.fineract.infrastructure.bulkimport.domain;
 
+import org.apache.fineract.infrastructure.core.service.DateUtils;
 import java.util.Date;
 
 import jakarta.persistence.Column;
@@ -32,8 +33,7 @@ import jakarta.persistence.TemporalType;
 import org.apache.fineract.infrastructure.core.domain.AbstractPersistableCustom;
 import org.apache.fineract.infrastructure.documentmanagement.domain.Document;
 import org.apache.fineract.useradministration.domain.AppUser;
-import org.joda.time.LocalDate;
-import org.joda.time.LocalDateTime;
+import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "m_import_document")
@@ -91,8 +91,8 @@ public class ImportDocument extends AbstractPersistableCustom<Long>{
             final AppUser createdBy, final Integer totalRecords, final Integer successCount,
             final Integer failureCount) {
         this.document = document;
-        this.importTime = importTime.toDate();
-        this.endTime = endTime.toDate();
+        this.importTime = DateUtils.toDate(importTime);
+        this.endTime = DateUtils.toDate(endTime);
         this.completed = completed;
         this.entity_type = entity_type;
         this.createdBy = createdBy;
@@ -104,7 +104,7 @@ public class ImportDocument extends AbstractPersistableCustom<Long>{
 
     public void update(final LocalDateTime endTime, final Integer successCount,
             final Integer errorCount) {
-        this.endTime = endTime.toDate();
+        this.endTime = DateUtils.toDate(endTime);
         this.completed = Boolean.TRUE;
         this.successCount = successCount;
         this.failureCount = errorCount;

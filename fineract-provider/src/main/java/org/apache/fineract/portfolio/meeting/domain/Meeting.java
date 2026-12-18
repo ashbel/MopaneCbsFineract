@@ -183,7 +183,7 @@ public class Meeting extends AbstractPersistableCustom<Long> {
     		final boolean isSkipRepaymentOnFirstMonth, final int numberOfDays) {
         final Calendar calendar = calendarInstance.getCalendar();
         final LocalDate meetingDateLocalDate = DateUtils.toJavaLocalDate(meetingDate);
-        if (meetingDateLocalDate == null || !calendar.isValidRecurringDate(DateUtils.toJodaLocalDate(meetingDateLocalDate),
+        if (meetingDateLocalDate == null || !calendar.isValidRecurringDate(DateUtils.toJodaLocalDate(meetingDateLocalDate), // Joda boundary: calendars still on Joda-Time
                 isSkipRepaymentOnFirstMonth, numberOfDays)) { return false; }
         return true;
     }

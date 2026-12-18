@@ -145,5 +145,15 @@ public class SavingsImportHandlerTest {
         Sheet OutputSavingsSheet = Outputworkbook.getSheet(TemplatePopulateImportConstants.SAVINGS_ACCOUNTS_SHEET_NAME);
         Row row= OutputSavingsSheet.getRow(1);
         Assert.assertEquals("Imported",row.getCell(SavingsConstants.STATUS_COL).getStringCellValue());
+
+        // the sheet's dates reach the account, and the import history is dated today
+        ImportTestSheets.assertImportedToday(responseSpec, "savingsaccount", importDocumentId);
+        final java.util.Map account = (java.util.Map) ((java.util.List) Utils.performServerGet(ImportTestSheets.jsonSpec(), responseSpec,
+                "/fineract-provider/api/v1/clients/" + outcome_client_creation + "/accounts?" + Utils.TENANT_IDENTIFIER,
+                "savingsAccounts")).get(0);
+        final java.util.Map timeline = (java.util.Map) account.get("timeline");
+        Assert.assertEquals(ImportTestSheets.date(2017, 5, 13), timeline.get("submittedOnDate"));
+        Assert.assertEquals(ImportTestSheets.date(2017, 5, 13), timeline.get("approvedOnDate"));
+        Assert.assertEquals(ImportTestSheets.date(2017, 5, 13), timeline.get("activatedOnDate"));
     }
 }

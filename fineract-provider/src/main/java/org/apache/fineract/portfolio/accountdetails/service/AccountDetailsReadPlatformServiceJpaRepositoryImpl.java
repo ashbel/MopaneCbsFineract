@@ -372,11 +372,11 @@ public class AccountDetailsReadPlatformServiceJpaRepositoryImpl implements Accou
             
             final LocalDate lastActiveTransactionDate = JdbcSupport.getJavaLocalDate(rs, "lastActiveTransactionDate");
 
-            final SavingsAccountApplicationTimelineData timeline = new SavingsAccountApplicationTimelineData(DateUtils.toJodaLocalDate(submittedOnDate),
-                    submittedByUsername, submittedByFirstname, submittedByLastname, DateUtils.toJodaLocalDate(rejectedOnDate), rejectedByUsername,
-                    rejectedByFirstname, rejectedByLastname, DateUtils.toJodaLocalDate(withdrawnOnDate), withdrawnByUsername, withdrawnByFirstname,
-                    withdrawnByLastname, DateUtils.toJodaLocalDate(approvedOnDate), approvedByUsername, approvedByFirstname, approvedByLastname, DateUtils.toJodaLocalDate(activatedOnDate),
-                    activatedByUsername, activatedByFirstname, activatedByLastname, DateUtils.toJodaLocalDate(closedOnDate), closedByUsername, closedByFirstname,
+            final SavingsAccountApplicationTimelineData timeline = new SavingsAccountApplicationTimelineData(DateUtils.toJodaLocalDate(submittedOnDate), // Joda boundary: savings still on Joda-Time
+                    submittedByUsername, submittedByFirstname, submittedByLastname, DateUtils.toJodaLocalDate(rejectedOnDate), rejectedByUsername, // Joda boundary: savings still on Joda-Time
+                    rejectedByFirstname, rejectedByLastname, DateUtils.toJodaLocalDate(withdrawnOnDate), withdrawnByUsername, withdrawnByFirstname, // Joda boundary: savings still on Joda-Time
+                    withdrawnByLastname, DateUtils.toJodaLocalDate(approvedOnDate), approvedByUsername, approvedByFirstname, approvedByLastname, DateUtils.toJodaLocalDate(activatedOnDate), // Joda boundary: savings still on Joda-Time
+                    activatedByUsername, activatedByFirstname, activatedByLastname, DateUtils.toJodaLocalDate(closedOnDate), closedByUsername, closedByFirstname, // Joda boundary: savings still on Joda-Time
                     closedByLastname);
 
             return new SavingsAccountSummaryData(id, accountNo, externalId, productId, productName, shortProductName, status, currency, accountBalance,
@@ -514,7 +514,7 @@ public class AccountDetailsReadPlatformServiceJpaRepositoryImpl implements Accou
             BigDecimal amount = BigDecimal.ZERO;
             if (loanStatus.id().intValue() >= 300 && this.loanRepositoryWrapper != null) {
                 final Loan loan = this.loanRepositoryWrapper.findOneWithNotFoundDetection(id, true);
-                Money[] receivables = loan.retriveAccruedInterestTillToday(DateUtils.toJodaLocalDate(DateUtils.getJavaLocalDateOfTenant()));
+                Money[] receivables = loan.retriveAccruedInterestTillToday(DateUtils.toJodaLocalDate(DateUtils.getJavaLocalDateOfTenant())); // Joda boundary: loans still on Joda-Time
                 amount = receivables[0].getAmount();
                 if (loan.isNoneOrCashOrUpfrontAccrualAccountingEnabledOnLoanProduct()) {
                     amount = BigDecimal.ZERO;
@@ -529,12 +529,12 @@ public class AccountDetailsReadPlatformServiceJpaRepositoryImpl implements Accou
                 inArrears = false;
             }
 
-            final LoanApplicationTimelineData timeline = new LoanApplicationTimelineData(DateUtils.toJodaLocalDate(submittedOnDate), submittedByUsername,
-                    submittedByFirstname, submittedByLastname, DateUtils.toJodaLocalDate(rejectedOnDate), rejectedByUsername, rejectedByFirstname, rejectedByLastname,
-                    DateUtils.toJodaLocalDate(withdrawnOnDate), withdrawnByUsername, withdrawnByFirstname, withdrawnByLastname, DateUtils.toJodaLocalDate(approvedOnDate), approvedByUsername,
-                    approvedByFirstname, approvedByLastname, DateUtils.toJodaLocalDate(expectedDisbursementDate), DateUtils.toJodaLocalDate(actualDisbursementDate), disbursedByUsername,
-                    disbursedByFirstname, disbursedByLastname, DateUtils.toJodaLocalDate(closedOnDate), closedByUsername, closedByFirstname, closedByLastname,
-                    DateUtils.toJodaLocalDate(expectedMaturityDate), DateUtils.toJodaLocalDate(writtenOffOnDate), closedByUsername, closedByFirstname, closedByLastname);
+            final LoanApplicationTimelineData timeline = new LoanApplicationTimelineData(DateUtils.toJodaLocalDate(submittedOnDate), submittedByUsername, // Joda boundary: loans still on Joda-Time
+                    submittedByFirstname, submittedByLastname, DateUtils.toJodaLocalDate(rejectedOnDate), rejectedByUsername, rejectedByFirstname, rejectedByLastname, // Joda boundary: loans still on Joda-Time
+                    DateUtils.toJodaLocalDate(withdrawnOnDate), withdrawnByUsername, withdrawnByFirstname, withdrawnByLastname, DateUtils.toJodaLocalDate(approvedOnDate), approvedByUsername, // Joda boundary: loans still on Joda-Time
+                    approvedByFirstname, approvedByLastname, DateUtils.toJodaLocalDate(expectedDisbursementDate), DateUtils.toJodaLocalDate(actualDisbursementDate), disbursedByUsername, // Joda boundary: loans still on Joda-Time
+                    disbursedByFirstname, disbursedByLastname, DateUtils.toJodaLocalDate(closedOnDate), closedByUsername, closedByFirstname, closedByLastname, // Joda boundary: loans still on Joda-Time
+                    DateUtils.toJodaLocalDate(expectedMaturityDate), DateUtils.toJodaLocalDate(writtenOffOnDate), closedByUsername, closedByFirstname, closedByLastname); // Joda boundary: loans still on Joda-Time
 
             return new LoanAccountSummaryData(id, accountNo, externalId, productId, loanProductName, shortLoanProductName, loanStatus, loanType, loanCycle,
                     timeline, inArrears,originalLoan,loanBalance,amountPaid);

@@ -353,7 +353,7 @@ public class CollectionSheetReadPlatformServiceImpl implements CollectionSheetRe
             		entityType.getValue().longValue());
         }
 
-        if (!calendar.isValidRecurringDate(DateUtils.toJodaLocalDate(transactionDate), isSkipMeetingOnFirstDay, numberOfDays)) { throw new NotValidRecurringDateException("collectionsheet", "The date '"
+        if (!calendar.isValidRecurringDate(DateUtils.toJodaLocalDate(transactionDate), isSkipMeetingOnFirstDay, numberOfDays)) { throw new NotValidRecurringDateException("collectionsheet", "The date '" // Joda boundary: calendars still on Joda-Time
                 + transactionDate + "' is not a valid meeting date.", transactionDate); }
 
         final AppUser currentUser = this.context.authenticatedUser();

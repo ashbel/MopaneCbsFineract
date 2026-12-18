@@ -18,6 +18,8 @@
  */
 package org.apache.fineract.infrastructure.bulkimport.importhandler.savings;
 
+import org.apache.fineract.infrastructure.core.service.DateUtils;
+import java.time.LocalDate;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
 import org.apache.fineract.commands.domain.CommandWrapper;
@@ -38,7 +40,6 @@ import org.apache.fineract.portfolio.savings.data.SavingsAccountData;
 import org.apache.fineract.portfolio.savings.data.SavingsActivation;
 import org.apache.fineract.portfolio.savings.data.SavingsApproval;
 import org.apache.poi.ss.usermodel.*;
-import org.joda.time.LocalDate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -90,7 +91,7 @@ public class SavingsImportHandler implements ImportHandler {
     private SavingsActivation readSavingsActivation(Row row,String locale, String dateFormat) {
         LocalDate activationDate = ImportHandlerUtils.readAsDate( SavingsConstants.ACTIVATION_DATE_COL, row);
         if (activationDate!=null)
-            return SavingsActivation.importInstance(activationDate, row.getRowNum(),locale,dateFormat);
+            return SavingsActivation.importInstance(DateUtils.toJodaLocalDate(activationDate), row.getRowNum(),locale,dateFormat); // Joda boundary: savings still on Joda-Time
         else
             return null;
     }
@@ -98,7 +99,7 @@ public class SavingsImportHandler implements ImportHandler {
     private SavingsApproval readSavingsApproval(Row row,String locale, String dateFormat) {
         LocalDate approvalDate = ImportHandlerUtils.readAsDate( SavingsConstants.APPROVED_DATE_COL, row);
         if (approvalDate!=null)
-            return SavingsApproval.importInstance(approvalDate, row.getRowNum(),locale,dateFormat);
+            return SavingsApproval.importInstance(DateUtils.toJodaLocalDate(approvalDate), row.getRowNum(),locale,dateFormat); // Joda boundary: savings still on Joda-Time
         else
             return null;
     }
@@ -205,11 +206,11 @@ public class SavingsImportHandler implements ImportHandler {
             if (ImportHandlerUtils.readAsDouble(SavingsConstants.CHARGE_AMOUNT_1, row)!=null) {
                 charges.add(new SavingsAccountChargeData(ImportHandlerUtils.readAsLong(SavingsConstants.CHARGE_ID_1, row),
                         BigDecimal.valueOf(ImportHandlerUtils.readAsDouble(SavingsConstants.CHARGE_AMOUNT_1, row)),
-                        ImportHandlerUtils.readAsDate(SavingsConstants.CHARGE_DUE_DATE_1, row)));
+                        DateUtils.toJodaLocalDate(ImportHandlerUtils.readAsDate(SavingsConstants.CHARGE_DUE_DATE_1, row)))); // Joda boundary: savings still on Joda-Time
             }else {
                 charges.add(new SavingsAccountChargeData(ImportHandlerUtils.readAsLong(SavingsConstants.CHARGE_ID_1, row),
                        null,
-                        ImportHandlerUtils.readAsDate(SavingsConstants.CHARGE_DUE_DATE_1, row)));
+                        DateUtils.toJodaLocalDate(ImportHandlerUtils.readAsDate(SavingsConstants.CHARGE_DUE_DATE_1, row)))); // Joda boundary: savings still on Joda-Time
             }
         }
 
@@ -217,11 +218,11 @@ public class SavingsImportHandler implements ImportHandler {
             if (ImportHandlerUtils.readAsDouble(SavingsConstants.CHARGE_AMOUNT_2, row)!=null) {
                 charges.add(new SavingsAccountChargeData(ImportHandlerUtils.readAsLong(SavingsConstants.CHARGE_ID_2, row),
                         BigDecimal.valueOf(ImportHandlerUtils.readAsDouble(SavingsConstants.CHARGE_AMOUNT_2, row)),
-                        ImportHandlerUtils.readAsDate(SavingsConstants.CHARGE_DUE_DATE_2, row)));
+                        DateUtils.toJodaLocalDate(ImportHandlerUtils.readAsDate(SavingsConstants.CHARGE_DUE_DATE_2, row)))); // Joda boundary: savings still on Joda-Time
             }else {
                 charges.add(new SavingsAccountChargeData(ImportHandlerUtils.readAsLong(SavingsConstants.CHARGE_ID_2, row),
                         null,
-                        ImportHandlerUtils.readAsDate(SavingsConstants.CHARGE_DUE_DATE_2, row)));
+                        DateUtils.toJodaLocalDate(ImportHandlerUtils.readAsDate(SavingsConstants.CHARGE_DUE_DATE_2, row)))); // Joda boundary: savings still on Joda-Time
             }
         }
         String status = ImportHandlerUtils.readAsString(SavingsConstants.STATUS_COL, row);
@@ -229,13 +230,13 @@ public class SavingsImportHandler implements ImportHandler {
         if (savingsType!=null) {
             if (savingsType.equals("individual")) {
                 Long clientId = ImportHandlerUtils.getIdByName(workbook.getSheet(TemplatePopulateImportConstants.CLIENT_SHEET_NAME), clientOrGroupName);
-                return SavingsAccountData.importInstanceIndividual(clientId, productId, fieldOfficerId, submittedOnDate, nominalAnnualInterestRate,
+                return SavingsAccountData.importInstanceIndividual(clientId, productId, fieldOfficerId, DateUtils.toJodaLocalDate(submittedOnDate), nominalAnnualInterestRate, // Joda boundary: savings still on Joda-Time
                         interestCompoundingPeriodTypeEnum, interestPostingPeriodTypeEnum, interestCalculationTypeEnum,
                         interestCalculationDaysInYearTypeEnum, minRequiredOpeningBalance, lockinPeriodFrequency, lockinPeriodFrequencyTypeEnum,
                         applyWithdrawalFeeForTransfers, row.getRowNum(), externalId, charges, allowOverdraft, overdraftLimit,locale,dateFormat);
             }
             Long groupId = ImportHandlerUtils.getIdByName(workbook.getSheet(TemplatePopulateImportConstants.GROUP_SHEET_NAME), clientOrGroupName);
-            return  SavingsAccountData.importInstanceGroup(groupId, productId, fieldOfficerId, submittedOnDate, nominalAnnualInterestRate,
+            return  SavingsAccountData.importInstanceGroup(groupId, productId, fieldOfficerId, DateUtils.toJodaLocalDate(submittedOnDate), nominalAnnualInterestRate, // Joda boundary: savings still on Joda-Time
                     interestCompoundingPeriodTypeEnum, interestPostingPeriodTypeEnum, interestCalculationTypeEnum,
                     interestCalculationDaysInYearTypeEnum, minRequiredOpeningBalance, lockinPeriodFrequency, lockinPeriodFrequencyTypeEnum,
                     applyWithdrawalFeeForTransfers, row.getRowNum(), externalId, charges, allowOverdraft, overdraftLimit,locale,dateFormat);

@@ -18,6 +18,7 @@
  */
 package org.apache.fineract.infrastructure.bulkimport.importhandler.journalentry;
 
+import java.time.LocalDate;
 import com.google.gson.GsonBuilder;
 import org.apache.fineract.accounting.journalentry.data.CreditDebit;
 import org.apache.fineract.accounting.journalentry.data.JournalEntryData;
@@ -34,10 +35,8 @@ import org.apache.fineract.infrastructure.bulkimport.importhandler.helper.Curren
 import org.apache.fineract.infrastructure.bulkimport.importhandler.helper.DateSerializer;
 import org.apache.fineract.infrastructure.core.data.CommandProcessingResult;
 import org.apache.fineract.infrastructure.core.exception.*;
-import org.apache.fineract.infrastructure.core.service.DateUtils;
 import org.apache.fineract.organisation.monetary.data.CurrencyData;
 import org.apache.poi.ss.usermodel.*;
-import org.joda.time.LocalDate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -182,7 +181,7 @@ public class JournalEntriesImportHandler implements ImportHandler {
         String bankNo=ImportHandlerUtils.readAsString(JournalEntryConstants.BANK_NO_COL,row);
         String comments=ImportHandlerUtils.readAsString(JournalEntryConstants.COMMENTS_COL,row);
 
-        return JournalEntryData.importInstance(officeId, DateUtils.toJavaLocalDate(transactionDate), currencyCode,
+        return JournalEntryData.importInstance(officeId, transactionDate, currencyCode,
                 paymentTypeId, row.getRowNum(), credits, debits,accountNo,chequeNo,routingCode,receiptNo,bankNo,comments,locale,dateFormat);
 
     }

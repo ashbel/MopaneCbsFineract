@@ -18,9 +18,23 @@
  */
 package org.apache.fineract.integrationtests.bulkimport.importhandler;
 
+import static org.junit.Assert.assertEquals;
+
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
+
+import org.apache.fineract.integrationtests.common.Utils;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
+
+import io.restassured.builder.RequestSpecBuilder;
+import io.restassured.http.ContentType;
+import io.restassured.specification.RequestSpecification;
+import io.restassured.specification.ResponseSpecification;
 
 /**
  * Helpers for the import tests, which fill a template row from the template's own lookup sheets.
@@ -34,6 +48,35 @@ import org.apache.poi.ss.usermodel.Sheet;
 public final class ImportTestSheets {
 
     private ImportTestSheets() {}
+
+    /**
+     * A fresh JSON request spec for reading back what was imported: uploading a workbook leaves the test's own spec
+     * with a multipart content type, which the read endpoints reject with 415.
+     */
+    public static RequestSpecification jsonSpec() {
+        final RequestSpecification spec = new RequestSpecBuilder().setContentType(ContentType.JSON).build();
+        spec.header("Authorization", "Basic " + Utils.loginIntoServerAndGetBase64EncodedAuthenticationKey());
+        return spec;
+    }
+
+    /** The import history lists the import as started and ended today (the tenant's today). */
+    @SuppressWarnings({ "rawtypes", "unchecked" })
+    public static void assertImportedToday(final ResponseSpecification responseSpec,
+            final String entityType, final String importId) {
+        final List<Map> imports = Utils.performServerGet(jsonSpec(), responseSpec,
+                "/fineract-provider/api/v1/imports?entityType=" + entityType + "&" + Utils.TENANT_IDENTIFIER, "");
+        final Map imported = imports.stream().filter(i -> importId.equals(String.valueOf(i.get("importId")))).findFirst()
+                .orElseThrow(() -> new AssertionError("import " + importId + " not listed for " + entityType));
+        final LocalDate today = LocalDate.now(ZoneId.of(Utils.TENANT_TIME_ZONE));
+        final List<Integer> expected = Arrays.asList(today.getYear(), today.getMonthValue(), today.getDayOfMonth());
+        assertEquals(expected, imported.get("importTime"));
+        assertEquals(expected, imported.get("endTime"));
+    }
+
+    /** A date as the API writes it. */
+    public static List<Integer> date(final int year, final int month, final int day) {
+        return Arrays.asList(year, month, day);
+    }
 
     /** Finds the lookup row for an entity the test created; the templates list entities as {@code Name(id)}. */
     public static Row rowForId(final Sheet sheet, final int nameColumn, final Integer id) {

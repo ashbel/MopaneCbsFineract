@@ -18,6 +18,7 @@
  */
 package org.apache.fineract.infrastructure.bulkimport.importhandler.group;
 
+import java.time.LocalDate;
 import org.apache.fineract.infrastructure.core.service.DateUtils;
 import com.google.common.reflect.TypeToken;
 import com.google.gson.GsonBuilder;
@@ -39,7 +40,6 @@ import org.apache.fineract.portfolio.calendar.data.CalendarData;
 import org.apache.fineract.portfolio.client.data.ClientData;
 import org.apache.fineract.portfolio.group.data.GroupGeneralData;
 import org.apache.poi.ss.usermodel.*;
-import org.joda.time.LocalDate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -98,9 +98,9 @@ public class GroupImportHandler implements ImportHandler {
             return null;
         else {
             if(repeatsOnDay==null)
-                return CalendarData.importInstanceNoRepeatsOnDay(meetingStartDate, isRepeating, frequencyEnum, interval, row.getRowNum(),locale,dateFormat);
+                return CalendarData.importInstanceNoRepeatsOnDay(DateUtils.toJodaLocalDate(meetingStartDate), isRepeating, frequencyEnum, interval, row.getRowNum(),locale,dateFormat); // Joda boundary: calendars still on Joda-Time
             else
-                return CalendarData.importInstanceWithRepeatsOnDay(meetingStartDate, isRepeating, frequencyEnum, interval, repeatsOnDayEnum, row.getRowNum(),locale,dateFormat);
+                return CalendarData.importInstanceWithRepeatsOnDay(DateUtils.toJodaLocalDate(meetingStartDate), isRepeating, frequencyEnum, interval, repeatsOnDayEnum, row.getRowNum(),locale,dateFormat); // Joda boundary: calendars still on Joda-Time
         }
     }
     private GroupGeneralData readGroup(Row row,String locale,String dateFormat) {
@@ -138,8 +138,8 @@ public class GroupImportHandler implements ImportHandler {
             }
         }
             statuses.add(status);
-            return GroupGeneralData.importInstance(groupName, clientMembers, DateUtils.toJavaLocalDate(activationDate),
-                    DateUtils.toJavaLocalDate(submittedOnDate), active, externalId,
+            return GroupGeneralData.importInstance(groupName, clientMembers, activationDate,
+                    submittedOnDate, active, externalId,
                     officeId, staffId, centerId, row.getRowNum(),locale,dateFormat);
         }
 

@@ -18,6 +18,7 @@
  */
 package org.apache.fineract.infrastructure.bulkimport.importhandler.center;
 
+import java.time.LocalDate;
 import org.apache.fineract.infrastructure.core.service.DateUtils;
 import com.google.common.reflect.TypeToken;
 import com.google.gson.GsonBuilder;
@@ -39,7 +40,6 @@ import org.apache.fineract.portfolio.calendar.data.CalendarData;
 import org.apache.fineract.portfolio.group.data.CenterData;
 import org.apache.fineract.portfolio.group.data.GroupGeneralData;
 import org.apache.poi.ss.usermodel.*;
-import org.joda.time.LocalDate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -101,10 +101,10 @@ public class CenterImportHandler implements ImportHandler {
             return null;
         else {
             if(repeatsOnDay==null)
-                return CalendarData.importInstanceNoRepeatsOnDay(meetingStartDate, isRepeating,
+                return CalendarData.importInstanceNoRepeatsOnDay(DateUtils.toJodaLocalDate(meetingStartDate), isRepeating, // Joda boundary: calendars still on Joda-Time
                         frequencyEnum, interval, row.getRowNum(),locale,dateFormat);
             else
-                return CalendarData.importInstanceWithRepeatsOnDay(meetingStartDate, isRepeating,
+                return CalendarData.importInstanceWithRepeatsOnDay(DateUtils.toJodaLocalDate(meetingStartDate), isRepeating, // Joda boundary: calendars still on Joda-Time
                         frequencyEnum, interval, repeatsOnDayEnum, row.getRowNum(),locale,dateFormat);
         }
     }
@@ -142,8 +142,8 @@ public class CenterImportHandler implements ImportHandler {
         }
 
         statuses.add(status);
-        return CenterData.importInstance(centerName, groupMembers, DateUtils.toJavaLocalDate(activationDate), active,
-                DateUtils.toJavaLocalDate(submittedOn), externalId,
+        return CenterData.importInstance(centerName, groupMembers, activationDate, active,
+                submittedOn, externalId,
                 officeId, staffId, row.getRowNum(),dateFormat,locale);
     }
 

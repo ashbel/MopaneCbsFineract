@@ -219,7 +219,7 @@ public class StandingInstructionWritePlatformServiceImpl implements StandingInst
                 }
                 // loan scheduling is still on Joda-Time
                 isDueForTransfer = scheduledDateGenerator.isDateFallsInSchedule(frequencyType, data.recurrenceInterval(),
-                        DateUtils.toJodaLocalDate(startDate), DateUtils.toJodaLocalDate(transactionDate));
+                        DateUtils.toJodaLocalDate(startDate), DateUtils.toJodaLocalDate(transactionDate)); // Joda boundary: loan schedule generation still on Joda-Time
 
             }
             BigDecimal transactionAmount = data.amount();
@@ -239,7 +239,7 @@ public class StandingInstructionWritePlatformServiceImpl implements StandingInst
                 final SavingsAccount fromSavingsAccount = null;
                 final boolean isRegularTransaction = true;
                 final boolean isExceptionForBalanceCheck = false;
-                AccountTransferDTO accountTransferDTO = new AccountTransferDTO(DateUtils.toJodaLocalDate(transactionDate), transactionAmount, data.fromAccountType(),
+                AccountTransferDTO accountTransferDTO = new AccountTransferDTO(DateUtils.toJodaLocalDate(transactionDate), transactionAmount, data.fromAccountType(), // Joda boundary: loans and savings (AccountTransferDTO) still on Joda-Time
                         data.toAccountType(), data.fromAccount().accountId(), data.toAccount().accountId(), data.name()
                                 + " Standing instruction trasfer ", null, null, null, null, data.toTransferType(), null, null, data
                                 .transferType().getValue(), null, null, null, null, null, fromSavingsAccount,
