@@ -21,6 +21,7 @@ package org.apache.fineract.portfolio.client.service;
 import java.math.BigDecimal;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.LocalDate;
 import java.util.Collection;
 
 import org.apache.fineract.infrastructure.core.data.EnumOptionData;
@@ -36,7 +37,6 @@ import org.apache.fineract.portfolio.client.domain.ClientTransactionType;
 import org.apache.fineract.portfolio.client.exception.ClientTransactionNotFoundException;
 import org.apache.fineract.portfolio.paymentdetail.data.PaymentDetailData;
 import org.apache.fineract.portfolio.paymenttype.data.PaymentTypeData;
-import org.joda.time.LocalDate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -99,8 +99,8 @@ public class ClientTransactionReadPlatformServiceImpl implements ClientTransacti
             final int transactionTypeInt = JdbcSupport.getInteger(rs, "transactionType");
             final EnumOptionData transactionType = ClientEnumerations.clientTransactionType(transactionTypeInt);
 
-            final LocalDate date = JdbcSupport.getLocalDate(rs, "transactionDate");
-            final LocalDate submittedOnDate = JdbcSupport.getLocalDate(rs, "submittedOnDate");
+            final LocalDate date = JdbcSupport.getJavaLocalDate(rs, "transactionDate");
+            final LocalDate submittedOnDate = JdbcSupport.getJavaLocalDate(rs, "submittedOnDate");
             final BigDecimal amount = JdbcSupport.getBigDecimalDefaultToZeroIfNull(rs, "transactionAmount");
             final boolean reversed = rs.getBoolean("reversed");
 

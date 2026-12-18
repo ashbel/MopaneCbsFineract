@@ -20,6 +20,7 @@ package org.apache.fineract.portfolio.client.service;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -31,7 +32,6 @@ import org.apache.fineract.infrastructure.core.service.RoutingDataSource;
 import org.apache.fineract.infrastructure.security.service.PlatformSecurityContext;
 import org.apache.fineract.portfolio.address.data.AddressData;
 import org.apache.fineract.portfolio.client.data.ClientFamilyMembersData;
-import org.joda.time.LocalDate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
@@ -85,7 +85,7 @@ public class ClientFamilyMembersReadPlatformServiceImpl implements ClientFamilyM
 			final long maritalStatusId = rs.getLong("maritalStatusId");
 			final String gender = rs.getString("gender");
 			final long genderId = rs.getLong("genderId");
-			final LocalDate dateOfBirth = JdbcSupport.getLocalDate(rs, "dateOfBirth");
+			final LocalDate dateOfBirth = JdbcSupport.getJavaLocalDate(rs, "dateOfBirth");
 			final String profession = rs.getString("profession");
 			final long professionId = rs.getLong("professionId");
 					

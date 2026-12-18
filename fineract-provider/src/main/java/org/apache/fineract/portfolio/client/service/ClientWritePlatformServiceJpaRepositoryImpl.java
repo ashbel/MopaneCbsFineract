@@ -18,6 +18,8 @@
  */
 package org.apache.fineract.portfolio.client.service;
 
+import org.apache.fineract.infrastructure.core.service.UserDateFormat;
+import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -43,6 +45,7 @@ import org.apache.fineract.infrastructure.core.data.CommandProcessingResult;
 import org.apache.fineract.infrastructure.core.data.CommandProcessingResultBuilder;
 import org.apache.fineract.infrastructure.core.exception.PlatformDataIntegrityException;
 import org.apache.fineract.infrastructure.core.serialization.FromJsonHelper;
+import org.apache.fineract.infrastructure.core.service.DateUtils;
 import org.apache.fineract.infrastructure.dataqueries.data.EntityTables;
 import org.apache.fineract.infrastructure.dataqueries.data.StatusEnum;
 import org.apache.fineract.infrastructure.dataqueries.service.EntityDatatableChecksWritePlatformService;
@@ -85,9 +88,6 @@ import org.apache.fineract.portfolio.savings.domain.SavingsProductRepository;
 import org.apache.fineract.portfolio.savings.exception.SavingsProductNotFoundException;
 import org.apache.fineract.portfolio.savings.service.SavingsApplicationProcessWritePlatformService;
 import org.apache.fineract.useradministration.domain.AppUser;
-import org.joda.time.LocalDate;
-import org.joda.time.format.DateTimeFormat;
-import org.joda.time.format.DateTimeFormatter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -315,7 +315,7 @@ public class ClientWritePlatformServiceJpaRepositoryImpl implements ClientWriteP
             }
                         
             final Locale locale = command.extractLocale();
-            final DateTimeFormatter fmt = DateTimeFormat.forPattern(command.dateFormat()).withLocale(locale);
+            final UserDateFormat fmt = UserDateFormat.of(command.dateFormat(), locale);
             CommandProcessingResult result = openSavingsAccount(newClient, fmt);
             if (result.getSavingsId() != null) {
                 this.clientRepository.save(newClient);
@@ -380,7 +380,7 @@ public class ClientWritePlatformServiceJpaRepositoryImpl implements ClientWriteP
 		{
 			final String incorpNumber = this.fromApiJsonHelper.extractStringNamed(ClientApiConstants.incorpNumberParamName, clientNonPersonElement);
 	        final String remarks = this.fromApiJsonHelper.extractStringNamed(ClientApiConstants.remarksParamName, clientNonPersonElement);                
-	        final LocalDate incorpValidityTill = this.fromApiJsonHelper.extractLocalDateNamed(ClientApiConstants.incorpValidityTillParamName, clientNonPersonElement);
+	        final LocalDate incorpValidityTill = this.fromApiJsonHelper.extractJavaLocalDateNamed(ClientApiConstants.incorpValidityTillParamName, clientNonPersonElement);
 	        
 	    	//JsonCommand clientNonPersonCommand = JsonCommand.fromExistingCommand(command, command.arrayOfParameterNamed(ClientApiConstants.clientNonPersonDetailsParamName).getAsJsonObject());
 	    	CodeValue clientNonPersonConstitution = null;
@@ -579,8 +579,8 @@ public class ClientWritePlatformServiceJpaRepositoryImpl implements ClientWriteP
             final Client client = this.clientRepository.findOneWithNotFoundDetection(clientId, true);
             validateParentGroupRulesBeforeClientActivation(client);
             final Locale locale = command.extractLocale();
-            final DateTimeFormatter fmt = DateTimeFormat.forPattern(command.dateFormat()).withLocale(locale);
-            final LocalDate activationDate = command.localDateValueOfParameterNamed("activationDate");
+            final UserDateFormat fmt = UserDateFormat.of(command.dateFormat(), locale);
+            final LocalDate activationDate = command.javaLocalDateValueOfParameterNamed("activationDate");
 
             runEntityDatatableCheck(clientId);
 
@@ -604,7 +604,7 @@ public class ClientWritePlatformServiceJpaRepositoryImpl implements ClientWriteP
         }
     }
 
-    private CommandProcessingResult openSavingsAccount(final Client client, final DateTimeFormatter fmt) {
+    private CommandProcessingResult openSavingsAccount(final Client client, final UserDateFormat fmt) {
         CommandProcessingResult commandProcessingResult = CommandProcessingResult.empty();
         if (client.isActive() && client.savingsProductId() != null) {
             SavingsAccountDataDTO savingsAccountDataDTO = new SavingsAccountDataDTO(client, null, client.savingsProductId(),
@@ -699,7 +699,7 @@ public class ClientWritePlatformServiceJpaRepositoryImpl implements ClientWriteP
             this.fromApiJsonDeserializer.validateClose(command);
 
             final Client client = this.clientRepository.findOneWithNotFoundDetection(clientId);
-            final LocalDate closureDate = command.localDateValueOfParameterNamed(ClientApiConstants.closureDateParamName);
+            final LocalDate closureDate = command.javaLocalDateValueOfParameterNamed(ClientApiConstants.closureDateParamName);
             final Long closureReasonId = command.longValueOfParameterNamed(ClientApiConstants.closureReasonIdParamName);
 
             final CodeValue closureReason = this.codeValueRepository.findOneByCodeNameAndIdWithNotFoundDetection(
@@ -727,7 +727,7 @@ public class ClientWritePlatformServiceJpaRepositoryImpl implements ClientWriteP
                 if (loanStatus.isOpen() || loanStatus.isPendingApproval() || loanStatus.isAwaitingDisbursal()) {
                     final String errorMessage = "Client cannot be closed because of non-closed loans.";
                     throw new InvalidClientStateTransitionException("close", "loan.non-closed", errorMessage);
-                } else if (loanStatus.isClosed() && loan.getClosedOnDate().after(closureDate.toDate())) {
+                } else if (loanStatus.isClosed() && loan.getClosedOnDate().after(DateUtils.toDateAtStartOfDay(closureDate))) {
                     final String errorMessage = "The client closureDate cannot be before the loan closedOnDate.";
                     throw new InvalidClientStateTransitionException("close", "date.cannot.before.loan.closed.date", errorMessage,
                             closureDate, loan.getClosedOnDate());
@@ -745,7 +745,7 @@ public class ClientWritePlatformServiceJpaRepositoryImpl implements ClientWriteP
                 }
             }
 
-            client.close(currentUser, closureReason, closureDate.toDate());
+            client.close(currentUser, closureReason, DateUtils.toDateAtStartOfDay(closureDate));
             this.clientRepository.saveAndFlush(client);
             return new CommandProcessingResultBuilder() //
                     .withCommandId(command.commandId()) //
@@ -825,7 +825,7 @@ public class ClientWritePlatformServiceJpaRepositoryImpl implements ClientWriteP
         this.fromApiJsonDeserializer.validateRejection(command);
 
         final Client client = this.clientRepository.findOneWithNotFoundDetection(entityId);
-        final LocalDate rejectionDate = command.localDateValueOfParameterNamed(ClientApiConstants.rejectionDateParamName);
+        final LocalDate rejectionDate = command.javaLocalDateValueOfParameterNamed(ClientApiConstants.rejectionDateParamName);
         final Long rejectionReasonId = command.longValueOfParameterNamed(ClientApiConstants.rejectionReasonIdParamName);
 
         final CodeValue rejectionReason = this.codeValueRepository.findOneByCodeNameAndIdWithNotFoundDetection(
@@ -840,7 +840,7 @@ public class ClientWritePlatformServiceJpaRepositoryImpl implements ClientWriteP
             throw new InvalidClientStateTransitionException("rejection", "date.cannot.before.client.submitted.date", errorMessage,
                     rejectionDate, client.getSubmittedOnDate());
         }
-        client.reject(currentUser, rejectionReason, rejectionDate.toDate());
+        client.reject(currentUser, rejectionReason, DateUtils.toDateAtStartOfDay(rejectionDate));
         this.clientRepository.saveAndFlush(client);
         this.businessEventNotifierService.notifyBusinessEventWasExecuted(BUSINESS_EVENTS.CLIENTS_REJECT,
                 constructEntityMap(BUSINESS_ENTITY.CLIENT, client));
@@ -857,7 +857,7 @@ public class ClientWritePlatformServiceJpaRepositoryImpl implements ClientWriteP
         this.fromApiJsonDeserializer.validateWithdrawn(command);
 
         final Client client = this.clientRepository.findOneWithNotFoundDetection(entityId);
-        final LocalDate withdrawalDate = command.localDateValueOfParameterNamed(ClientApiConstants.withdrawalDateParamName);
+        final LocalDate withdrawalDate = command.javaLocalDateValueOfParameterNamed(ClientApiConstants.withdrawalDateParamName);
         final Long withdrawalReasonId = command.longValueOfParameterNamed(ClientApiConstants.withdrawalReasonIdParamName);
 
         final CodeValue withdrawalReason = this.codeValueRepository.findOneByCodeNameAndIdWithNotFoundDetection(
@@ -872,7 +872,7 @@ public class ClientWritePlatformServiceJpaRepositoryImpl implements ClientWriteP
             throw new InvalidClientStateTransitionException("withdrawal", "date.cannot.before.client.submitted.date", errorMessage,
                     withdrawalDate, client.getSubmittedOnDate());
         }
-        client.withdraw(currentUser, withdrawalReason, withdrawalDate.toDate());
+        client.withdraw(currentUser, withdrawalReason, DateUtils.toDateAtStartOfDay(withdrawalDate));
         this.clientRepository.saveAndFlush(client);
         return new CommandProcessingResultBuilder() //
                 .withCommandId(command.commandId()) //
@@ -887,7 +887,7 @@ public class ClientWritePlatformServiceJpaRepositoryImpl implements ClientWriteP
         this.fromApiJsonDeserializer.validateReactivate(command);
 
         final Client client = this.clientRepository.findOneWithNotFoundDetection(entityId);
-        final LocalDate reactivateDate = command.localDateValueOfParameterNamed(ClientApiConstants.reactivationDateParamName);
+        final LocalDate reactivateDate = command.javaLocalDateValueOfParameterNamed(ClientApiConstants.reactivationDateParamName);
 
         if (!client.isClosed()) {
             final String errorMessage = "only closed clients may be reactivated.";
@@ -897,7 +897,7 @@ public class ClientWritePlatformServiceJpaRepositoryImpl implements ClientWriteP
             throw new InvalidClientStateTransitionException("reactivation", "date.cannot.before.client.closed.date", errorMessage,
                     reactivateDate, client.getClosureDate());
         }
-        client.reActivate(currentUser, reactivateDate.toDate());
+        client.reActivate(currentUser, DateUtils.toDateAtStartOfDay(reactivateDate));
         this.clientRepository.saveAndFlush(client);
         return new CommandProcessingResultBuilder() //
                 .withCommandId(command.commandId()) //
@@ -913,7 +913,7 @@ public class ClientWritePlatformServiceJpaRepositoryImpl implements ClientWriteP
 
 		final Client client = this.clientRepository.findOneWithNotFoundDetection(entityId);
 		final LocalDate undoRejectDate = command
-				.localDateValueOfParameterNamed(ClientApiConstants.reopenedDateParamName);
+				.javaLocalDateValueOfParameterNamed(ClientApiConstants.reopenedDateParamName);
 
 		if (!client.isRejected()) {
 			final String errorMessage = "only rejected clients may be reactivated.";
@@ -924,7 +924,7 @@ public class ClientWritePlatformServiceJpaRepositoryImpl implements ClientWriteP
 					errorMessage, undoRejectDate, client.getRejectedDate());
 		}
 
-		client.reOpened(currentUser, undoRejectDate.toDate());
+		client.reOpened(currentUser, DateUtils.toDateAtStartOfDay(undoRejectDate));
 		this.clientRepository.saveAndFlush(client);
 
 		return new CommandProcessingResultBuilder() //
@@ -941,7 +941,7 @@ public class ClientWritePlatformServiceJpaRepositoryImpl implements ClientWriteP
 
 		final Client client = this.clientRepository.findOneWithNotFoundDetection(entityId);
 		final LocalDate undoWithdrawalDate = command
-				.localDateValueOfParameterNamed(ClientApiConstants.reopenedDateParamName);
+				.javaLocalDateValueOfParameterNamed(ClientApiConstants.reopenedDateParamName);
 
 		if (!client.isWithdrawn()) {
 			final String errorMessage = "only withdrawal clients may be reactivated.";
@@ -951,7 +951,7 @@ public class ClientWritePlatformServiceJpaRepositoryImpl implements ClientWriteP
 			throw new InvalidClientStateTransitionException("reopened", "date.cannot.before.client.withdrawal.date",
 					errorMessage, undoWithdrawalDate, client.getWithdrawalDate());
 		}
-		client.reOpened(currentUser, undoWithdrawalDate.toDate());
+		client.reOpened(currentUser, DateUtils.toDateAtStartOfDay(undoWithdrawalDate));
 		this.clientRepository.saveAndFlush(client);
 
 		return new CommandProcessingResultBuilder() //

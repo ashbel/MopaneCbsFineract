@@ -18,6 +18,8 @@
  */
 package org.apache.fineract.portfolio.client.domain;
 
+import org.apache.fineract.infrastructure.core.service.UserDateFormat;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashSet;
@@ -56,8 +58,6 @@ import org.apache.fineract.organisation.staff.domain.Staff;
 import org.apache.fineract.portfolio.client.api.ClientApiConstants;
 import org.apache.fineract.portfolio.group.domain.Group;
 import org.apache.fineract.useradministration.domain.AppUser;
-import org.joda.time.LocalDate;
-import org.joda.time.format.DateTimeFormatter;
 
 @Entity
 @Table(name = "m_client", uniqueConstraints = { @UniqueConstraint(columnNames = { "account_no" }, name = "account_no_UNIQUE"), //
@@ -252,7 +252,7 @@ public final class Client extends AbstractPersistableCustom<Long> {
 		final boolean isStaff = command.booleanPrimitiveValueOfParameterNamed(ClientApiConstants.isStaffParamName);
         final boolean notifyViaWhatsApp = command.booleanPrimitiveValueOfParameterNamed(ClientApiConstants.notifyViaWhatsAppParamName);
 
-        final LocalDate dataOfBirth = command.localDateValueOfParameterNamed(ClientApiConstants.dateOfBirthParamName);
+        final LocalDate dataOfBirth = command.javaLocalDateValueOfParameterNamed(ClientApiConstants.dateOfBirthParamName);
 
         ClientStatus status = ClientStatus.PENDING;
         boolean active = false;
@@ -264,16 +264,16 @@ public final class Client extends AbstractPersistableCustom<Long> {
         LocalDate officeJoiningDate = null;
         if (active) {
             status = ClientStatus.ACTIVE;
-            activationDate = command.localDateValueOfParameterNamed(ClientApiConstants.activationDateParamName);
+            activationDate = command.javaLocalDateValueOfParameterNamed(ClientApiConstants.activationDateParamName);
             officeJoiningDate = activationDate;
         }
 
-        LocalDate submittedOnDate = DateUtils.getLocalDateOfTenant();
+        LocalDate submittedOnDate = DateUtils.getJavaLocalDateOfTenant();
         if (active && submittedOnDate.isAfter(activationDate)) {
             submittedOnDate = activationDate;
         }
         if (command.hasParameter(ClientApiConstants.submittedOnDateParamName)) {
-            submittedOnDate = command.localDateValueOfParameterNamed(ClientApiConstants.submittedOnDateParamName);
+            submittedOnDate = command.javaLocalDateValueOfParameterNamed(ClientApiConstants.submittedOnDateParamName);
         }
         final Long savingsAccountId = null;
         return new Client(currentUser, status, clientOffice, clientParentGroup, accountNo, firstname, middlename, lastname, fullname,
@@ -299,7 +299,7 @@ public final class Client extends AbstractPersistableCustom<Long> {
             this.accountNumber = accountNo;
         }
 
-        this.submittedOnDate = submittedOnDate.toDate();
+        this.submittedOnDate = DateUtils.toDateAtStartOfDay(submittedOnDate);
         this.submittedBy = currentUser;
 
         this.status = status.getValue();
@@ -323,11 +323,11 @@ public final class Client extends AbstractPersistableCustom<Long> {
         }
 
         if (activationDate != null) {
-            this.activationDate = activationDate.toDateTimeAtStartOfDay().toDate();
+            this.activationDate = DateUtils.toDateAtStartOfDay(activationDate);
             this.activatedBy = currentUser;
         }
         if (officeJoiningDate != null) {
-            this.officeJoiningDate = officeJoiningDate.toDateTimeAtStartOfDay().toDate();
+            this.officeJoiningDate = DateUtils.toDateAtStartOfDay(officeJoiningDate);
         }
         if (StringUtils.isNotBlank(firstname)) {
             this.firstname = firstname.trim();
@@ -366,7 +366,7 @@ public final class Client extends AbstractPersistableCustom<Long> {
             this.gender = gender;
         }
         if (dateOfBirth != null) {
-            this.dateOfBirth = dateOfBirth.toDateTimeAtStartOfDay().toDate();
+            this.dateOfBirth = DateUtils.toDateAtStartOfDay(dateOfBirth);
         }
         this.clientType = clientType;
         this.clientClassification = clientClassification;
@@ -418,12 +418,12 @@ public final class Client extends AbstractPersistableCustom<Long> {
         this.accountNumberRequiresAutoGeneration = false;
     }
 
-    public void activate(final AppUser currentUser, final DateTimeFormatter formatter, final LocalDate activationLocalDate) {
+    public void activate(final AppUser currentUser, final UserDateFormat formatter, final LocalDate activationLocalDate) {
 
         if (isActive()) {
             final String defaultUserMessage = "Cannot activate client. Client is already active.";
             final ApiParameterError error = ApiParameterError.parameterError("error.msg.clients.already.active", defaultUserMessage,
-                    ClientApiConstants.activationDateParamName, activationLocalDate.toString(formatter));
+                    ClientApiConstants.activationDateParamName, formatter.format(activationLocalDate));
 
             final List<ApiParameterError> dataValidationErrors = new ArrayList<>();
             dataValidationErrors.add(error);
@@ -431,7 +431,7 @@ public final class Client extends AbstractPersistableCustom<Long> {
             throw new PlatformApiDataValidationException(dataValidationErrors);
         }
 
-        this.activationDate = activationLocalDate.toDate();
+        this.activationDate = DateUtils.toDateAtStartOfDay(activationLocalDate);
         this.activatedBy = currentUser;
         this.officeJoiningDate = this.activationDate;
         this.status = ClientStatus.ACTIVE.getValue();
@@ -477,7 +477,7 @@ public final class Client extends AbstractPersistableCustom<Long> {
     }
 
     private boolean isDateInTheFuture(final LocalDate localDate) {
-        return localDate.isAfter(DateUtils.getLocalDateOfTenant());
+        return localDate.isAfter(DateUtils.getJavaLocalDateOfTenant());
     }
     
     public boolean isRejected() {
@@ -615,35 +615,35 @@ public final class Client extends AbstractPersistableCustom<Long> {
         final String dateFormatAsInput = command.dateFormat();
         final String localeAsInput = command.locale();
 
-        if (command.isChangeInLocalDateParameterNamed(ClientApiConstants.activationDateParamName, getActivationLocalDate())) {
+        if (command.isChangeInJavaLocalDateParameterNamed(ClientApiConstants.activationDateParamName, getActivationLocalDate())) {
             final String valueAsInput = command.stringValueOfParameterNamed(ClientApiConstants.activationDateParamName);
             actualChanges.put(ClientApiConstants.activationDateParamName, valueAsInput);
             actualChanges.put(ClientApiConstants.dateFormatParamName, dateFormatAsInput);
             actualChanges.put(ClientApiConstants.localeParamName, localeAsInput);
 
-            final LocalDate newValue = command.localDateValueOfParameterNamed(ClientApiConstants.activationDateParamName);
-            this.activationDate = newValue.toDate();
+            final LocalDate newValue = command.javaLocalDateValueOfParameterNamed(ClientApiConstants.activationDateParamName);
+            this.activationDate = DateUtils.toDateAtStartOfDay(newValue);
             this.officeJoiningDate = this.activationDate;
         }
 
-        if (command.isChangeInLocalDateParameterNamed(ClientApiConstants.dateOfBirthParamName, dateOfBirthLocalDate())) {
+        if (command.isChangeInJavaLocalDateParameterNamed(ClientApiConstants.dateOfBirthParamName, dateOfBirthLocalDate())) {
             final String valueAsInput = command.stringValueOfParameterNamed(ClientApiConstants.dateOfBirthParamName);
             actualChanges.put(ClientApiConstants.dateOfBirthParamName, valueAsInput);
             actualChanges.put(ClientApiConstants.dateFormatParamName, dateFormatAsInput);
             actualChanges.put(ClientApiConstants.localeParamName, localeAsInput);
 
-            final LocalDate newValue = command.localDateValueOfParameterNamed(ClientApiConstants.dateOfBirthParamName);
-            this.dateOfBirth = newValue.toDate();
+            final LocalDate newValue = command.javaLocalDateValueOfParameterNamed(ClientApiConstants.dateOfBirthParamName);
+            this.dateOfBirth = DateUtils.toDateAtStartOfDay(newValue);
         }
 
-        if (command.isChangeInLocalDateParameterNamed(ClientApiConstants.submittedOnDateParamName, getSubmittedOnDate())) {
+        if (command.isChangeInJavaLocalDateParameterNamed(ClientApiConstants.submittedOnDateParamName, getSubmittedOnDate())) {
             final String valueAsInput = command.stringValueOfParameterNamed(ClientApiConstants.submittedOnDateParamName);
             actualChanges.put(ClientApiConstants.submittedOnDateParamName, valueAsInput);
             actualChanges.put(ClientApiConstants.dateFormatParamName, dateFormatAsInput);
             actualChanges.put(ClientApiConstants.localeParamName, localeAsInput);
 
-            final LocalDate newValue = command.localDateValueOfParameterNamed(ClientApiConstants.submittedOnDateParamName);
-            this.submittedOnDate = newValue.toDate();
+            final LocalDate newValue = command.javaLocalDateValueOfParameterNamed(ClientApiConstants.submittedOnDateParamName);
+            this.submittedOnDate = DateUtils.toDateAtStartOfDay(newValue);
         }
 
         validateUpdate();
@@ -718,7 +718,7 @@ public final class Client extends AbstractPersistableCustom<Long> {
         }
 
         if (getActivationLocalDate() != null) {
-            if (this.office.isOpeningDateAfter(DateUtils.toJavaLocalDate(getActivationLocalDate()))) {
+            if (this.office.isOpeningDateAfter(getActivationLocalDate())) {
                 final String defaultUserMessage = "Client activation date cannot be a date before the office opening date.";
                 final ApiParameterError error = ApiParameterError.parameterError(
                         "error.msg.clients.activationDate.cannot.be.before.office.activation.date", defaultUserMessage,
@@ -760,14 +760,19 @@ public final class Client extends AbstractPersistableCustom<Long> {
         this.displayName = nameBuilder.toString();
     }
 
+    /** A date not set reads as today, as Joda's {@code new LocalDate(null)} did; today is the tenant's. */
+    private static LocalDate dateOrToday(final Date date) {
+        return date == null ? DateUtils.getJavaLocalDateOfTenant() : DateUtils.toJavaLocalDate(date);
+    }
+
     public LocalDate getSubmittedOnDate() {
-        return (LocalDate) ObjectUtils.defaultIfNull(new LocalDate(this.submittedOnDate), null);
+        return dateOrToday(this.submittedOnDate);
     }
 
     public LocalDate getActivationLocalDate() {
         LocalDate activationLocalDate = null;
         if (this.activationDate != null) {
-            activationLocalDate = LocalDate.fromDateFields(this.activationDate);
+            activationLocalDate = DateUtils.toJavaLocalDate(this.activationDate);
         }
         return activationLocalDate;
     }
@@ -775,7 +780,7 @@ public final class Client extends AbstractPersistableCustom<Long> {
     public LocalDate getOfficeJoiningLocalDate() {
         LocalDate officeJoiningLocalDate = null;
         if (this.officeJoiningDate != null) {
-            officeJoiningLocalDate = LocalDate.fromDateFields(this.officeJoiningDate);
+            officeJoiningLocalDate = DateUtils.toJavaLocalDate(this.officeJoiningDate);
         }
         return officeJoiningLocalDate;
     }
@@ -973,17 +978,17 @@ public final class Client extends AbstractPersistableCustom<Long> {
     }
 
     public LocalDate getClosureDate() {
-        return (LocalDate) ObjectUtils.defaultIfNull(new LocalDate(this.closureDate), null);
+        return dateOrToday(this.closureDate);
     }
     public LocalDate getRejectedDate() {
-        return (LocalDate) ObjectUtils.defaultIfNull(new LocalDate(this.rejectionDate), null);
+        return dateOrToday(this.rejectionDate);
     }
     public LocalDate getWithdrawalDate() {
-        return (LocalDate) ObjectUtils.defaultIfNull(new LocalDate(this.withdrawalDate), null);
+        return dateOrToday(this.withdrawalDate);
 	}
 
 	public LocalDate getReopenedDate() {
-		return this.reopenedDate == null ? null : new LocalDate(this.reopenedDate);
+		return this.reopenedDate == null ? null : DateUtils.toJavaLocalDate(this.reopenedDate);
 	}
 
 	public CodeValue gender() {
@@ -1017,7 +1022,7 @@ public final class Client extends AbstractPersistableCustom<Long> {
     public LocalDate dateOfBirthLocalDate() {
         LocalDate dateOfBirth = null;
         if (this.dateOfBirth != null) {
-            dateOfBirth = LocalDate.fromDateFields(this.dateOfBirth);
+            dateOfBirth = DateUtils.toJavaLocalDate(this.dateOfBirth);
         }
         return dateOfBirth;
     }

@@ -20,6 +20,7 @@ package org.apache.fineract.portfolio.client.service;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -63,7 +64,6 @@ import org.apache.fineract.portfolio.group.data.GroupGeneralData;
 import org.apache.fineract.portfolio.savings.data.SavingsProductData;
 import org.apache.fineract.portfolio.savings.service.SavingsProductReadPlatformService;
 import org.apache.fineract.useradministration.domain.AppUser;
-import org.joda.time.LocalDate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -168,7 +168,7 @@ public class ClientReadPlatformServiceImpl implements ClientReadPlatformService 
         final List<DatatableData> datatableTemplates = this.entityDatatableChecksReadService
                 .retrieveTemplates(StatusEnum.CREATE.getCode().longValue(), EntityTables.CLIENT.getName(), null);
 
-        return ClientData.template(defaultOfficeId, DateUtils.getLocalDateOfTenant(), offices, staffOptions, null, genderOptions, savingsProductDatas,
+        return ClientData.template(defaultOfficeId, DateUtils.getJavaLocalDateOfTenant(), offices, staffOptions, null, genderOptions, savingsProductDatas,
                 clientTypeOptions, clientClassificationOptions, clientNonPersonConstitutionOptions, clientNonPersonMainBusinessLineOptions,
                 clientLegalFormOptions,familyMemberOptions,address,isAddressEnabled, datatableTemplates);
     }
@@ -459,7 +459,7 @@ public class ClientReadPlatformServiceImpl implements ClientReadPlatformService 
 			final boolean isStaff = rs.getBoolean("isStaff");
             final boolean notifyViaWhatsApp = rs.getBoolean("notifyViaWhatsApp");
 			final String emailAddress = rs.getString("emailAddress");
-            final LocalDate dateOfBirth = JdbcSupport.getLocalDate(rs, "dateOfBirth");
+            final LocalDate dateOfBirth = JdbcSupport.getJavaLocalDate(rs, "dateOfBirth");
             final Long genderId = JdbcSupport.getLong(rs, "genderId");
             final String genderValue = rs.getString("genderValue");
             final CodeValueData gender = CodeValueData.instance(genderId, genderValue);
@@ -472,7 +472,7 @@ public class ClientReadPlatformServiceImpl implements ClientReadPlatformService 
             final String classificationValue = rs.getString("classificationValue");
             final CodeValueData classification = CodeValueData.instance(classificationId, classificationValue);
 
-            final LocalDate activationDate = JdbcSupport.getLocalDate(rs, "activationDate");
+            final LocalDate activationDate = JdbcSupport.getJavaLocalDate(rs, "activationDate");
             final Long imageId = JdbcSupport.getLong(rs, "imageId");
             final Long staffId = JdbcSupport.getLong(rs, "staffId");
             final String staffName = rs.getString("staffName");
@@ -482,12 +482,12 @@ public class ClientReadPlatformServiceImpl implements ClientReadPlatformService 
 
             final Long savingsAccountId = JdbcSupport.getLong(rs, "savingsAccountId");
 
-            final LocalDate closedOnDate = JdbcSupport.getLocalDate(rs, "closedOnDate");
+            final LocalDate closedOnDate = JdbcSupport.getJavaLocalDate(rs, "closedOnDate");
             final String closedByUsername = rs.getString("closedByUsername");
             final String closedByFirstname = rs.getString("closedByFirstname");
             final String closedByLastname = rs.getString("closedByLastname");
 
-            final LocalDate submittedOnDate = JdbcSupport.getLocalDate(rs, "submittedOnDate");
+            final LocalDate submittedOnDate = JdbcSupport.getJavaLocalDate(rs, "submittedOnDate");
             final String submittedByUsername = rs.getString("submittedByUsername");
             final String submittedByFirstname = rs.getString("submittedByFirstname");
             final String submittedByLastname = rs.getString("submittedByLastname");
@@ -505,7 +505,7 @@ public class ClientReadPlatformServiceImpl implements ClientReadPlatformService 
             final String constitutionValue = rs.getString("constitutionValue");
             final CodeValueData constitution = CodeValueData.instance(constitutionId, constitutionValue);
             final String incorpNo = rs.getString("incorpNo");
-            final LocalDate incorpValidityTill = JdbcSupport.getLocalDate(rs, "incorpValidityTill");
+            final LocalDate incorpValidityTill = JdbcSupport.getJavaLocalDate(rs, "incorpValidityTill");
             final Long mainBusinessLineId = JdbcSupport.getLong(rs, "mainBusinessLineId");            
             final String mainBusinessLineValue = rs.getString("mainBusinessLineValue");
             final CodeValueData mainBusinessLine = CodeValueData.instance(mainBusinessLineId, mainBusinessLineValue);
@@ -646,7 +646,7 @@ public class ClientReadPlatformServiceImpl implements ClientReadPlatformService 
 			final boolean isStaff = rs.getBoolean("isStaff");
             final boolean notifyViaWhatsApp = rs.getBoolean("notifyViaWhatsApp");
 			final String emailAddress = rs.getString("emailAddress");
-            final LocalDate dateOfBirth = JdbcSupport.getLocalDate(rs, "dateOfBirth");
+            final LocalDate dateOfBirth = JdbcSupport.getJavaLocalDate(rs, "dateOfBirth");
             final Long genderId = JdbcSupport.getLong(rs, "genderId");
             final String genderValue = rs.getString("genderValue");
             final CodeValueData gender = CodeValueData.instance(genderId, genderValue);
@@ -659,7 +659,7 @@ public class ClientReadPlatformServiceImpl implements ClientReadPlatformService 
             final String classificationValue = rs.getString("classificationValue");
             final CodeValueData classification = CodeValueData.instance(classificationId, classificationValue);
 
-            final LocalDate activationDate = JdbcSupport.getLocalDate(rs, "activationDate");
+            final LocalDate activationDate = JdbcSupport.getJavaLocalDate(rs, "activationDate");
             final Long imageId = JdbcSupport.getLong(rs, "imageId");
             final Long staffId = JdbcSupport.getLong(rs, "staffId");
             final String staffName = rs.getString("staffName");
@@ -668,12 +668,12 @@ public class ClientReadPlatformServiceImpl implements ClientReadPlatformService 
             final String savingsProductName = rs.getString("savingsProductName");
             final Long savingsAccountId = JdbcSupport.getLong(rs, "savingsAccountId");
 
-            final LocalDate closedOnDate = JdbcSupport.getLocalDate(rs, "closedOnDate");
+            final LocalDate closedOnDate = JdbcSupport.getJavaLocalDate(rs, "closedOnDate");
             final String closedByUsername = rs.getString("closedByUsername");
             final String closedByFirstname = rs.getString("closedByFirstname");
             final String closedByLastname = rs.getString("closedByLastname");
 
-            final LocalDate submittedOnDate = JdbcSupport.getLocalDate(rs, "submittedOnDate");
+            final LocalDate submittedOnDate = JdbcSupport.getJavaLocalDate(rs, "submittedOnDate");
             final String submittedByUsername = rs.getString("submittedByUsername");
             final String submittedByFirstname = rs.getString("submittedByFirstname");
             final String submittedByLastname = rs.getString("submittedByLastname");
@@ -691,7 +691,7 @@ public class ClientReadPlatformServiceImpl implements ClientReadPlatformService 
             final String constitutionValue = rs.getString("constitutionValue");
             final CodeValueData constitution = CodeValueData.instance(constitutionId, constitutionValue);
             final String incorpNo = rs.getString("incorpNo");
-            final LocalDate incorpValidityTill = JdbcSupport.getLocalDate(rs, "incorpValidityTill");
+            final LocalDate incorpValidityTill = JdbcSupport.getJavaLocalDate(rs, "incorpValidityTill");
             final Long mainBusinessLineId = JdbcSupport.getLong(rs, "mainBusinessLineId");            
             final String mainBusinessLineValue = rs.getString("mainBusinessLineValue");
             final CodeValueData mainBusinessLine = CodeValueData.instance(mainBusinessLineId, mainBusinessLineValue);

@@ -18,6 +18,7 @@
  */
 package org.apache.fineract.infrastructure.bulkimport.importhandler.client;
 
+import org.apache.fineract.infrastructure.core.service.DateUtils;
 import com.google.gson.GsonBuilder;
 import org.apache.fineract.commands.domain.CommandWrapper;
 import org.apache.fineract.commands.service.CommandWrapperBuilder;
@@ -155,8 +156,8 @@ public class ClientPersonImportHandler implements ImportHandler {
              addressDataObj = new AddressData(addressTypeId, street, addressLine1, addressLine2, addressLine3,
                     city, postalCode, isActiveAddress, stateProvinceId, countryId);
         }
-        return ClientData.importClientPersonInstance(legalFormId,row.getRowNum(),firstName,lastName,middleName,submittedOn,activationDate,active,externalId,
-                officeId,staffId,mobileNo,dob,clientTypeId,genderId,clientClassicationId,isStaff,addressDataObj,locale,dateFormat);
+        return ClientData.importClientPersonInstance(legalFormId,row.getRowNum(),firstName,lastName,middleName,DateUtils.toJavaLocalDate(submittedOn),
+                DateUtils.toJavaLocalDate(activationDate),active,externalId,officeId,staffId,mobileNo,DateUtils.toJavaLocalDate(dob),clientTypeId,genderId,clientClassicationId,isStaff,addressDataObj,locale,dateFormat);
 
         }
 
