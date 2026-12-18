@@ -109,8 +109,7 @@ public class DeviceRegistrationWritePlatformServiceImpl implements
 				.findOneWithNotFoundDetection(clientId);
 		deviceRegistration.setClient(client);
 		deviceRegistration.setRegistrationId(registrationId);
-		deviceRegistration.setUpdatedOnDate(DateUtils
-				.getLocalDateTimeOfTenant().toDate());
+		deviceRegistration.setUpdatedOnDate(DateUtils.toDate(DateUtils.getJavaLocalDateTimeOfTenant()));
 		return deviceRegistration;
 	}
 

@@ -80,7 +80,7 @@ public class StaffMobileDevice extends AbstractPersistableCustom<Long> {
 
     private StaffMobileDevice(final Long appUserId, final Long staffId, final String deviceUid, final String platform, final String model,
             final String appVersion, final String fcmToken, final String status) {
-        final Date now = DateUtils.getLocalDateTimeOfTenant().toDate();
+        final Date now = DateUtils.toDate(DateUtils.getJavaLocalDateTimeOfTenant());
         this.appUserId = appUserId;
         this.staffId = staffId;
         this.deviceUid = deviceUid;
@@ -103,7 +103,7 @@ public class StaffMobileDevice extends AbstractPersistableCustom<Long> {
     }
 
     public void activate(final String fcmToken, final String platform, final String model, final String appVersion, final Long staffId) {
-        final Date now = DateUtils.getLocalDateTimeOfTenant().toDate();
+        final Date now = DateUtils.toDate(DateUtils.getJavaLocalDateTimeOfTenant());
         this.fcmToken = fcmToken;
         this.platform = platform;
         this.model = model;
@@ -116,27 +116,27 @@ public class StaffMobileDevice extends AbstractPersistableCustom<Long> {
     }
 
     public void updateFcmToken(final String fcmToken) {
-        final Date now = DateUtils.getLocalDateTimeOfTenant().toDate();
+        final Date now = DateUtils.toDate(DateUtils.getJavaLocalDateTimeOfTenant());
         this.fcmToken = fcmToken;
         this.lastSeenOnUtc = now;
         this.updatedOnUtc = now;
     }
 
     public void touchLastSeen() {
-        final Date now = DateUtils.getLocalDateTimeOfTenant().toDate();
+        final Date now = DateUtils.toDate(DateUtils.getJavaLocalDateTimeOfTenant());
         this.lastSeenOnUtc = now;
         this.updatedOnUtc = now;
     }
 
     public void revoke() {
-        final Date now = DateUtils.getLocalDateTimeOfTenant().toDate();
+        final Date now = DateUtils.toDate(DateUtils.getJavaLocalDateTimeOfTenant());
         this.status = StaffMobileDeviceStatus.REVOKED;
         this.fcmToken = null;
         this.updatedOnUtc = now;
     }
 
     public void clearInvalidToken() {
-        final Date now = DateUtils.getLocalDateTimeOfTenant().toDate();
+        final Date now = DateUtils.toDate(DateUtils.getJavaLocalDateTimeOfTenant());
         this.fcmToken = null;
         this.updatedOnUtc = now;
     }

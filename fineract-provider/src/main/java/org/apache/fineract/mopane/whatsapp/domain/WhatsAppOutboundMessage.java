@@ -120,13 +120,13 @@ public class WhatsAppOutboundMessage extends AbstractPersistableCustom<Long> {
         this.templateLanguage = templateLanguage;
         this.payloadJson = payloadJson;
         this.statusEnum = WhatsAppMessageStatusType.PENDING.getValue();
-        this.submittedOnDate = DateUtils.getLocalDateTimeOfTenant().toDate();
+        this.submittedOnDate = DateUtils.toDate(DateUtils.getJavaLocalDateTimeOfTenant());
     }
 
     public void markSent(final String wamid) {
         this.wamid = wamid;
         this.statusEnum = WhatsAppMessageStatusType.SENT.getValue();
-        this.sentOnDate = DateUtils.getLocalDateTimeOfTenant().toDate();
+        this.sentOnDate = DateUtils.toDate(DateUtils.getJavaLocalDateTimeOfTenant());
         this.errorCode = null;
         this.errorMessage = null;
     }
@@ -151,7 +151,7 @@ public class WhatsAppOutboundMessage extends AbstractPersistableCustom<Long> {
         }
         this.statusEnum = status.getValue();
         if (status == WhatsAppMessageStatusType.DELIVERED || status == WhatsAppMessageStatusType.READ) {
-            this.deliveredOnDate = DateUtils.getLocalDateTimeOfTenant().toDate();
+            this.deliveredOnDate = DateUtils.toDate(DateUtils.getJavaLocalDateTimeOfTenant());
         }
         if (status == WhatsAppMessageStatusType.FAILED) {
             markFailed(errorCode, errorMessage);

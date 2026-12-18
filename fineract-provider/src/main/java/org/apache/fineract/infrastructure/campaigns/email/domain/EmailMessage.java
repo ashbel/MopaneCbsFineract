@@ -100,7 +100,7 @@ public class EmailMessage extends AbstractPersistableCustom<Long> {
         this.emailSubject = emailSubject;
         this.message = message;
         this.campaignName = campaignName;
-        this.submittedOnDate = DateUtils.getLocalDateOfTenant().toDate();
+        this.submittedOnDate = DateUtils.toDateAtStartOfDay(DateUtils.getJavaLocalDateOfTenant());
     }
 
     public Map<String, Object> update(final JsonCommand command) {

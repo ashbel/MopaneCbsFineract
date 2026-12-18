@@ -67,7 +67,7 @@ public class StaffLocationPing extends AbstractPersistableCustom<Long> {
         this.longitude = longitude;
         this.accuracyMeters = accuracyMeters;
         this.recordedOnUtc = recordedOnUtc;
-        this.receivedOnUtc = DateUtils.getLocalDateTimeOfTenant().toDate();
+        this.receivedOnUtc = DateUtils.toDate(DateUtils.getJavaLocalDateTimeOfTenant());
     }
 
     public static StaffLocationPing create(final Long deviceId, final Long appUserId, final BigDecimal latitude,

@@ -18,6 +18,8 @@
  */
 package org.apache.fineract.portfolio.address.domain;
 
+import org.apache.fineract.infrastructure.core.service.DateUtils;
+import java.time.LocalDate;
 import java.math.BigDecimal;
 import java.util.Date;
 import java.util.Locale;
@@ -35,9 +37,6 @@ import org.apache.fineract.infrastructure.codes.domain.CodeValue;
 import org.apache.fineract.infrastructure.core.api.JsonCommand;
 import org.apache.fineract.infrastructure.core.domain.AbstractPersistableCustom;
 import org.apache.fineract.portfolio.client.domain.ClientAddress;
-import org.joda.time.LocalDate;
-import org.joda.time.format.DateTimeFormat;
-import org.joda.time.format.DateTimeFormatter;
 
 import com.google.gson.JsonObject;
 
@@ -126,12 +125,12 @@ public class Address extends AbstractPersistableCustom<Long> {
 		//this.updatedOn = updatedOn;
 		
 		 if (createdOn != null) {
-	            this.createdOn = createdOn.toDate();
+	            this.createdOn = DateUtils.toDateAtStartOfDay(createdOn);
 	            		
 	        }
 
 	        if (updatedOn != null) {
-	            this.updatedOn = updatedOn.toDate();
+	            this.updatedOn = DateUtils.toDateAtStartOfDay(updatedOn);
 	        }
 
 	}
@@ -164,11 +163,11 @@ public class Address extends AbstractPersistableCustom<Long> {
 
 		final String createdBy = command.stringValueOfParameterNamed("createdBy");
 
-		final LocalDate createdOn = command.localDateValueOfParameterNamed("createdOn");
+		final LocalDate createdOn = command.javaLocalDateValueOfParameterNamed("createdOn");
 
 		final String updatedBy = command.stringValueOfParameterNamed("updatedBy");
 
-		final LocalDate updatedOn = command.localDateValueOfParameterNamed("updatedOn");
+		final LocalDate updatedOn = command.javaLocalDateValueOfParameterNamed("updatedOn");
 		
 		
 
@@ -236,8 +235,7 @@ public class Address extends AbstractPersistableCustom<Long> {
 		}
 		if (jsonObject.has("createdOn")) {
 			String createdOn = jsonObject.get("createdOn").getAsString();
-			DateTimeFormatter formatter = DateTimeFormat.forPattern("yyyy-MM-dd");
-			createdOnDate = LocalDate.parse(createdOn, formatter);
+			createdOnDate = DateUtils.parseJavaLocalDate(createdOn, "yyyy-MM-dd", Locale.ENGLISH);
 
 		}
 		if (jsonObject.has("updatedBy")) {
@@ -245,8 +243,7 @@ public class Address extends AbstractPersistableCustom<Long> {
 		}
 		if (jsonObject.has("updatedOn")) {
 			String updatedOn = jsonObject.get("updatedOn").getAsString();
-			DateTimeFormatter formatter = DateTimeFormat.forPattern("yyyy-MM-dd");
-			updatedOnDate = LocalDate.parse(updatedOn, formatter);
+			updatedOnDate = DateUtils.parseJavaLocalDate(updatedOn, "yyyy-MM-dd", Locale.ENGLISH);
 		}
 
 		return new Address(street, addressLine1, addressLine2, addressLine3, townVillage, city, countyDistrict,
@@ -371,7 +368,7 @@ public class Address extends AbstractPersistableCustom<Long> {
 	}
 
 	public void setCreatedOn(LocalDate createdOn) {
-		this.createdOn = createdOn.toDate();
+		this.createdOn = DateUtils.toDateAtStartOfDay(createdOn);
 	}
 
 	public String getUpdatedBy() {
@@ -387,7 +384,7 @@ public class Address extends AbstractPersistableCustom<Long> {
 	}
 
 	public void setUpdatedOn(LocalDate updatedOn) {
-		this.updatedOn = updatedOn.toDate();;
+		this.updatedOn = DateUtils.toDateAtStartOfDay(updatedOn);
 	}
 
 }

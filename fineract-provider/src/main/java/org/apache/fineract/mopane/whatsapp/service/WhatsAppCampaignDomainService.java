@@ -18,6 +18,8 @@
  */
 package org.apache.fineract.mopane.whatsapp.service;
 
+import org.apache.fineract.infrastructure.core.service.DateUtils;
+import java.util.Locale;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -39,8 +41,6 @@ import org.apache.fineract.portfolio.loanaccount.domain.Loan;
 import org.apache.fineract.portfolio.loanaccount.domain.LoanTransaction;
 import org.apache.fineract.portfolio.savings.domain.SavingsAccount;
 import org.apache.fineract.portfolio.savings.domain.SavingsAccountTransaction;
-import org.joda.time.format.DateTimeFormat;
-import org.joda.time.format.DateTimeFormatter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -171,11 +171,11 @@ public class WhatsAppCampaignDomainService {
             if (entity instanceof LoanTransaction) {
                 final LoanTransaction transaction = (LoanTransaction) entity;
                 final Loan loan = transaction.getLoan();
-                final DateTimeFormatter dateFormatter = DateTimeFormat.forPattern("MMM:d:yyyy");
                 final Map<String, Object> extra = new HashMap<>();
                 extra.put("repaymentAmount", String.valueOf(transaction.getAmount(loan.getCurrency()).getAmount()));
                 extra.put("LoanOutstanding", String.valueOf(transaction.getOutstandingLoanBalance()));
-                extra.put("RepaymentDate", transaction.getCreatedDateTime().toLocalDate().toString(dateFormatter));
+                extra.put("RepaymentDate", DateUtils.formatJavaLocalDate(DateUtils.toJavaLocalDateTime(transaction.getCreatedDateTime()).toLocalDate(), "MMM:d:yyyy",
+                        Locale.getDefault()));
                 notifyLoanClients(loan, WhatsAppConstants.TYPE_LOAN_REPAYMENT, extra);
             }
         }
@@ -242,7 +242,7 @@ public class WhatsAppCampaignDomainService {
                 extra.put("depositAmount", String.valueOf(transaction.getAmount(savingsAccount.getCurrency()).getAmount()));
                 extra.put("withdrawAmount", String.valueOf(transaction.getAmount(savingsAccount.getCurrency()).getAmount()));
                 extra.put("balance", String.valueOf(savingsAccount.getWithdrawableBalance()));
-                extra.put("transactionDate", String.valueOf(transaction.getTransactionLocalDate()));
+                extra.put("transactionDate", String.valueOf(DateUtils.toJavaLocalDate(transaction.getTransactionLocalDate())));
                 final String typeCode = this.deposit ? WhatsAppConstants.TYPE_SAVINGS_DEPOSIT : WhatsAppConstants.TYPE_SAVINGS_WITHDRAWAL;
                 notifySavingsAccount(savingsAccount, typeCode, extra);
             }

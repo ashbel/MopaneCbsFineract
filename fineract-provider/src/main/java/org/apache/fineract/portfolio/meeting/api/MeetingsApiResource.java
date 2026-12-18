@@ -131,7 +131,7 @@ public class MeetingsApiResource {
             final boolean withHistory = true;
             // the calendar's own dates, passed on as the calendar service gives them; no recent eligible meeting date
             calendarData = CalendarData.withRecurringDates(calendarData,
-                    this.calendarReadPlatformService.generateRecurringDates(calendarData, withHistory, DateUtils.getLocalDateOfTenant()),
+                    this.calendarReadPlatformService.generateRecurringDates(calendarData, withHistory, DateUtils.getLocalDateOfTenant()), // Joda boundary: calendars
                     this.calendarReadPlatformService.generateNextTenRecurringDates(calendarData), null);
         }
 

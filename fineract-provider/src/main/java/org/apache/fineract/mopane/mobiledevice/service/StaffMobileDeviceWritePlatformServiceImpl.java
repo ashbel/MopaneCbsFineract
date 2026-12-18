@@ -55,7 +55,6 @@ import org.apache.fineract.organisation.staff.domain.Staff;
 import org.apache.fineract.useradministration.domain.AppUser;
 import org.apache.fineract.useradministration.domain.AppUserRepository;
 import org.apache.fineract.useradministration.exception.UserNotFoundException;
-import org.joda.time.LocalDateTime;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -131,7 +130,7 @@ public class StaffMobileDeviceWritePlatformServiceImpl implements StaffMobileDev
         this.activationCodeRepository.saveAll(activeCodes);
 
         final String code = generateUniqueCode();
-        final Date expiresOnUtc = DateUtils.getLocalDateTimeOfTenant().plusHours(expiresInHours).toDate();
+        final Date expiresOnUtc = DateUtils.toDate(DateUtils.getJavaLocalDateTimeOfTenant().plusHours(expiresInHours));
         final StaffMobileActivationCode activationCode = StaffMobileActivationCode.create(userId, code, expiresOnUtc, currentUser.getId());
         this.activationCodeRepository.save(activationCode);
 
@@ -383,7 +382,7 @@ public class StaffMobileDeviceWritePlatformServiceImpl implements StaffMobileDev
             }
         }
         try {
-            return LocalDateTime.parse(value).toDate();
+            return DateUtils.toDate(DateUtils.parseJavaIsoLocalDateTime(value));
         } catch (final Exception e) {
             throw new StaffMobileDeviceDomainRuleException("error.msg.staff.mobile.location.recordedOn.invalid",
                     "recordedOn must be an ISO date/time value.", value);

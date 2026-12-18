@@ -115,7 +115,7 @@ public class NotificationSenderService {
 				if (res.getSuccess() != null && res.getSuccess()>0) {
 					smsMessage.setStatusType(SmsMessageStatusType.SENT
 							.getValue());
-					smsMessage.setDeliveredOnDate(DateUtils.getLocalDateOfTenant().toDate());
+					smsMessage.setDeliveredOnDate(DateUtils.toDateAtStartOfDay(DateUtils.getJavaLocalDateOfTenant()));
 				} else if (res.getFailure() != null && res.getFailure()>0) {
 					smsMessage.setStatusType(SmsMessageStatusType.FAILED
 							.getValue());
