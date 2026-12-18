@@ -44,7 +44,7 @@ public class JodaFreePackagesTest {
             "organisation/provisioning", "infrastructure/core/domain/AbstractAuditableCustom.java",
             "infrastructure/core/domain/FineractAuditingEntityListener.java", "portfolio/shareproducts", "portfolio/shareaccounts",
             "commands", "portfolio/note", "infrastructure/security", "notification", "accounting/closure", "accounting/accrual",
-            "portfolio/tax");
+            "portfolio/tax", "portfolio/floatingrates", "portfolio/search");
 
     @Test
     public void migratedPackagesDoNotUseJoda() throws IOException {

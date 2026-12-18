@@ -20,6 +20,7 @@ package org.apache.fineract.portfolio.search.data;
 
 import java.lang.reflect.Type;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
@@ -33,7 +34,6 @@ import org.apache.fineract.infrastructure.core.data.DataValidatorBuilder;
 import org.apache.fineract.infrastructure.core.exception.InvalidJsonException;
 import org.apache.fineract.infrastructure.core.exception.PlatformApiDataValidationException;
 import org.apache.fineract.infrastructure.core.serialization.FromJsonHelper;
-import org.joda.time.LocalDate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -124,13 +124,13 @@ public class AdHocQueryDataValidator {
         }
 
         if (this.fromApiJsonHelper.parameterExists(AdHocQuerySearchConstants.loanFromDateParamName, element)) {
-            final LocalDate loanFromDate = this.fromApiJsonHelper.extractLocalDateNamed(AdHocQuerySearchConstants.loanFromDateParamName,
+            final LocalDate loanFromDate = this.fromApiJsonHelper.extractJavaLocalDateNamed(AdHocQuerySearchConstants.loanFromDateParamName,
                     element);
             baseDataValidator.reset().parameter(AdHocQuerySearchConstants.loanFromDateParamName).value(loanFromDate).notNull();
         }
 
         if (this.fromApiJsonHelper.parameterExists(AdHocQuerySearchConstants.loanToDateParamName, element)) {
-            final LocalDate loanToDate = this.fromApiJsonHelper.extractLocalDateNamed(AdHocQuerySearchConstants.loanToDateParamName,
+            final LocalDate loanToDate = this.fromApiJsonHelper.extractJavaLocalDateNamed(AdHocQuerySearchConstants.loanToDateParamName,
                     element);
             baseDataValidator.reset().parameter(AdHocQuerySearchConstants.loanToDateParamName).value(loanToDate).notNull();
         }
@@ -237,12 +237,12 @@ public class AdHocQueryDataValidator {
 
         LocalDate loanFromDate = null;
         if (this.fromApiJsonHelper.parameterExists(AdHocQuerySearchConstants.loanFromDateParamName, element)) {
-            loanFromDate = this.fromApiJsonHelper.extractLocalDateNamed(AdHocQuerySearchConstants.loanFromDateParamName, element);
+            loanFromDate = this.fromApiJsonHelper.extractJavaLocalDateNamed(AdHocQuerySearchConstants.loanFromDateParamName, element);
         }
 
         LocalDate loanToDate = null;
         if (this.fromApiJsonHelper.parameterExists(AdHocQuerySearchConstants.loanToDateParamName, element)) {
-            loanToDate = this.fromApiJsonHelper.extractLocalDateNamed(AdHocQuerySearchConstants.loanToDateParamName, element);
+            loanToDate = this.fromApiJsonHelper.extractJavaLocalDateNamed(AdHocQuerySearchConstants.loanToDateParamName, element);
         }
 
         Boolean includeOutStandingAmountPercentage = false;

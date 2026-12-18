@@ -20,10 +20,11 @@ package org.apache.fineract.portfolio.floatingrates.data;
 
 import java.math.BigDecimal;
 
+import java.time.LocalDate;
 import org.apache.commons.lang3.builder.CompareToBuilder;
 import org.apache.commons.lang3.builder.EqualsBuilder;
 import org.apache.commons.lang3.builder.HashCodeBuilder;
-import org.joda.time.LocalDate;
+import org.apache.fineract.infrastructure.core.service.DateUtils;
 
 public class FloatingRatePeriodData implements
 		Comparable<FloatingRatePeriodData> {
@@ -62,7 +63,7 @@ public class FloatingRatePeriodData implements
 	}
 
 	public LocalDate getFromDateAsLocalDate() {
-		return new LocalDate(this.fromDate);
+		return this.fromDate;
 	}
 
 	public BigDecimal getInterestRate() {
