@@ -21,25 +21,23 @@ package org.apache.fineract.portfolio.savings.domain;
 import java.util.Comparator;
 
 /**
- * Sort savings account transactions by transaction date and transaction type
- * placing
+ * Orders savings account transactions by transaction date, then created date, then id. This is the same order as the
+ * {@code @OrderBy("dateOf, createdDate, id")} on {@link SavingsAccount}'s transactions, so a list sorted in memory
+ * matches the order the account reads back from the database.
+ * <p>
+ * It is a total order, as {@link java.util.List#sort} requires: a missing transaction date or created date sorts after
+ * any present one, and a transaction with no id yet (not saved) sorts after any saved one, as it will get a larger id
+ * when it is saved. Transactions that are equal on all three keep their relative order (the sort is stable).
  */
 public class SavingsAccountTransactionComparator implements Comparator<SavingsAccountTransaction> {
 
+    private static final Comparator<SavingsAccountTransaction> ORDER = Comparator
+            .comparing(SavingsAccountTransaction::transactionLocalDate, Comparator.nullsLast(Comparator.naturalOrder()))
+            .thenComparing(SavingsAccountTransaction::createdDate, Comparator.nullsLast(Comparator.naturalOrder()))
+            .thenComparing(SavingsAccountTransaction::getId, Comparator.nullsLast(Comparator.naturalOrder()));
+
     @Override
     public int compare(final SavingsAccountTransaction o1, final SavingsAccountTransaction o2) {
-        int compareResult = 0;
-        final int comparsion = o1.transactionLocalDate().compareTo(o2.transactionLocalDate());
-        if (comparsion == 0) {
-            compareResult = o1.createdDate().compareTo(o2.createdDate());
-            if (compareResult == 0 && o1.getId() != null && o2.getId() != null) {
-                compareResult = o1.getId().compareTo(o2.getId());
-            } else {
-                compareResult = comparsion;
-            }
-        } else {
-            compareResult = comparsion;
-        }
-        return compareResult;
+        return ORDER.compare(o1, o2);
     }
 }
