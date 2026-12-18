@@ -26,6 +26,7 @@ import static org.apache.fineract.portfolio.collectionsheet.CollectionSheetConst
 import static org.apache.fineract.portfolio.collectionsheet.CollectionSheetConstants.transactionDateParamName;
 
 import java.lang.reflect.Type;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
@@ -39,7 +40,6 @@ import org.apache.fineract.infrastructure.core.data.DataValidatorBuilder;
 import org.apache.fineract.infrastructure.core.exception.InvalidJsonException;
 import org.apache.fineract.infrastructure.core.exception.PlatformApiDataValidationException;
 import org.apache.fineract.infrastructure.core.serialization.FromJsonHelper;
-import org.joda.time.LocalDate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -81,7 +81,7 @@ public class CollectionSheetGenerateCommandFromApiJsonDeserializer {
         baseDataValidator.reset().parameter(transactionDateParamName).value(transactionDateStr).notBlank();
 
         if (!StringUtils.isBlank(transactionDateStr)) {
-            final LocalDate dueDate = this.fromApiJsonHelper.extractLocalDateNamed(transactionDateParamName, element);
+            final LocalDate dueDate = this.fromApiJsonHelper.extractJavaLocalDateNamed(transactionDateParamName, element);
             baseDataValidator.reset().parameter(transactionDateParamName).value(dueDate).notNull();
         }
 
@@ -108,7 +108,7 @@ public class CollectionSheetGenerateCommandFromApiJsonDeserializer {
         baseDataValidator.reset().parameter(transactionDateParamName).value(transactionDateStr).notBlank();
 
         if (!StringUtils.isBlank(transactionDateStr)) {
-            final LocalDate dueDate = this.fromApiJsonHelper.extractLocalDateNamed(transactionDateParamName, element);
+            final LocalDate dueDate = this.fromApiJsonHelper.extractJavaLocalDateNamed(transactionDateParamName, element);
             baseDataValidator.reset().parameter(transactionDateParamName).value(dueDate).notNull();
         }
 

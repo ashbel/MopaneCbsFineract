@@ -18,6 +18,7 @@
  */
 package org.apache.fineract.infrastructure.core.api;
 
+import org.apache.fineract.infrastructure.core.service.DateUtils;
 import java.lang.reflect.Type;
 import java.math.BigDecimal;
 import java.util.Arrays;
@@ -180,6 +181,10 @@ public final class JsonQuery {
 
     public LocalDate localDateValueOfParameterNamed(final String parameterName) {
         return this.fromApiJsonHelper.extractLocalDateNamed(parameterName, this.parsedQuery);
+    }
+
+    public java.time.LocalDate javaLocalDateValueOfParameterNamed(final String parameterName) {
+        return DateUtils.toJavaLocalDate(localDateValueOfParameterNamed(parameterName));
     }
 
     public boolean isChangeInStringParameterNamed(final String parameterName, final String existingValue) {

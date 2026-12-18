@@ -19,6 +19,7 @@
 package org.apache.fineract.portfolio.collectionsheet.serialization;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.Locale;
 
 import org.apache.commons.lang3.StringUtils;
@@ -30,7 +31,6 @@ import org.apache.fineract.portfolio.collectionsheet.command.CollectionSheetBulk
 import org.apache.fineract.portfolio.collectionsheet.command.SingleRepaymentCommand;
 import org.apache.fineract.portfolio.paymentdetail.domain.PaymentDetail;
 import org.apache.fineract.portfolio.paymentdetail.domain.PaymentDetailAssembler;
-import org.joda.time.LocalDate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -71,7 +71,7 @@ public final class CollectionSheetBulkRepaymentCommandFromApiJsonDeserializer ex
 
         final JsonElement element = this.fromApiJsonHelper.parse(json);
 
-        final LocalDate transactionDate = this.fromApiJsonHelper.extractLocalDateNamed("transactionDate", element);
+        final LocalDate transactionDate = this.fromApiJsonHelper.extractJavaLocalDateNamed("transactionDate", element);
 
         final String note = this.fromApiJsonHelper.extractStringNamed("note", element);
 
