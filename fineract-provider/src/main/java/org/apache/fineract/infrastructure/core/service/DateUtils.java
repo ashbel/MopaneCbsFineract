@@ -124,6 +124,17 @@ public class DateUtils {
     }
 
     /**
+     * {@link #toDateAtStartOfDay(java.time.LocalDate)} for a date handed over untyped, as the accounting bridge maps
+     * do: loans and savings still put a Joda {@link LocalDate} there, share accounts a {@link java.time.LocalDate}.
+     */
+    public static Date bridgeDateAtStartOfDay(final Object date) {
+        if (date == null) { return null; }
+        if (date instanceof LocalDate) { return ((LocalDate) date).toDate(); }
+        if (date instanceof java.time.LocalDate) { return toDateAtStartOfDay((java.time.LocalDate) date); }
+        throw new IllegalArgumentException("Not a date: " + date.getClass().getName());
+    }
+
+    /**
      * The calendar day a {@code java.util.Date} date column holds, read in the server's zone: the same day Joda's
      * {@code LocalDate.fromDateFields} gives. Handles the {@code java.sql.Date} values JPA loads.
      */

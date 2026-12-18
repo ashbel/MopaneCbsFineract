@@ -142,6 +142,15 @@ public class JavaTimeSupportTest {
     }
 
     @Test
+    public void bridgeDatesOfEitherKindStartTheSameDay() {
+        final java.time.LocalDate day = java.time.LocalDate.of(2016, 2, 29);
+        assertEquals(new org.joda.time.LocalDate(2016, 2, 29).toDate(), DateUtils.bridgeDateAtStartOfDay(day));
+        assertEquals(new org.joda.time.LocalDate(2016, 2, 29).toDate(),
+                DateUtils.bridgeDateAtStartOfDay(new org.joda.time.LocalDate(2016, 2, 29)));
+        assertNull(DateUtils.bridgeDateAtStartOfDay(null));
+    }
+
+    @Test
     public void readsDateColumnsLikeJoda() throws Exception {
         final ResultSet rs = mock(ResultSet.class);
         when(rs.getDate("joiningDate")).thenReturn(java.sql.Date.valueOf("2016-02-29"));
