@@ -109,6 +109,14 @@ public class InterestRateChartWritePlatformServiceJpaRepositoryImpl implements I
         // checked against the other charts of its product, in the product's currency (a chart that belongs to none has
         // none to check against)
         final FixedDepositProduct product = this.depositProductRepository.findByChartId(interestRateChartId);
+        if (product == null && command.hasParameter(InterestRateChartApiConstants.chartSlabs)) {
+            // a chart saved without a product (possible before productId was required) has no currency for its slabs
+            final List<ApiParameterError> dataValidationErrors = new ArrayList<>();
+            new DataValidatorBuilder(dataValidationErrors).resource(INTERESTRATE_CHART_RESOURCE_NAME)
+                    .parameter(InterestRateChartApiConstants.chartSlabs)
+                    .failWithCode("not.supported.for.chart.without.product");
+            throw new PlatformApiDataValidationException(dataValidationErrors);
+        }
         interestRateChart.update(command, changes, product == null ? Collections.<InterestRateChart> emptySet() : product.setOfCharts(),
                 product == null ? null : product.currency().getCode());
 
