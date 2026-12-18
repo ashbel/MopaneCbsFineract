@@ -1046,7 +1046,7 @@ public class DepositAccountReadPlatformServiceImpl implements DepositAccountRead
                 final boolean fromTransferReversed = rs.getBoolean("fromTransferReversed");
                 final String fromTransferDescription = rs.getString("fromTransferDescription");
 
-                transfer = AccountTransferData.transferBasicDetails(fromTransferId, currency, fromTransferAmount, fromTransferDate,
+                transfer = AccountTransferData.transferBasicDetails(fromTransferId, currency, fromTransferAmount, DateUtils.toJavaLocalDate(fromTransferDate),
                         fromTransferDescription, fromTransferReversed);
             } else if (toTransferId != null) {
                 final LocalDate toTransferDate = JdbcSupport.getLocalDate(rs, "toTransferDate");
@@ -1054,7 +1054,7 @@ public class DepositAccountReadPlatformServiceImpl implements DepositAccountRead
                 final boolean toTransferReversed = rs.getBoolean("toTransferReversed");
                 final String toTransferDescription = rs.getString("toTransferDescription");
 
-                transfer = AccountTransferData.transferBasicDetails(toTransferId, currency, toTransferAmount, toTransferDate,
+                transfer = AccountTransferData.transferBasicDetails(toTransferId, currency, toTransferAmount, DateUtils.toJavaLocalDate(toTransferDate),
                         toTransferDescription, toTransferReversed);
             }
             final boolean postInterestAsOn = false;

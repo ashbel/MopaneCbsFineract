@@ -20,6 +20,7 @@ package org.apache.fineract.portfolio.account.data;
 
 import java.lang.reflect.Type;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
@@ -36,7 +37,6 @@ import org.apache.fineract.infrastructure.core.exception.PlatformApiDataValidati
 import org.apache.fineract.infrastructure.core.serialization.FromJsonHelper;
 import org.apache.fineract.portfolio.account.AccountDetailConstants;
 import org.apache.fineract.portfolio.account.api.AccountTransfersApiConstants;
-import org.joda.time.LocalDate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -83,7 +83,7 @@ public class AccountTransfersDataValidator {
         this.accountTransfersDetailDataValidator.validate(command, baseDataValidator);
 
 		final LocalDate transactionDate = this.fromApiJsonHelper
-				.extractLocalDateNamed(AccountTransfersApiConstants.transferDateParamName, element);
+				.extractJavaLocalDateNamed(AccountTransfersApiConstants.transferDateParamName, element);
         baseDataValidator.reset().parameter(AccountTransfersApiConstants.transferDateParamName).value
                 (transactionDate).notNull();
 

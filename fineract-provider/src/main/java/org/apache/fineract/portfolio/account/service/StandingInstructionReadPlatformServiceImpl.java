@@ -25,9 +25,11 @@ import static org.apache.fineract.portfolio.account.service.AccountTransferEnume
 import static org.apache.fineract.portfolio.account.service.AccountTransferEnumerations.standingInstructionType;
 import static org.apache.fineract.portfolio.account.service.AccountTransferEnumerations.transferType;
 
+import java.time.MonthDay;
 import java.math.BigDecimal;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -59,8 +61,6 @@ import org.apache.fineract.portfolio.client.data.ClientData;
 import org.apache.fineract.portfolio.client.service.ClientReadPlatformService;
 import org.apache.fineract.portfolio.common.service.CommonEnumerations;
 import org.apache.fineract.portfolio.common.service.DropdownReadPlatformService;
-import org.joda.time.LocalDate;
-import org.joda.time.MonthDay;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -184,7 +184,7 @@ public class StandingInstructionReadPlatformServiceImpl implements StandingInstr
         }
 
         // defaults
-        final LocalDate transferDate = DateUtils.getLocalDateOfTenant();
+        final LocalDate transferDate = DateUtils.getJavaLocalDateOfTenant();
         Collection<OfficeData> toOfficeOptions = fromOfficeOptions;
         Collection<ClientData> toClientOptions = null;
 
@@ -425,8 +425,8 @@ public class StandingInstructionReadPlatformServiceImpl implements StandingInstr
             EnumOptionData statusEnum = AccountTransferEnumerations.standingInstructionStatus(status);
             final Integer instructionType = JdbcSupport.getInteger(rs, "instructionType");
             EnumOptionData instructionTypeEnum = AccountTransferEnumerations.standingInstructionType(instructionType);
-            final LocalDate validFrom = JdbcSupport.getLocalDate(rs, "validFrom");
-            final LocalDate validTill = JdbcSupport.getLocalDate(rs, "validTill");
+            final LocalDate validFrom = JdbcSupport.getJavaLocalDate(rs, "validFrom");
+            final LocalDate validTill = JdbcSupport.getJavaLocalDate(rs, "validTill");
             final BigDecimal transferAmount = JdbcSupport.getBigDecimalDefaultToNullIfZero(rs, "amount");
             final Integer recurrenceType = JdbcSupport.getInteger(rs, "recurrenceType");
             EnumOptionData recurrenceTypeEnum = AccountTransferEnumerations.recurrenceType(recurrenceType);
@@ -442,7 +442,7 @@ public class StandingInstructionReadPlatformServiceImpl implements StandingInstr
             final Integer recurrenceOnDay = JdbcSupport.getInteger(rs, "recurrenceOnDay");
             final Integer recurrenceOnMonth = JdbcSupport.getInteger(rs, "recurrenceOnMonth");
             if (recurrenceOnDay != null) {
-                recurrenceOnMonthDay = new MonthDay(recurrenceOnMonth, recurrenceOnDay);
+                recurrenceOnMonthDay = MonthDay.of(recurrenceOnMonth, recurrenceOnDay);
             }
 
             final Integer transferType = rs.getInt("transferType");
@@ -558,7 +558,7 @@ public class StandingInstructionReadPlatformServiceImpl implements StandingInstr
         @Override
         public StandingInstructionDuesData mapRow(final ResultSet rs, @SuppressWarnings("unused") final int rowNum) throws SQLException {
 
-            final LocalDate dueDate = JdbcSupport.getLocalDate(rs, "dueDate");
+            final LocalDate dueDate = JdbcSupport.getJavaLocalDate(rs, "dueDate");
             final BigDecimal principalDue = JdbcSupport.getBigDecimalDefaultToZeroIfNull(rs, "principalAmount");
             final BigDecimal principalPaid = JdbcSupport.getBigDecimalDefaultToZeroIfNull(rs, "principalCompleted");
             final BigDecimal principalWrittenOff = JdbcSupport.getBigDecimalDefaultToZeroIfNull(rs, "principalWrittenOff");

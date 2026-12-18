@@ -31,7 +31,9 @@ import static org.apache.fineract.portfolio.account.api.StandingInstructionApiCo
 import static org.apache.fineract.portfolio.account.api.StandingInstructionApiConstants.validFromParamName;
 import static org.apache.fineract.portfolio.account.api.StandingInstructionApiConstants.validTillParamName;
 
+import java.time.MonthDay;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
@@ -51,9 +53,8 @@ import org.apache.fineract.infrastructure.core.api.JsonCommand;
 import org.apache.fineract.infrastructure.core.data.ApiParameterError;
 import org.apache.fineract.infrastructure.core.data.DataValidatorBuilder;
 import org.apache.fineract.infrastructure.core.exception.PlatformApiDataValidationException;
+import org.apache.fineract.infrastructure.core.service.DateUtils;
 import org.apache.fineract.portfolio.common.domain.PeriodFrequencyType;
-import org.joda.time.LocalDate;
-import org.joda.time.MonthDay;
 import org.apache.fineract.infrastructure.core.domain.AbstractPersistableCustom;
 
 @Entity
@@ -118,7 +119,7 @@ public class AccountTransferStandingInstruction extends AbstractPersistableCusto
         Integer recurrenceOnMonth = null;
         if (recurrenceOnMonthDay != null) {
             recurrenceOnDay = recurrenceOnMonthDay.getDayOfMonth();
-            recurrenceOnMonth = recurrenceOnMonthDay.getMonthOfYear();
+            recurrenceOnMonth = recurrenceOnMonthDay.getMonthValue();
         }
         return new AccountTransferStandingInstruction(accountTransferDetails, name, priority, instructionType, status, amount, validFrom,
                 validTill, recurrenceType, recurrenceFrequency, recurrenceInterval, recurrenceOnDay, recurrenceOnMonth);
@@ -135,12 +136,12 @@ public class AccountTransferStandingInstruction extends AbstractPersistableCusto
         this.status = status;
         this.amount = amount;
         if (validFrom != null) {
-            this.validFrom = validFrom.toDate();
+            this.validFrom = DateUtils.toDateAtStartOfDay(validFrom);
         }
         if (validTill == null) {
             this.validTill = null;
         } else {
-            this.validTill = validTill.toDate();
+            this.validTill = DateUtils.toDateAtStartOfDay(validTill);
         }
         this.recurrenceType = recurrenceType;
         this.recurrenceFrequency = recurrenceFrequency;
@@ -167,15 +168,15 @@ public class AccountTransferStandingInstruction extends AbstractPersistableCusto
         }
 
         if (command.isChangeInDateParameterNamed(validFromParamName, this.validFrom)) {
-            final LocalDate newValue = command.localDateValueOfParameterNamed(validFromParamName);
+            final LocalDate newValue = command.javaLocalDateValueOfParameterNamed(validFromParamName);
             actualChanges.put(validFromParamName, newValue);
-            this.validFrom = newValue.toDate();
+            this.validFrom = DateUtils.toDateAtStartOfDay(newValue);
         }
 
         if (command.isChangeInDateParameterNamed(validTillParamName, this.validTill)) {
-            final LocalDate newValue = command.localDateValueOfParameterNamed(validTillParamName);
+            final LocalDate newValue = command.javaLocalDateValueOfParameterNamed(validTillParamName);
             actualChanges.put(validTillParamName, newValue);
-            this.validTill = newValue.toDate();
+            this.validTill = DateUtils.toDateAtStartOfDay(newValue);
         }
 
         if (command.isChangeInBigDecimalParameterNamed(amountParamName, this.amount)) {
@@ -215,7 +216,7 @@ public class AccountTransferStandingInstruction extends AbstractPersistableCusto
         }
 
         if (command.hasParameter(recurrenceOnMonthDayParamName)) {
-            final MonthDay monthDay = command.extractMonthDayNamed(recurrenceOnMonthDayParamName);
+            final MonthDay monthDay = DateUtils.toJavaMonthDay(command.extractMonthDayNamed(recurrenceOnMonthDayParamName));
             final String actualValueEntered = command.stringValueOfParameterNamed(recurrenceOnMonthDayParamName);
             final Integer dayOfMonthValue = monthDay.getDayOfMonth();
             if (this.recurrenceOnDay != dayOfMonthValue) {
@@ -223,7 +224,7 @@ public class AccountTransferStandingInstruction extends AbstractPersistableCusto
                 this.recurrenceOnDay = dayOfMonthValue;
             }
 
-            final Integer monthOfYear = monthDay.getMonthOfYear();
+            final Integer monthOfYear = monthDay.getMonthValue();
             if (this.recurrenceOnMonth != monthOfYear) {
                 actualChanges.put(recurrenceOnMonthDayParamName, actualValueEntered);
                 this.recurrenceOnMonth = monthOfYear;
@@ -243,8 +244,8 @@ public class AccountTransferStandingInstruction extends AbstractPersistableCusto
     private void validateDependencies(final DataValidatorBuilder baseDataValidator) {
 
         if (this.validTill != null && this.validFrom != null) {
-            baseDataValidator.reset().parameter(validTillParamName).value(LocalDate.fromDateFields(this.validTill))
-                    .validateDateAfter(LocalDate.fromDateFields(this.validFrom));
+            baseDataValidator.reset().parameter(validTillParamName).value(DateUtils.toJavaLocalDate(this.validTill))
+                    .validateDateAfter(DateUtils.toJavaLocalDate(this.validFrom));
         }
 
         if (AccountTransferRecurrenceType.fromInt(recurrenceType).isPeriodicRecurrence()) {

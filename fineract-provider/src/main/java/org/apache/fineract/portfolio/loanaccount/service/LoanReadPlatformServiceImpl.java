@@ -1616,7 +1616,7 @@ public class LoanReadPlatformServiceImpl implements LoanReadPlatformService {
                 final boolean fromTransferReversed = rs.getBoolean("fromTransferReversed");
                 final String fromTransferDescription = rs.getString("fromTransferDescription");
 
-                transfer = AccountTransferData.transferBasicDetails(fromTransferId, currencyData, fromTransferAmount, fromTransferDate,
+                transfer = AccountTransferData.transferBasicDetails(fromTransferId, currencyData, fromTransferAmount, DateUtils.toJavaLocalDate(fromTransferDate),
                         fromTransferDescription, fromTransferReversed);
             } else if (toTransferId != null) {
                 final LocalDate toTransferDate = JdbcSupport.getLocalDate(rs, "toTransferDate");
@@ -1624,7 +1624,7 @@ public class LoanReadPlatformServiceImpl implements LoanReadPlatformService {
                 final boolean toTransferReversed = rs.getBoolean("toTransferReversed");
                 final String toTransferDescription = rs.getString("toTransferDescription");
 
-                transfer = AccountTransferData.transferBasicDetails(toTransferId, currencyData, toTransferAmount, toTransferDate,
+                transfer = AccountTransferData.transferBasicDetails(toTransferId, currencyData, toTransferAmount, DateUtils.toJavaLocalDate(toTransferDate),
                         toTransferDescription, toTransferReversed);
             }
             return new LoanTransactionData(id, officeId, officeName, transactionType, paymentDetailData, currencyData, date, totalAmount,
@@ -1707,7 +1707,7 @@ public class LoanReadPlatformServiceImpl implements LoanReadPlatformService {
 //                final boolean fromTransferReversed = rs.getBoolean("fromTransferReversed");
 //                final String fromTransferDescription = rs.getString("fromTransferDescription");
 //
-//                transfer = AccountTransferData.transferBasicDetails(fromTransferId, currencyData, fromTransferAmount, fromTransferDate,
+//                transfer = AccountTransferData.transferBasicDetails(fromTransferId, currencyData, fromTransferAmount, DateUtils.toJavaLocalDate(fromTransferDate),
 //                        fromTransferDescription, fromTransferReversed);
 //            } else if (toTransferId != null) {
 //                final LocalDate toTransferDate = JdbcSupport.getLocalDate(rs, "toTransferDate");
@@ -1715,7 +1715,7 @@ public class LoanReadPlatformServiceImpl implements LoanReadPlatformService {
 //                final boolean toTransferReversed = rs.getBoolean("toTransferReversed");
 //                final String toTransferDescription = rs.getString("toTransferDescription");
 //
-//                transfer = AccountTransferData.transferBasicDetails(toTransferId, currencyData, toTransferAmount, toTransferDate,
+//                transfer = AccountTransferData.transferBasicDetails(toTransferId, currencyData, toTransferAmount, DateUtils.toJavaLocalDate(toTransferDate),
 //                        toTransferDescription, toTransferReversed);
 //            }
             return new LoanTransactionData(id, null, officeName, transactionType, paymentDetailData, null, date, totalAmount,
