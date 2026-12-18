@@ -429,6 +429,11 @@ public final class Group extends AbstractPersistableCustom<Long> {
     }
 
     public void updateStaff(final Staff staff) {
+        if (staff == null) {
+            // staffId: null on an update means "unassign": a history row needs a staff member.
+            unassignStaff();
+            return;
+        }
         if (this.isCenter() && this.isActive()) {
             LocalDate updatedDate = DateUtils.getJavaLocalDateOfTenant();
             reassignStaff(staff, updatedDate);
@@ -708,13 +713,19 @@ public final class Group extends AbstractPersistableCustom<Long> {
 
     // StaffAssignmentHistory[assign staff]
     public void reassignStaff(final Staff newStaff, final LocalDate assignmentDate) {
+        // close the previous assignment, so only the current staff member has an open record
+        removeStaff(assignmentDate);
         this.staff = newStaff;
         final StaffAssignmentHistory staffAssignmentHistory = StaffAssignmentHistory.createNew(this, this.staff, assignmentDate);
+        if (this.staffHistory == null) {
+            this.staffHistory = new HashSet<>();
+        }
         this.staffHistory.add(staffAssignmentHistory);
     }
 
     // StaffAssignmentHistory[unassign staff]
     public void removeStaff(final LocalDate unassignDate) {
+        if (this.staffHistory == null) { return; }
         final StaffAssignmentHistory latestHistoryRecord = findLatestIncompleteHistoryRecord();
         if (latestHistoryRecord != null) {
             latestHistoryRecord.updateEndDate(unassignDate);
@@ -723,11 +734,13 @@ public final class Group extends AbstractPersistableCustom<Long> {
 
     private StaffAssignmentHistory findLatestIncompleteHistoryRecord() {
 
+        // Rows written before reassignment closed the previous record can leave several open:
+        // the current assignment is the one that started last.
         StaffAssignmentHistory latestRecordWithNoEndDate = null;
         for (final StaffAssignmentHistory historyRecord : this.staffHistory) {
-            if (historyRecord.isCurrentRecord()) {
+            if (historyRecord.isCurrentRecord()
+                    && (latestRecordWithNoEndDate == null || historyRecord.startsAfter(latestRecordWithNoEndDate))) {
                 latestRecordWithNoEndDate = historyRecord;
-                break;
             }
         }
         return latestRecordWithNoEndDate;

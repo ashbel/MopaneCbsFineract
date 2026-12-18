@@ -89,6 +89,16 @@ public class StaffAssignmentHistory extends AbstractAuditableCustom<AppUser, Lon
         return DateUtils.toJavaLocalDate(this.startDate);
     }
 
+    /**
+     * Later start date first; on the same day the newer row (higher id, or not yet saved) wins.
+     */
+    public boolean startsAfter(final StaffAssignmentHistory other) {
+        final int byDate = this.startDate.compareTo(other.startDate);
+        if (byDate != 0) { return byDate > 0; }
+        if (getId() == null) { return true; }
+        return other.getId() != null && getId() > other.getId();
+    }
+
     public boolean isCurrentRecord() {
         return this.endDate == null;
     }
