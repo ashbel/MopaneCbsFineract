@@ -237,7 +237,8 @@ public class FixedDepositProduct extends SavingsProduct {
         return null;
     }
 
-    private boolean removeChart(InterestRateChart chart) {
+    /** Takes a chart off this product, so the chart can be deleted. */
+    public boolean removeChart(InterestRateChart chart) {
         Set<InterestRateChart> charts = setOfCharts();
         return charts.remove(chart);
     }

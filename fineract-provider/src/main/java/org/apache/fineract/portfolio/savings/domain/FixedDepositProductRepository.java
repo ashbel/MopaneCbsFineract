@@ -18,10 +18,16 @@
  */
 package org.apache.fineract.portfolio.savings.domain;
 
+import org.springframework.data.repository.query.Param;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 
 public interface FixedDepositProductRepository extends JpaRepository<FixedDepositProduct, Long>,
         JpaSpecificationExecutor<FixedDepositProduct> {
+
+    /** The fixed or recurring deposit product a chart belongs to, or null for a chart that belongs to none. */
+    @Query("select product from FixedDepositProduct product join product.charts chart where chart.id = :chartId")
+    FixedDepositProduct findByChartId(@Param("chartId") Long chartId);
 
 }

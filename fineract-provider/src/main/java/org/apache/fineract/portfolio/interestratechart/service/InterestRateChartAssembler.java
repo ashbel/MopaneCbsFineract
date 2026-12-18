@@ -24,7 +24,6 @@ import static org.apache.fineract.portfolio.interestratechart.InterestRateChartA
 import static org.apache.fineract.portfolio.interestratechart.InterestRateChartApiConstants.fromDateParamName;
 import static org.apache.fineract.portfolio.interestratechart.InterestRateChartApiConstants.isPrimaryGroupingByAmountParamName;
 import static org.apache.fineract.portfolio.interestratechart.InterestRateChartApiConstants.nameParamName;
-import static org.apache.fineract.portfolio.interestratechart.InterestRateChartSlabApiConstants.currencyCodeParamName;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -63,14 +62,13 @@ public class InterestRateChartAssembler {
 
     /**
      * Assembles a new {@link InterestRateChart} from JSON Slabs passed in
-     * request
+     * request; its slabs take the currency of the product the chart belongs to
      */
-    public InterestRateChart assembleFrom(final JsonCommand command) {
+    public InterestRateChart assembleFrom(final JsonCommand command, final String currencyCode) {
         final List<ApiParameterError> dataValidationErrors = new ArrayList<>();
         final DataValidatorBuilder baseDataValidator = new DataValidatorBuilder(dataValidationErrors)
                 .resource(INTERESTRATE_CHART_RESOURCE_NAME);
         final JsonElement element = command.parsedJson();
-        final String currencyCode = this.fromApiJsonHelper.extractStringNamed(currencyCodeParamName, element);
         final InterestRateChart newChart = this.assembleFrom(element, currencyCode, baseDataValidator);
         throwExceptionIfValidationWarningsExist(dataValidationErrors);
         return newChart;

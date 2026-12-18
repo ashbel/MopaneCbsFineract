@@ -83,6 +83,9 @@ public class InterestRateChartDataValidator {
                 .resource(INTERESTRATE_CHART_RESOURCE_NAME);
 
         validateForCreate(json, baseDataValidator);
+        // a chart created on its own belongs to the deposit product it names (a product's own charts arrive within it)
+        final Long productId = this.fromApiJsonHelper.extractLongNamed(productIdParamName, this.fromApiJsonHelper.parse(json));
+        baseDataValidator.reset().parameter(productIdParamName).value(productId).notNull().integerGreaterThanZero();
         throwExceptionIfValidationWarningsExist(dataValidationErrors);
     }
 

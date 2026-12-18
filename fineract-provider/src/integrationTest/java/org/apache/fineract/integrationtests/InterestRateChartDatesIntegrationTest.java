@@ -102,7 +102,7 @@ public class InterestRateChartDatesIntegrationTest {
                 Arrays.asList(date(2020, 6, 1), date(2021, 3, 31)))), new java.util.HashSet<>(Arrays.asList(chartDates.subList(0, 2),
                         chartDates.subList(2, 4))));
 
-        // through the product (charts are edited there): the first chart now ends in November, and a second runs from 2021
+        // through the product: the first chart now ends in November, and a second runs from 2021
         final Map firstChart = dates(new HashMap<>(), null, "30 November 2020");
         firstChart.put("id", chartId);
         final Map chart2021 = dates(new HashMap<>(), "01 January 2021", null);
@@ -143,8 +143,7 @@ public class InterestRateChartDatesIntegrationTest {
         final Map chart = new HashMap<>();
         chart.put("productId", productId);
         chart.put("name", Utils.randomNameGenerator("chart_", 5));
-        // no slabs: those of a chart created on its own get no currency, and the insert fails
-        chart.put("chartSlabs", new java.util.ArrayList<>());
+        chart.put("chartSlabs", new FixedDepositProductHelper(this.requestSpec, this.ok).constructChartSlabWithPeriodRange());
         return dates(chart, fromDate, endDate);
     }
 

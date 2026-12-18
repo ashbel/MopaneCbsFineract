@@ -18,6 +18,17 @@
  */
 package org.apache.fineract.portfolio.interestratechart.service;
 
+import static org.apache.fineract.portfolio.interestratechart.InterestRateChartApiConstants.INTERESTRATE_CHART_RESOURCE_NAME;
+import org.apache.fineract.portfolio.savings.exception.FixedDepositProductNotFoundException;
+import org.apache.fineract.portfolio.savings.domain.FixedDepositProductRepository;
+import org.apache.fineract.portfolio.savings.domain.FixedDepositProduct;
+import org.apache.fineract.portfolio.interestratechart.InterestRateChartApiConstants;
+import org.apache.fineract.infrastructure.core.exception.PlatformApiDataValidationException;
+import org.apache.fineract.infrastructure.core.data.DataValidatorBuilder;
+import org.apache.fineract.infrastructure.core.data.ApiParameterError;
+import java.util.List;
+import java.util.Collections;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -44,16 +55,19 @@ public class InterestRateChartWritePlatformServiceJpaRepositoryImpl implements I
     private final InterestRateChartDataValidator interestRateChartDataValidator;
     private final InterestRateChartAssembler interestRateChartAssembler;
     private final InterestRateChartRepositoryWrapper interestRateChartRepository;
+    private final FixedDepositProductRepository depositProductRepository;
 
     @Autowired
     public InterestRateChartWritePlatformServiceJpaRepositoryImpl(PlatformSecurityContext context,
             final InterestRateChartDataValidator interestRateChartDataValidator,
             final InterestRateChartAssembler interestRateChartAssembler,
-            final InterestRateChartRepositoryWrapper interestRateChartRepository) {
+            final InterestRateChartRepositoryWrapper interestRateChartRepository,
+            final FixedDepositProductRepository depositProductRepository) {
         this.context = context;
         this.interestRateChartDataValidator = interestRateChartDataValidator;
         this.interestRateChartAssembler = interestRateChartAssembler;
         this.interestRateChartRepository = interestRateChartRepository;
+        this.depositProductRepository = depositProductRepository;
     }
 
     @Override
@@ -61,9 +75,21 @@ public class InterestRateChartWritePlatformServiceJpaRepositoryImpl implements I
     public CommandProcessingResult create(JsonCommand command) {
         this.interestRateChartDataValidator.validateForCreate(command.json());
 
-        final InterestRateChart interestRateChart = this.interestRateChartAssembler.assembleFrom(command);
+        // the chart belongs to a fixed or recurring deposit product: its slabs take the product's currency, and it must
+        // not overlap the product's other charts
+        final Long productId = command.longValueOfParameterNamed(InterestRateChartApiConstants.productIdParamName);
+        final FixedDepositProduct product = this.depositProductRepository.findById(productId)
+                .orElseThrow(() -> new FixedDepositProductNotFoundException(productId));
+        final InterestRateChart interestRateChart = this.interestRateChartAssembler.assembleFrom(command, product.currency().getCode());
+
+        final List<ApiParameterError> dataValidationErrors = new ArrayList<>();
+        product.validateChart(new DataValidatorBuilder(dataValidationErrors).resource(INTERESTRATE_CHART_RESOURCE_NAME),
+                interestRateChart);
+        if (!dataValidationErrors.isEmpty()) { throw new PlatformApiDataValidationException(dataValidationErrors); }
 
         this.interestRateChartRepository.saveAndFlush(interestRateChart);
+        product.addChart(interestRateChart);
+        this.depositProductRepository.saveAndFlush(product);
 
         final Long interestRateChartId = interestRateChart.getId();
 
@@ -80,7 +106,19 @@ public class InterestRateChartWritePlatformServiceJpaRepositoryImpl implements I
         final Map<String, Object> changes = new LinkedHashMap<>(20);
         final InterestRateChart interestRateChart = this.interestRateChartAssembler.assembleFrom(interestRateChartId);
 
-        interestRateChart.update(command, changes);
+        // checked against the other charts of its product, in the product's currency (a chart that belongs to none has
+        // none to check against)
+        final FixedDepositProduct product = this.depositProductRepository.findByChartId(interestRateChartId);
+        if (product == null && command.hasParameter(InterestRateChartApiConstants.chartSlabs)) {
+            // a chart saved without a product (possible before productId was required) has no currency for its slabs
+            final List<ApiParameterError> dataValidationErrors = new ArrayList<>();
+            new DataValidatorBuilder(dataValidationErrors).resource(INTERESTRATE_CHART_RESOURCE_NAME)
+                    .parameter(InterestRateChartApiConstants.chartSlabs)
+                    .failWithCode("not.supported.for.chart.without.product");
+            throw new PlatformApiDataValidationException(dataValidationErrors);
+        }
+        interestRateChart.update(command, changes, product == null ? Collections.<InterestRateChart> emptySet() : product.setOfCharts(),
+                product == null ? null : product.currency().getCode());
 
         this.interestRateChartRepository.saveAndFlush(interestRateChart);
 
@@ -94,7 +132,12 @@ public class InterestRateChartWritePlatformServiceJpaRepositoryImpl implements I
     @Transactional
     public CommandProcessingResult deleteChart(Long chartId) {
         final InterestRateChart chart = this.interestRateChartRepository.findOneWithNotFoundDetection(chartId);
-        // validate if chart is associated with any accounts
+        // deposit accounts keep their own copy of the chart they took, so only the product refers to it
+        final FixedDepositProduct product = this.depositProductRepository.findByChartId(chartId);
+        if (product != null) {
+            product.removeChart(chart);
+            this.depositProductRepository.saveAndFlush(product);
+        }
 
         this.interestRateChartRepository.delete(chart);
         return new CommandProcessingResultBuilder() //
