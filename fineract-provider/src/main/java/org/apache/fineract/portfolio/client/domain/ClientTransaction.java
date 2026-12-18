@@ -19,6 +19,7 @@
 package org.apache.fineract.portfolio.client.domain;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashSet;
@@ -49,7 +50,6 @@ import org.apache.fineract.organisation.office.domain.Office;
 import org.apache.fineract.organisation.office.domain.OrganisationCurrency;
 import org.apache.fineract.portfolio.paymentdetail.domain.PaymentDetail;
 import org.apache.fineract.useradministration.domain.AppUser;
-import org.joda.time.LocalDate;
 import org.apache.fineract.infrastructure.core.domain.AbstractPersistableCustom;
 
 @Entity
@@ -127,7 +127,7 @@ public class ClientTransaction extends AbstractPersistableCustom<Long> {
         this.office = office;
         this.paymentDetail = paymentDetail;
         this.typeOf = typeOf;
-        this.dateOf = transactionLocalDate.toDate();
+        this.dateOf = DateUtils.toDateAtStartOfDay(transactionLocalDate);
         this.amount = amount.getAmount();
         this.reversed = reversed;
         this.externalId = externalId;
@@ -230,7 +230,7 @@ public class ClientTransaction extends AbstractPersistableCustom<Long> {
     }
 
     public LocalDate getTransactionDate() {
-        return new LocalDate(this.dateOf);
+        return DateUtils.toJavaLocalDate(this.dateOf);
     }
 
 }

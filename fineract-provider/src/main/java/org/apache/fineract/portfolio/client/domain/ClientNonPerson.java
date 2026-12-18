@@ -18,6 +18,7 @@
  */
 package org.apache.fineract.portfolio.client.domain;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.LinkedHashMap;
@@ -29,8 +30,8 @@ import org.apache.fineract.infrastructure.codes.domain.CodeValue;
 import org.apache.fineract.infrastructure.core.api.JsonCommand;
 import org.apache.fineract.infrastructure.core.data.ApiParameterError;
 import org.apache.fineract.infrastructure.core.exception.PlatformApiDataValidationException;
+import org.apache.fineract.infrastructure.core.service.DateUtils;
 import org.apache.fineract.portfolio.client.api.ClientApiConstants;
-import org.joda.time.LocalDate;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -98,7 +99,7 @@ public class ClientNonPerson extends AbstractPersistableCustom<Long> {
         }
 		
 		if (incorpValidityTill != null) {
-            this.incorpValidityTill = incorpValidityTill.toDateTimeAtStartOfDay().toDate();
+            this.incorpValidityTill = DateUtils.toDateAtStartOfDay(incorpValidityTill);
         }
 		
 		if (StringUtils.isNotBlank(remarks)) {
@@ -132,7 +133,7 @@ public class ClientNonPerson extends AbstractPersistableCustom<Long> {
 	public LocalDate getIncorpValidityTillLocalDate() {
         LocalDate incorpValidityTillLocalDate = null;
         if (this.incorpValidityTill != null) {
-            incorpValidityTillLocalDate = LocalDate.fromDateFields(this.incorpValidityTill);
+            incorpValidityTillLocalDate = DateUtils.toJavaLocalDate(this.incorpValidityTill);
         }
         return incorpValidityTillLocalDate;
     }
@@ -180,14 +181,14 @@ public class ClientNonPerson extends AbstractPersistableCustom<Long> {
 		final String dateFormatAsInput = command.dateFormat();
         final String localeAsInput = command.locale();
         
-		if (command.isChangeInLocalDateParameterNamed(ClientApiConstants.incorpValidityTillParamName, getIncorpValidityTillLocalDate())) {
+		if (command.isChangeInJavaLocalDateParameterNamed(ClientApiConstants.incorpValidityTillParamName, getIncorpValidityTillLocalDate())) {
             final String valueAsInput = command.stringValueOfParameterNamed(ClientApiConstants.incorpValidityTillParamName);
             actualChanges.put(ClientApiConstants.incorpValidityTillParamName, valueAsInput);
             actualChanges.put(ClientApiConstants.dateFormatParamName, dateFormatAsInput);
             actualChanges.put(ClientApiConstants.localeParamName, localeAsInput);
 
-            final LocalDate newValue = command.localDateValueOfParameterNamed(ClientApiConstants.incorpValidityTillParamName);
-            this.incorpValidityTill = newValue.toDate();
+            final LocalDate newValue = command.javaLocalDateValueOfParameterNamed(ClientApiConstants.incorpValidityTillParamName);
+            this.incorpValidityTill = DateUtils.toDateAtStartOfDay(newValue);
         }
 		
 		if (command.isChangeInLongParameterNamed(ClientApiConstants.constitutionIdParamName, constitutionId())) {

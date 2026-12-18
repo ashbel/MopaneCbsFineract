@@ -111,7 +111,7 @@ public class CalendarWritePlatformServiceJpaRepositoryImpl implements CalendarWr
             entityId = command.getLoanId();
         } else if (command.getClientId() != null) {
             final Client client = this.clientRepository.findOneWithNotFoundDetection(command.getClientId());
-            entityActivationDate = client.getActivationLocalDate();
+            entityActivationDate = DateUtils.toJodaLocalDate(client.getActivationLocalDate());
             entityType = CalendarEntityType.CLIENTS;
             entityId = command.getClientId();
         }

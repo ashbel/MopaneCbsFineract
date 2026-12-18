@@ -21,6 +21,7 @@ package org.apache.fineract.portfolio.client.service;
 import java.math.BigDecimal;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.LocalDate;
 import java.util.Collection;
 
 import org.apache.fineract.infrastructure.core.data.EnumOptionData;
@@ -36,7 +37,6 @@ import org.apache.fineract.portfolio.charge.service.ChargeEnumerations;
 import org.apache.fineract.portfolio.client.api.ClientApiConstants;
 import org.apache.fineract.portfolio.client.data.ClientChargeData;
 import org.apache.fineract.portfolio.client.exception.ClientChargeNotFoundException;
-import org.joda.time.LocalDate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -84,14 +84,14 @@ public class ClientChargeReadPlatformServiceImpl implements ClientChargeReadPlat
             final int chargeTime = rs.getInt("chargeTime");
             final EnumOptionData chargeTimeType = ChargeEnumerations.chargeTimeType(chargeTime);
 
-            final LocalDate dueDate = JdbcSupport.getLocalDate(rs, "dueAsOfDate");
+            final LocalDate dueDate = JdbcSupport.getJavaLocalDate(rs, "dueAsOfDate");
             final int chargeCalculation = rs.getInt("chargeCalculation");
             final EnumOptionData chargeCalculationType = ChargeEnumerations.chargeCalculationType(chargeCalculation);
             final boolean penalty = rs.getBoolean("penalty");
             final Boolean isPaid = rs.getBoolean("isPaid");
             final Boolean isWaived = rs.getBoolean("waived");
             final Boolean isActive = rs.getBoolean("isActive");
-            final LocalDate inactivationDate = JdbcSupport.getLocalDate(rs, "inactivationDate");
+            final LocalDate inactivationDate = JdbcSupport.getJavaLocalDate(rs, "inactivationDate");
 
             final Collection<ChargeData> chargeOptions = null;
 

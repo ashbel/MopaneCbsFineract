@@ -18,9 +18,9 @@
  */
 package org.apache.fineract.portfolio.client.data;
 
+import java.time.LocalDate;
 import org.apache.fineract.organisation.monetary.data.CurrencyData;
 import org.apache.fineract.portfolio.loanaccount.data.RepaymentScheduleRelatedLoanData;
-import org.joda.time.LocalDate;
 
 import java.math.BigDecimal;
 

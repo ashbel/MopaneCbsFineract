@@ -1741,7 +1741,7 @@ public class SavingsAccount extends AbstractPersistableCustom<Long> {
                     .failWithCodeNoParameterAddedToErrorCode("cannot.be.a.future.date");
         }
 
-        if (this.client != null && this.client.isActivatedAfter(submittedOn)) {
+        if (this.client != null && this.client.isActivatedAfter(DateUtils.toJavaLocalDate(submittedOn))) {
             baseDataValidator.reset().parameter(SavingsApiConstants.submittedOnDateParamName).value(this.client.getActivationLocalDate())
                     .failWithCodeNoParameterAddedToErrorCode("cannot.be.before.client.activation.date");
         } else if (this.savingsGroup != null && this.savingsGroup.isActivatedAfter(DateUtils.toJavaLocalDate(submittedOn))) {
@@ -2091,9 +2091,9 @@ public class SavingsAccount extends AbstractPersistableCustom<Long> {
          * if (annualFeeSettingsSet()) {
          * updateToNextAnnualFeeDueDateFrom(getActivationLocalDate()); }
          */
-        if (this.client != null && this.client.isActivatedAfter(activationDate)) {
+        if (this.client != null && this.client.isActivatedAfter(DateUtils.toJavaLocalDate(activationDate))) {
             final DateTimeFormatter formatter = DateTimeFormat.forPattern(command.dateFormat()).withLocale(command.extractLocale());
-            final String dateAsString = formatter.print(this.client.getActivationLocalDate());
+            final String dateAsString = formatter.print(DateUtils.toJodaLocalDate(this.client.getActivationLocalDate()));
             baseDataValidator.reset().parameter(SavingsApiConstants.activatedOnDateParamName).value(dateAsString)
                     .failWithCodeNoParameterAddedToErrorCode("cannot.be.before.client.activation.date");
             if (!dataValidationErrors.isEmpty()) { throw new PlatformApiDataValidationException(dataValidationErrors); }
@@ -2101,7 +2101,8 @@ public class SavingsAccount extends AbstractPersistableCustom<Long> {
 
         if (this.savingsGroup != null && this.savingsGroup.isActivatedAfter(DateUtils.toJavaLocalDate(activationDate))) {
             final DateTimeFormatter formatter = DateTimeFormat.forPattern(command.dateFormat()).withLocale(command.extractLocale());
-            final String dateAsString = formatter.print(this.client.getActivationLocalDate());
+            // The group's activation date: a group savings account has no client.
+            final String dateAsString = formatter.print(DateUtils.toJodaLocalDate(this.savingsGroup.getActivationLocalDate()));
             baseDataValidator.reset().parameter(SavingsApiConstants.activatedOnDateParamName).value(dateAsString)
                     .failWithCodeNoParameterAddedToErrorCode("cannot.be.before.group.activation.date");
             if (!dataValidationErrors.isEmpty()) { throw new PlatformApiDataValidationException(dataValidationErrors); }
@@ -2249,7 +2250,7 @@ public class SavingsAccount extends AbstractPersistableCustom<Long> {
 
     protected void validateActivityNotBeforeClientOrGroupTransferDate(final SavingsEvent event, final LocalDate activityDate) {
         if (this.client != null && this.client.getOfficeJoiningLocalDate() != null) {
-            final LocalDate clientOfficeJoiningDate = this.client.getOfficeJoiningLocalDate();
+            final LocalDate clientOfficeJoiningDate = DateUtils.toJodaLocalDate(this.client.getOfficeJoiningLocalDate());
             if (activityDate.isBefore(clientOfficeJoiningDate)) { throw new SavingsActivityPriorToClientTransferException(event.toString(),
                     clientOfficeJoiningDate); }
         }

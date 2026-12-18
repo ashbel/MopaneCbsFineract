@@ -20,6 +20,7 @@
 package org.apache.fineract.portfolio.client.serialization;
 
 import java.lang.reflect.Type;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
@@ -33,8 +34,7 @@ import org.apache.fineract.infrastructure.core.data.DataValidatorBuilder;
 import org.apache.fineract.infrastructure.core.exception.InvalidJsonException;
 import org.apache.fineract.infrastructure.core.serialization.FromJsonHelper;
 import org.apache.fineract.infrastructure.core.service.DateUtils;
-import org.joda.time.LocalDate;
-import org.joda.time.LocalDateTime;
+import java.time.LocalDateTime;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -193,11 +193,11 @@ public class ClientFamilyMemberCommandFromApiJsonDeserializer
 		}
 		
 		
-		if(this.fromApiJsonHelper.extractLocalDateNamed("dateOfBirth", element)!=null)
+		if(this.fromApiJsonHelper.extractJavaLocalDateNamed("dateOfBirth", element)!=null)
 		{
-			final LocalDate dateOfBirth=this.fromApiJsonHelper.extractLocalDateNamed("dateOfBirth", element);
+			final LocalDate dateOfBirth=this.fromApiJsonHelper.extractJavaLocalDateNamed("dateOfBirth", element);
 			baseDataValidator.reset().parameter("dateOfBirth").value(dateOfBirth).value(dateOfBirth).notNull()
-            .validateDateBefore(DateUtils.getLocalDateOfTenant());
+            .validateDateBefore(DateUtils.getJavaLocalDateOfTenant());
 			
 		}
 		
@@ -282,11 +282,11 @@ public class ClientFamilyMemberCommandFromApiJsonDeserializer
 		}
 		
 		
-		if(this.fromApiJsonHelper.extractLocalDateNamed("dateOfBirth", element)!=null)
+		if(this.fromApiJsonHelper.extractJavaLocalDateNamed("dateOfBirth", element)!=null)
 		{
-			LocalDateTime currentDate = DateUtils.getLocalDateTimeOfTenant();
+			LocalDateTime currentDate = DateUtils.getJavaLocalDateTimeOfTenant();
 			
-			final LocalDate dateOfBirth=this.fromApiJsonHelper.extractLocalDateNamed("dateOfBirth", element);
+			final LocalDate dateOfBirth=this.fromApiJsonHelper.extractJavaLocalDateNamed("dateOfBirth", element);
 			baseDataValidator.reset().parameter("dateOfBirth").value(dateOfBirth).validateDateBefore(currentDate.toLocalDate());
 			
 		}

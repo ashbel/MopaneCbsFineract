@@ -18,9 +18,9 @@
  */
 package org.apache.fineract.portfolio.client.data;
 
+import java.time.LocalDate;
 import org.apache.fineract.infrastructure.bulkimport.constants.TemplatePopulateImportConstants;
 import org.apache.fineract.infrastructure.codes.data.CodeValueData;
-import org.joda.time.LocalDate;
 
 /**
  * Immutable data object representing the ClientNonPerson
