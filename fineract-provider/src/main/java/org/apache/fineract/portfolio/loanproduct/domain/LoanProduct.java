@@ -19,6 +19,7 @@
 package org.apache.fineract.portfolio.loanproduct.domain;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Date;
@@ -48,6 +49,7 @@ import jakarta.persistence.UniqueConstraint;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.fineract.accounting.common.AccountingRuleType;
 import org.apache.fineract.infrastructure.core.api.JsonCommand;
+import org.apache.fineract.infrastructure.core.service.DateUtils;
 import org.apache.fineract.organisation.monetary.domain.MonetaryCurrency;
 import org.apache.fineract.organisation.monetary.domain.Money;
 import org.apache.fineract.portfolio.charge.domain.Charge;
@@ -61,7 +63,6 @@ import org.apache.fineract.portfolio.floatingrates.domain.FloatingRate;
 import org.apache.fineract.portfolio.fund.domain.Fund;
 import org.apache.fineract.portfolio.loanaccount.loanschedule.domain.AprCalculator;
 import org.apache.fineract.portfolio.loanproduct.LoanProductConstants;
-import org.joda.time.LocalDate;
 import org.apache.fineract.infrastructure.core.domain.AbstractPersistableCustom;
 
 import com.google.gson.JsonArray;
@@ -266,8 +267,8 @@ public class LoanProduct extends AbstractPersistableCustom<Long> {
         final AccountingRuleType accountingRuleType = AccountingRuleType.fromInt(command.integerValueOfParameterNamed("accountingRule"));
         final boolean includeInBorrowerCycle = command.booleanPrimitiveValueOfParameterNamed("includeInBorrowerCycle");
 
-        final LocalDate startDate = command.localDateValueOfParameterNamed("startDate");
-        final LocalDate closeDate = command.localDateValueOfParameterNamed("closeDate");
+        final LocalDate startDate = command.javaLocalDateValueOfParameterNamed("startDate");
+        final LocalDate closeDate = command.javaLocalDateValueOfParameterNamed("closeDate");
         final String externalId = command.stringValueOfParameterNamedAllowingNull("externalId");
 
         final boolean useBorrowerCycle = command.booleanPrimitiveValueOfParameterNamed(LoanProductConstants.useBorrowerCycleParameterName);
@@ -633,11 +634,11 @@ public class LoanProduct extends AbstractPersistableCustom<Long> {
         this.useBorrowerCycle = useBorrowerCycle;
 
         if (startDate != null) {
-            this.startDate = startDate.toDateTimeAtStartOfDay().toDate();
+            this.startDate = DateUtils.toDateAtStartOfDay(startDate);
         }
 
         if (closeDate != null) {
-            this.closeDate = closeDate.toDateTimeAtStartOfDay().toDate();
+            this.closeDate = DateUtils.toDateAtStartOfDay(closeDate);
         }
 
         this.externalId = externalId;
@@ -833,30 +834,30 @@ public class LoanProduct extends AbstractPersistableCustom<Long> {
         final String dateFormatParamName = "dateFormat";
 
         final String startDateParamName = "startDate";
-        if (command.isChangeInLocalDateParameterNamed(startDateParamName, getStartDate())) {
+        if (command.isChangeInJavaLocalDateParameterNamed(startDateParamName, getStartDate())) {
             final String valueAsInput = command.stringValueOfParameterNamed(startDateParamName);
             actualChanges.put(startDateParamName, valueAsInput);
             actualChanges.put(dateFormatParamName, dateFormatAsInput);
             actualChanges.put(localeParamName, localeAsInput);
 
-            final LocalDate newValue = command.localDateValueOfParameterNamed(startDateParamName);
+            final LocalDate newValue = command.javaLocalDateValueOfParameterNamed(startDateParamName);
             if (newValue != null) {
-                this.startDate = newValue.toDate();
+                this.startDate = DateUtils.toDateAtStartOfDay(newValue);
             } else {
                 this.startDate = null;
             }
         }
 
         final String closeDateParamName = "closeDate";
-        if (command.isChangeInLocalDateParameterNamed(closeDateParamName, getCloseDate())) {
+        if (command.isChangeInJavaLocalDateParameterNamed(closeDateParamName, getCloseDate())) {
             final String valueAsInput = command.stringValueOfParameterNamed(closeDateParamName);
             actualChanges.put(closeDateParamName, valueAsInput);
             actualChanges.put(dateFormatParamName, dateFormatAsInput);
             actualChanges.put(localeParamName, localeAsInput);
 
-            final LocalDate newValue = command.localDateValueOfParameterNamed(closeDateParamName);
+            final LocalDate newValue = command.javaLocalDateValueOfParameterNamed(closeDateParamName);
             if (newValue != null) {
-                this.closeDate = newValue.toDate();
+                this.closeDate = DateUtils.toDateAtStartOfDay(newValue);
             } else {
                 this.closeDate = null;
             }
@@ -1139,7 +1140,7 @@ public class LoanProduct extends AbstractPersistableCustom<Long> {
     public LocalDate getStartDate() {
         LocalDate startLocalDate = null;
         if (this.startDate != null) {
-            startLocalDate = LocalDate.fromDateFields(this.startDate);
+            startLocalDate = DateUtils.toJavaLocalDate(this.startDate);
         }
         return startLocalDate;
     }
@@ -1147,7 +1148,7 @@ public class LoanProduct extends AbstractPersistableCustom<Long> {
     public LocalDate getCloseDate() {
         LocalDate closeLocalDate = null;
         if (this.closeDate != null) {
-            closeLocalDate = LocalDate.fromDateFields(this.closeDate);
+            closeLocalDate = DateUtils.toJavaLocalDate(this.closeDate);
         }
         return closeLocalDate;
     }

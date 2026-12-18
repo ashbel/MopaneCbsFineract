@@ -21,6 +21,7 @@ package org.apache.fineract.portfolio.loanproduct.service;
 import java.math.BigDecimal;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collection;
 
@@ -44,7 +45,6 @@ import org.apache.fineract.portfolio.loanproduct.data.LoanProductInterestRecalcu
 import org.apache.fineract.portfolio.loanproduct.domain.LoanProductConfigurableAttributes;
 import org.apache.fineract.portfolio.loanproduct.domain.LoanProductParamType;
 import org.apache.fineract.portfolio.loanproduct.exception.LoanProductNotFoundException;
-import org.joda.time.LocalDate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -324,10 +324,10 @@ public class LoanProductReadPlatformServiceImpl implements LoanProductReadPlatfo
 
             final boolean includeInBorrowerCycle = rs.getBoolean("includeInBorrowerCycle");
             final boolean useBorrowerCycle = rs.getBoolean("useBorrowerCycle");
-            final LocalDate startDate = JdbcSupport.getLocalDate(rs, "startDate");
-            final LocalDate closeDate = JdbcSupport.getLocalDate(rs, "closeDate");
+            final LocalDate startDate = JdbcSupport.getJavaLocalDate(rs, "startDate");
+            final LocalDate closeDate = JdbcSupport.getJavaLocalDate(rs, "closeDate");
             String status = "";
-            if (closeDate != null && closeDate.isBefore(DateUtils.getLocalDateOfTenant())) {
+            if (closeDate != null && closeDate.isBefore(DateUtils.getJavaLocalDateOfTenant())) {
                 status = "loanProduct.inActive";
             } else {
                 status = "loanProduct.active";

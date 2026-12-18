@@ -2386,11 +2386,11 @@ public class LoanWritePlatformServiceJpaRepositoryImpl implements LoanWritePlatf
                     overdueInstallment.getPeriodNumber(), command, loan, existingTransactionIds, existingReversedTransactionIds);
             loan = overdueDTO.getLoan();
             runInterestRecalculation = runInterestRecalculation || overdueDTO.isRunInterestRecalculation();
-            if (recalculateFrom.isAfter(overdueDTO.getRecalculateFrom())) {
-                recalculateFrom = overdueDTO.getRecalculateFrom();
+            if (recalculateFrom.isAfter(DateUtils.toJodaLocalDate(overdueDTO.getRecalculateFrom()))) {
+                recalculateFrom = DateUtils.toJodaLocalDate(overdueDTO.getRecalculateFrom());
             }
-            if (lastChargeDate == null || overdueDTO.getLastChargeAppliedDate().isAfter(lastChargeDate)) {
-                lastChargeDate = overdueDTO.getLastChargeAppliedDate();
+            if (lastChargeDate == null || DateUtils.toJodaLocalDate(overdueDTO.getLastChargeAppliedDate()).isAfter(lastChargeDate)) {
+                lastChargeDate = DateUtils.toJodaLocalDate(overdueDTO.getLastChargeAppliedDate());
             }
         }
         if (loan != null) {
@@ -2530,7 +2530,8 @@ public class LoanWritePlatformServiceJpaRepositoryImpl implements LoanWritePlatf
             }
         }
 
-        return new LoanOverdueDTO(loan, runInterestRecalculation, recalculateFrom, lastChargeAppliedDate);
+        return new LoanOverdueDTO(loan, runInterestRecalculation, DateUtils.toJavaLocalDate(recalculateFrom),
+                DateUtils.toJavaLocalDate(lastChargeAppliedDate));
     }
 
     @Override

@@ -18,6 +18,7 @@
  */
 package org.apache.fineract.portfolio.loanproduct.service;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -59,7 +60,6 @@ import org.apache.fineract.portfolio.loanproduct.exception.LoanProductCannotBeMo
 import org.apache.fineract.portfolio.loanproduct.exception.LoanProductDateException;
 import org.apache.fineract.portfolio.loanproduct.exception.LoanProductNotFoundException;
 import org.apache.fineract.portfolio.loanproduct.serialization.LoanProductDataValidator;
-import org.joda.time.LocalDate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -337,8 +337,8 @@ public class LoanProductWritePlatformServiceJpaRepositoryImpl implements LoanPro
     }
 
     private void validateInputDates(final JsonCommand command) {
-        final LocalDate startDate = command.localDateValueOfParameterNamed("startDate");
-        final LocalDate closeDate = command.localDateValueOfParameterNamed("closeDate");
+        final LocalDate startDate = command.javaLocalDateValueOfParameterNamed("startDate");
+        final LocalDate closeDate = command.javaLocalDateValueOfParameterNamed("closeDate");
 
         if (startDate != null && closeDate != null) {
             if (closeDate.isBefore(startDate)) { throw new LoanProductDateException(startDate.toString(), closeDate.toString()); }
