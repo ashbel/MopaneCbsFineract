@@ -26,6 +26,7 @@ import static org.apache.fineract.portfolio.meeting.MeetingApiConstants.clientsA
 import static org.apache.fineract.portfolio.meeting.MeetingApiConstants.meetingDateParamName;
 
 import java.lang.reflect.Type;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
@@ -41,7 +42,6 @@ import org.apache.fineract.infrastructure.core.exception.InvalidJsonException;
 import org.apache.fineract.infrastructure.core.exception.PlatformApiDataValidationException;
 import org.apache.fineract.infrastructure.core.serialization.FromJsonHelper;
 import org.apache.fineract.portfolio.meeting.MeetingApiConstants;
-import org.joda.time.LocalDate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -79,7 +79,7 @@ public class MeetingDataValidator {
         baseDataValidator.reset().parameter(meetingDateParamName).value(meetingDateStr).notBlank();
 
         if (!StringUtils.isBlank(meetingDateStr)) {
-            final LocalDate meetingDate = this.fromApiJsonHelper.extractLocalDateNamed(meetingDateParamName, element);
+            final LocalDate meetingDate = this.fromApiJsonHelper.extractJavaLocalDateNamed(meetingDateParamName, element);
             baseDataValidator.reset().parameter(meetingDateParamName).value(meetingDate).notNull();
         }
 
@@ -107,7 +107,7 @@ public class MeetingDataValidator {
             baseDataValidator.reset().parameter(meetingDateParamName).value(meetingDateStr).notBlank();
 
             if (!StringUtils.isBlank(meetingDateStr)) {
-                final LocalDate meetingDate = this.fromApiJsonHelper.extractLocalDateNamed(meetingDateParamName, element);
+                final LocalDate meetingDate = this.fromApiJsonHelper.extractJavaLocalDateNamed(meetingDateParamName, element);
                 baseDataValidator.reset().parameter(meetingDateParamName).value(meetingDate).notNull();
             }
         }

@@ -23,6 +23,7 @@ import static org.apache.fineract.portfolio.meeting.MeetingApiConstants.clientId
 import static org.apache.fineract.portfolio.meeting.MeetingApiConstants.clientsAttendanceParamName;
 import static org.apache.fineract.portfolio.meeting.MeetingApiConstants.meetingDateParamName;
 
+import java.time.LocalDate;
 import java.util.Collection;
 import java.util.Date;
 import java.util.HashSet;
@@ -50,7 +51,6 @@ import org.apache.fineract.portfolio.calendar.domain.CalendarInstance;
 import org.apache.fineract.portfolio.calendar.exception.NotValidRecurringDateException;
 import org.apache.fineract.portfolio.meeting.attendance.domain.ClientAttendance;
 import org.apache.fineract.portfolio.meeting.exception.MeetingDateException;
-import org.joda.time.LocalDate;
 import org.apache.fineract.infrastructure.core.domain.AbstractPersistableCustom;
 
 @Entity
@@ -88,7 +88,7 @@ public class Meeting extends AbstractPersistableCustom<Long> {
 
     public void associateClientsAttendance(final Collection<ClientAttendance> clientsAttendance) {
         // do not allow to capture attendance in advance.
-        if (isMeetingDateAfter(DateUtils.getLocalDateOfTenant())) {
+        if (isMeetingDateAfter(DateUtils.getJavaLocalDateOfTenant())) {
             final String errorMessage = "Attendance cannot be in the future.";
             throw new MeetingDateException("cannot.be.a.future.date", errorMessage, getMeetingDateLocalDate());
         }
@@ -100,13 +100,13 @@ public class Meeting extends AbstractPersistableCustom<Long> {
         final String dateFormatAsInput = command.dateFormat();
         final String localeAsInput = command.locale();
 
-        if (command.isChangeInLocalDateParameterNamed(meetingDateParamName, getMeetingDateLocalDate())) {
+        if (command.isChangeInJavaLocalDateParameterNamed(meetingDateParamName, getMeetingDateLocalDate())) {
             final String valueAsInput = command.stringValueOfParameterNamed(meetingDateParamName);
-            final LocalDate newValue = command.localDateValueOfParameterNamed(meetingDateParamName);
+            final LocalDate newValue = command.javaLocalDateValueOfParameterNamed(meetingDateParamName);
             actualChanges.put(meetingDateParamName, valueAsInput);
             actualChanges.put("dateFormat", dateFormatAsInput);
             actualChanges.put("locale", localeAsInput);
-            this.meetingDate = newValue.toDate();
+            this.meetingDate = DateUtils.toDateAtStartOfDay(newValue);
 
             if (!isValidMeetingDate(this.calendarInstance, this.meetingDate, isSkipRepaymentOnFirstMonth, numberOfDays)) { throw new NotValidRecurringDateException("meeting",
                     "Not a valid meeting date", this.meetingDate); }
@@ -164,11 +164,11 @@ public class Meeting extends AbstractPersistableCustom<Long> {
     }
 
     public LocalDate getMeetingDateLocalDate() {
-        LocalDate meetingDateLocalDate = null;
-        if (this.meetingDate != null) {
-            meetingDateLocalDate = LocalDate.fromDateFields(this.meetingDate);
-        }
-        return meetingDateLocalDate;
+        return DateUtils.toJavaLocalDate(this.meetingDate);
+    }
+
+    public CalendarInstance getCalendarInstance() {
+        return this.calendarInstance;
     }
 
     public Date getMeetingDate() {
@@ -182,12 +182,9 @@ public class Meeting extends AbstractPersistableCustom<Long> {
     private static boolean isValidMeetingDate(final CalendarInstance calendarInstance, final Date meetingDate,
     		final boolean isSkipRepaymentOnFirstMonth, final int numberOfDays) {
         final Calendar calendar = calendarInstance.getCalendar();
-        LocalDate meetingDateLocalDate = null;
-        if (meetingDate != null) {
-            meetingDateLocalDate = LocalDate.fromDateFields(meetingDate);
-        }
-
-        if (meetingDateLocalDate == null || !calendar.isValidRecurringDate(meetingDateLocalDate, isSkipRepaymentOnFirstMonth, numberOfDays)) { return false; }
+        final LocalDate meetingDateLocalDate = DateUtils.toJavaLocalDate(meetingDate);
+        if (meetingDateLocalDate == null || !calendar.isValidRecurringDate(DateUtils.toJodaLocalDate(meetingDateLocalDate),
+                isSkipRepaymentOnFirstMonth, numberOfDays)) { return false; }
         return true;
     }
 

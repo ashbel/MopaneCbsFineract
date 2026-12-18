@@ -314,7 +314,7 @@ public class CalendarReadPlatformServiceImpl implements CalendarReadPlatformServ
     @Override
     public LocalDate generateNextEligibleMeetingDateForCollection(final CalendarData calendarData, final MeetingData lastMeetingData) {
 
-        final LocalDate lastMeetingDate = (lastMeetingData == null) ? null : lastMeetingData.getMeetingDate();
+        final LocalDate lastMeetingDate = (lastMeetingData == null) ? null : DateUtils.toJodaLocalDate(lastMeetingData.getMeetingDate());
         // get applicable calendar based on meeting date
         CalendarData applicableCalendarData = calendarData;
         LocalDate nextEligibleMeetingDate = null;
