@@ -20,20 +20,20 @@ package org.apache.fineract.portfolio.charge.data;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
+import java.time.MonthDay;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 
 import org.apache.fineract.accounting.glaccount.data.GLAccountData;
 import org.apache.fineract.infrastructure.core.data.EnumOptionData;
+import org.apache.fineract.infrastructure.core.service.DateUtils;
 import org.apache.fineract.organisation.monetary.data.CurrencyData;
 import org.apache.fineract.portfolio.charge.domain.ChargeTimeType;
 import org.apache.fineract.portfolio.loanaccount.data.LoanChargeData;
 import org.apache.fineract.portfolio.savings.data.SavingsAccountChargeData;
 import org.apache.fineract.portfolio.tax.data.TaxGroupData;
 import org.apache.fineract.portfolio.shareaccounts.data.ShareAccountChargeData;
-import org.joda.time.LocalDate;
-import org.joda.time.MonthDay;
 
 /**
  * Immutable data object for charge data.
@@ -268,14 +268,12 @@ public class ChargeData implements Comparable<ChargeData>, Serializable {
         final BigDecimal percentage = BigDecimal.ZERO;
         final BigDecimal amountPercentageAppliedTo = BigDecimal.ZERO;
         final Collection<ChargeData> chargeOptions = null;
-        final LocalDate dueAsOfDate = null;
         final Boolean isActive = null;
-        final LocalDate inactivationDate = null;
 
         return SavingsAccountChargeData.instance(savingsChargeId, this.id, savingsAccountId, this.name, this.currency, this.amount,
-                amountPaid, amountWaived, amountWrittenOff, amountOutstanding, this.chargeTimeType, dueAsOfDate,
-                this.chargeCalculationType, percentage, amountPercentageAppliedTo, chargeOptions, this.penalty, this.feeOnMonthDay,
-                this.feeInterval, isActive, inactivationDate);
+                amountPaid, amountWaived, amountWrittenOff, amountOutstanding, this.chargeTimeType, null,
+                this.chargeCalculationType, percentage, amountPercentageAppliedTo, chargeOptions, this.penalty,
+                DateUtils.toJodaMonthDay(this.feeOnMonthDay), this.feeInterval, isActive, null);
     }
 
     public ShareAccountChargeData toShareAccountChargeData() {

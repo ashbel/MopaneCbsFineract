@@ -20,6 +20,7 @@ package org.apache.fineract.portfolio.charge.serialization;
 
 import java.lang.reflect.Type;
 import java.math.BigDecimal;
+import java.time.MonthDay;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -40,7 +41,6 @@ import org.apache.fineract.portfolio.charge.domain.ChargeAppliesTo;
 import org.apache.fineract.portfolio.charge.domain.ChargeCalculationType;
 import org.apache.fineract.portfolio.charge.domain.ChargePaymentMode;
 import org.apache.fineract.portfolio.charge.domain.ChargeTimeType;
-import org.joda.time.MonthDay;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -140,14 +140,14 @@ public final class ChargeDefinitionCommandFromApiJsonDeserializer {
             }
 
             if (ctt.isMonthlyFee()) {
-                final MonthDay monthDay = this.fromApiJsonHelper.extractMonthDayNamed("feeOnMonthDay", element);
+                final MonthDay monthDay = this.fromApiJsonHelper.extractJavaMonthDayNamed("feeOnMonthDay", element);
                 baseDataValidator.reset().parameter("feeOnMonthDay").value(monthDay).notNull();
 
                 baseDataValidator.reset().parameter("feeInterval").value(feeInterval).notNull().inMinMaxRange(1, 12);
             }
 
             if (ctt.isAnnualFee()) {
-                final MonthDay monthDay = this.fromApiJsonHelper.extractMonthDayNamed("feeOnMonthDay", element);
+                final MonthDay monthDay = this.fromApiJsonHelper.extractJavaMonthDayNamed("feeOnMonthDay", element);
                 baseDataValidator.reset().parameter("feeOnMonthDay").value(monthDay).notNull();
             }
 
@@ -292,7 +292,7 @@ public final class ChargeDefinitionCommandFromApiJsonDeserializer {
         }
 
         if (this.fromApiJsonHelper.parameterExists("feeOnMonthDay", element)) {
-            final MonthDay monthDay = this.fromApiJsonHelper.extractMonthDayNamed("feeOnMonthDay", element);
+            final MonthDay monthDay = this.fromApiJsonHelper.extractJavaMonthDayNamed("feeOnMonthDay", element);
             baseDataValidator.reset().parameter("feeOnMonthDay").value(monthDay).notNull();
         }
 

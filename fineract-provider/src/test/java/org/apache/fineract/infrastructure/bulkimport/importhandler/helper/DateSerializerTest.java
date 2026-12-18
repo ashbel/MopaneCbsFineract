@@ -32,7 +32,9 @@ import java.util.Collection;
 import java.util.List;
 import java.util.stream.Stream;
 
+import org.apache.fineract.infrastructure.core.api.JavaTimeMonthDayAdapter;
 import org.apache.fineract.organisation.staff.data.StaffData;
+import org.apache.fineract.portfolio.charge.data.ChargeData;
 import org.apache.fineract.portfolio.loanaccount.data.LoanAccountData;
 import org.apache.fineract.portfolio.note.data.NoteData;
 import org.apache.fineract.useradministration.data.AppUserData;
@@ -120,11 +122,29 @@ public class DateSerializerTest {
         assertTrue(json, json.contains("\"createdOn\":1456704000000"));
         try {
             new GsonBuilder().registerTypeAdapter(java.time.LocalDate.class, new JavaTimeDateSerializer("dd MMMM yyyy"))
-                    .registerTypeAdapter(org.joda.time.LocalDate.class, new DateSerializer("dd MMMM yyyy")).create()
+                    .registerTypeAdapter(org.joda.time.LocalDate.class, new DateSerializer("dd MMMM yyyy"))
+                    .registerTypeAdapter(java.time.MonthDay.class, new JavaTimeMonthDayAdapter()).create()
                     .getAdapter(LoanAccountData.class);
             fail("expected a Gson without an Instant adapter to refuse LoanAccountData");
         } catch (JsonIOException expected) {
             assertTrue(expected.getMessage(), expected.getMessage().contains("java.time.Instant"));
+        }
+    }
+
+    @Test
+    public void importGsonWritesChargeMonthDays() {
+        // loan, savings and client rows reach ChargeData, whose fee month and day is a java.time MonthDay
+        DateSerializer.registerOn(new GsonBuilder(), "dd MMMM yyyy").create().getAdapter(ChargeData.class);
+        final String json = DateSerializer.registerOn(new GsonBuilder(), "dd MMMM yyyy").create()
+                .toJson(java.util.Collections.singletonMap("feeOnMonthDay", java.time.MonthDay.of(2, 29)));
+        assertEquals("{\"feeOnMonthDay\":[2,29]}", json);
+        try {
+            new GsonBuilder().registerTypeAdapter(java.time.LocalDate.class, new JavaTimeDateSerializer("dd MMMM yyyy"))
+                    .registerTypeAdapter(java.time.Instant.class, new org.apache.fineract.infrastructure.core.api.JavaTimeInstantAdapter())
+                    .create().getAdapter(ChargeData.class);
+            fail("expected a Gson without a MonthDay adapter to refuse ChargeData");
+        } catch (JsonIOException expected) {
+            assertTrue(expected.getMessage(), expected.getMessage().contains("java.time.MonthDay"));
         }
     }
 

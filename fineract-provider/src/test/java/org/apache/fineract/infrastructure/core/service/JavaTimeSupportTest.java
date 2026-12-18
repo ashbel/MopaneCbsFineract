@@ -151,6 +151,18 @@ public class JavaTimeSupportTest {
     }
 
     @Test
+    public void convertsMonthDaysBothWays() {
+        for (final int[] md : new int[][] { { 2, 29 }, { 1, 1 }, { 12, 31 }, { 4, 30 } }) {
+            final org.joda.time.MonthDay joda = new org.joda.time.MonthDay(md[0], md[1]);
+            final java.time.MonthDay javaTime = java.time.MonthDay.of(md[0], md[1]);
+            assertEquals(javaTime, DateUtils.toJavaMonthDay(joda));
+            assertEquals(joda, DateUtils.toJodaMonthDay(javaTime));
+        }
+        assertNull(DateUtils.toJavaMonthDay(null));
+        assertNull(DateUtils.toJodaMonthDay(null));
+    }
+
+    @Test
     public void readsDateColumnsLikeJoda() throws Exception {
         final ResultSet rs = mock(ResultSet.class);
         when(rs.getDate("joiningDate")).thenReturn(java.sql.Date.valueOf("2016-02-29"));
