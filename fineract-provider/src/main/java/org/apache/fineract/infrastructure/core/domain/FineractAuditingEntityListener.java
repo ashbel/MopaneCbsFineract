@@ -35,6 +35,10 @@ import org.apache.fineract.useradministration.domain.AppUser;
  * null (a NOT NULL violation wherever the column enforces it, e.g.
  * acc_gl_journal_entry). This listener reaches the same AuditorAware bean
  * through a plain static holder instead of relying on that weaving.
+ * <p>
+ * {@link AuditingDescriptorEventListener} calls {@link #fillMissingCreateAudit}
+ * just before each INSERT, for new entities whose creator EclipseLink dropped
+ * during a cascaded merge.
  */
 public class FineractAuditingEntityListener {
 
@@ -49,6 +53,31 @@ public class FineractAuditingEntityListener {
         auditable.setLastModifiedDate(now);
         currentAuditor().ifPresent(auditable::setCreatedBy);
         currentAuditor().ifPresent(auditable::setLastModifiedBy);
+    }
+
+    /**
+     * Sets whichever creation and modification fields are still empty, keeping
+     * any that are already set. Used at INSERT time, see
+     * {@link AuditingDescriptorEventListener}.
+     */
+    public void fillMissingCreateAudit(final Object target) {
+        final AbstractAuditableCustom<AppUser, ?> auditable = asAuditable(target);
+        if (auditable == null) {
+            return;
+        }
+        final Instant now = Instant.now();
+        if (auditable.getCreatedDate() == null) {
+            auditable.setCreatedDate(now);
+        }
+        if (auditable.getLastModifiedDate() == null) {
+            auditable.setLastModifiedDate(now);
+        }
+        if (auditable.getCreatedBy() == null) {
+            currentAuditor().ifPresent(auditable::setCreatedBy);
+        }
+        if (auditable.getLastModifiedBy() == null) {
+            currentAuditor().ifPresent(auditable::setLastModifiedBy);
+        }
     }
 
     @PreUpdate
