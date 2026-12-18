@@ -21,12 +21,12 @@ package org.apache.fineract.portfolio.group.service;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
+import java.time.LocalDate;
 import org.apache.fineract.infrastructure.core.data.EnumOptionData;
 import org.apache.fineract.infrastructure.core.domain.JdbcSupport;
 import org.apache.fineract.portfolio.client.domain.ClientEnumerations;
 import org.apache.fineract.portfolio.group.data.GroupGeneralData;
 import org.apache.fineract.portfolio.group.data.GroupTimelineData;
-import org.joda.time.LocalDate;
 import org.springframework.jdbc.core.RowMapper;
 
 /**
@@ -85,7 +85,7 @@ public final class AllGroupTypesDataMapper implements RowMapper<GroupGeneralData
 
         final Integer statusEnum = JdbcSupport.getInteger(rs, "statusEnum");
         final EnumOptionData status = ClientEnumerations.status(statusEnum);
-        final LocalDate activationDate = JdbcSupport.getLocalDate(rs, "activationDate");
+        final LocalDate activationDate = JdbcSupport.getJavaLocalDate(rs, "activationDate");
 
         final Long officeId = JdbcSupport.getLong(rs, "officeId");
         final String officeName = rs.getString("officeName");
@@ -96,12 +96,12 @@ public final class AllGroupTypesDataMapper implements RowMapper<GroupGeneralData
         final String hierarchy = rs.getString("hierarchy");
         final String groupLevel = rs.getString("groupLevel");
 
-        final LocalDate closedOnDate = JdbcSupport.getLocalDate(rs, "closedOnDate");
+        final LocalDate closedOnDate = JdbcSupport.getJavaLocalDate(rs, "closedOnDate");
         final String closedByUsername = rs.getString("closedByUsername");
         final String closedByFirstname = rs.getString("closedByFirstname");
         final String closedByLastname = rs.getString("closedByLastname");
 
-        final LocalDate submittedOnDate = JdbcSupport.getLocalDate(rs, "submittedOnDate");
+        final LocalDate submittedOnDate = JdbcSupport.getJavaLocalDate(rs, "submittedOnDate");
         final String submittedByUsername = rs.getString("submittedByUsername");
         final String submittedByFirstname = rs.getString("submittedByFirstname");
         final String submittedByLastname = rs.getString("submittedByLastname");

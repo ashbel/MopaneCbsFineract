@@ -18,6 +18,7 @@
  */
 package org.apache.fineract.portfolio.group.domain;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashSet;
@@ -61,7 +62,6 @@ import org.apache.fineract.portfolio.group.exception.GroupExistsInCenterExceptio
 import org.apache.fineract.portfolio.group.exception.GroupNotExistsInCenterException;
 import org.apache.fineract.portfolio.group.exception.InvalidGroupStateTransitionException;
 import org.apache.fineract.useradministration.domain.AppUser;
-import org.joda.time.LocalDate;
 
 @Entity
 @Table(name = "m_group")
@@ -209,7 +209,7 @@ public final class Group extends AbstractPersistableCustom<Long> {
             this.groupMembers.addAll(groupMembers);
         }
 
-        this.submittedOnDate = submittedOnDate.toDate();
+        this.submittedOnDate = DateUtils.toDateAtStartOfDay(submittedOnDate);
         this.submittedBy = currentUser;
         this.staffHistory = null;
 
@@ -241,7 +241,7 @@ public final class Group extends AbstractPersistableCustom<Long> {
         validateStatusNotEqualToActiveAndLogError(dataValidationErrors);
         if (dataValidationErrors.isEmpty()) {
             this.status = GroupingTypeStatus.ACTIVE.getValue();
-            setActivationDate(activationLocalDate.toDate(), currentUser, dataValidationErrors);
+            setActivationDate(DateUtils.toDateAtStartOfDay(activationLocalDate), currentUser, dataValidationErrors);
         }
 
     }
@@ -282,7 +282,7 @@ public final class Group extends AbstractPersistableCustom<Long> {
     }
 
     private boolean isDateInTheFuture(final LocalDate localDate) {
-        return localDate.isAfter(DateUtils.getLocalDateOfTenant());
+        return localDate.isAfter(DateUtils.getJavaLocalDateOfTenant());
     }
 
     public boolean isNotPending() {
@@ -327,14 +327,14 @@ public final class Group extends AbstractPersistableCustom<Long> {
         final String dateFormatAsInput = command.dateFormat();
         final String localeAsInput = command.locale();
 
-        if (command.isChangeInLocalDateParameterNamed(GroupingTypesApiConstants.activationDateParamName, getActivationLocalDate())) {
+        if (command.isChangeInJavaLocalDateParameterNamed(GroupingTypesApiConstants.activationDateParamName, getActivationLocalDate())) {
             final String valueAsInput = command.stringValueOfParameterNamed(GroupingTypesApiConstants.activationDateParamName);
             actualChanges.put(GroupingTypesApiConstants.activationDateParamName, valueAsInput);
             actualChanges.put(GroupingTypesApiConstants.dateFormatParamName, dateFormatAsInput);
             actualChanges.put(GroupingTypesApiConstants.localeParamName, localeAsInput);
 
-            final LocalDate newValue = command.localDateValueOfParameterNamed(GroupingTypesApiConstants.activationDateParamName);
-            this.activationDate = newValue.toDate();
+            final LocalDate newValue = command.javaLocalDateValueOfParameterNamed(GroupingTypesApiConstants.activationDateParamName);
+            this.activationDate = DateUtils.toDateAtStartOfDay(newValue);
         }
         
         if (command.isChangeInStringParameterNamed(GroupingTypesApiConstants.accountNoParamName, this.accountNumber)) {
@@ -347,13 +347,14 @@ public final class Group extends AbstractPersistableCustom<Long> {
     }
 
     public LocalDate getSubmittedOnDate() {
-        return (LocalDate) ObjectUtils.defaultIfNull(new LocalDate(this.submittedOnDate), null);
+        // a group with no submitted date reads as submitted today, as it did with Joda
+        return this.submittedOnDate == null ? DateUtils.getJavaLocalDateOfTenant() : DateUtils.toJavaLocalDate(this.submittedOnDate);
     }
 
     public LocalDate getActivationLocalDate() {
         LocalDate activationLocalDate = null;
         if (this.activationDate != null) {
-            activationLocalDate = new LocalDate(this.activationDate);
+            activationLocalDate = DateUtils.toJavaLocalDate(this.activationDate);
         }
         return activationLocalDate;
     }
@@ -429,7 +430,7 @@ public final class Group extends AbstractPersistableCustom<Long> {
 
     public void updateStaff(final Staff staff) {
         if (this.isCenter() && this.isActive()) {
-            LocalDate updatedDate = DateUtils.getLocalDateOfTenant();
+            LocalDate updatedDate = DateUtils.getJavaLocalDateOfTenant();
             reassignStaff(staff, updatedDate);
         }
         this.staff = staff;
@@ -437,7 +438,7 @@ public final class Group extends AbstractPersistableCustom<Long> {
 
     public void unassignStaff() {
         if (this.isCenter() && this.isActive()) {
-            LocalDate dateOfStaffUnassigned = DateUtils.getLocalDateOfTenant();
+            LocalDate dateOfStaffUnassigned = DateUtils.getJavaLocalDateOfTenant();
             removeStaff(dateOfStaffUnassigned);
         }
         this.staff = null;
@@ -520,7 +521,7 @@ public final class Group extends AbstractPersistableCustom<Long> {
         }
 
         this.closureReason = closureReason;
-        this.closureDate = closureDate.toDate();
+        this.closureDate = DateUtils.toDateAtStartOfDay(closureDate);
         this.status = GroupingTypeStatus.CLOSED.getValue();
         this.closedBy = currentUser;
     }
@@ -664,7 +665,7 @@ public final class Group extends AbstractPersistableCustom<Long> {
         }
 
         if (getActivationLocalDate() != null) {
-            if (this.office.isOpeningDateAfter(DateUtils.toJavaLocalDate(getActivationLocalDate()))) {
+            if (this.office.isOpeningDateAfter(getActivationLocalDate())) {
                 final String defaultUserMessage = "Activation date cannot be a date before the office opening date.";
                 final ApiParameterError error = ApiParameterError.parameterError(
                         "error.msg.group.activationDate.cannot.be.before.office.activation.date", defaultUserMessage,

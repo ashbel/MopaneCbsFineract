@@ -18,7 +18,8 @@
  */
 package org.apache.fineract.portfolio.group.data;
 
-import org.joda.time.LocalDate;
+import java.time.LocalDate;
+
 
 /**
  * Immutable data object represent the important time-line events of a

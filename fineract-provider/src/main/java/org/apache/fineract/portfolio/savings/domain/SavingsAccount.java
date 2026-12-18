@@ -1744,7 +1744,7 @@ public class SavingsAccount extends AbstractPersistableCustom<Long> {
         if (this.client != null && this.client.isActivatedAfter(submittedOn)) {
             baseDataValidator.reset().parameter(SavingsApiConstants.submittedOnDateParamName).value(this.client.getActivationLocalDate())
                     .failWithCodeNoParameterAddedToErrorCode("cannot.be.before.client.activation.date");
-        } else if (this.savingsGroup != null && this.savingsGroup.isActivatedAfter(submittedOn)) {
+        } else if (this.savingsGroup != null && this.savingsGroup.isActivatedAfter(DateUtils.toJavaLocalDate(submittedOn))) {
 
             baseDataValidator.reset().parameter(SavingsApiConstants.submittedOnDateParamName).value(this.savingsGroup.getActivationLocalDate())
                     .failWithCodeNoParameterAddedToErrorCode("cannot.be.before.client.activation.date");
@@ -2099,7 +2099,7 @@ public class SavingsAccount extends AbstractPersistableCustom<Long> {
             if (!dataValidationErrors.isEmpty()) { throw new PlatformApiDataValidationException(dataValidationErrors); }
         }
 
-        if (this.savingsGroup != null && this.savingsGroup.isActivatedAfter(activationDate)) {
+        if (this.savingsGroup != null && this.savingsGroup.isActivatedAfter(DateUtils.toJavaLocalDate(activationDate))) {
             final DateTimeFormatter formatter = DateTimeFormat.forPattern(command.dateFormat()).withLocale(command.extractLocale());
             final String dateAsString = formatter.print(this.client.getActivationLocalDate());
             baseDataValidator.reset().parameter(SavingsApiConstants.activatedOnDateParamName).value(dateAsString)

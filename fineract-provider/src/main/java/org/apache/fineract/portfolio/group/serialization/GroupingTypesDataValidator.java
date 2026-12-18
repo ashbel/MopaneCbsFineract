@@ -19,6 +19,7 @@
 package org.apache.fineract.portfolio.group.serialization;
 
 import java.lang.reflect.Type;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
@@ -36,7 +37,6 @@ import org.apache.fineract.infrastructure.core.exception.PlatformApiDataValidati
 import org.apache.fineract.infrastructure.core.serialization.FromJsonHelper;
 import org.apache.fineract.portfolio.client.api.ClientApiConstants;
 import org.apache.fineract.portfolio.group.api.GroupingTypesApiConstants;
-import org.joda.time.LocalDate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -121,7 +121,7 @@ public final class GroupingTypesDataValidator {
         final Boolean active = this.fromApiJsonHelper.extractBooleanNamed(GroupingTypesApiConstants.activeParamName, element);
         if (active != null) {
             if (active.booleanValue()) {
-                final LocalDate joinedDate = this.fromApiJsonHelper.extractLocalDateNamed(
+                final LocalDate joinedDate = this.fromApiJsonHelper.extractJavaLocalDateNamed(
                         GroupingTypesApiConstants.activationDateParamName, element);
                 baseDataValidator.reset().parameter(GroupingTypesApiConstants.activationDateParamName).value(joinedDate).notNull();
             } else {
@@ -138,7 +138,7 @@ public final class GroupingTypesDataValidator {
         }
 
         if (this.fromApiJsonHelper.parameterExists(GroupingTypesApiConstants.submittedOnDateParamName, element)) {
-            final LocalDate submittedOnDate = this.fromApiJsonHelper.extractLocalDateNamed(
+            final LocalDate submittedOnDate = this.fromApiJsonHelper.extractJavaLocalDateNamed(
                     GroupingTypesApiConstants.submittedOnDateParamName, element);
             baseDataValidator.reset().parameter(GroupingTypesApiConstants.submittedOnDateParamName).value(submittedOnDate).notNull();
         }
@@ -190,7 +190,7 @@ public final class GroupingTypesDataValidator {
         final Boolean active = this.fromApiJsonHelper.extractBooleanNamed(GroupingTypesApiConstants.activeParamName, element);
         if (active != null) {
             if (active.booleanValue()) {
-                final LocalDate joinedDate = this.fromApiJsonHelper.extractLocalDateNamed(
+                final LocalDate joinedDate = this.fromApiJsonHelper.extractJavaLocalDateNamed(
                         GroupingTypesApiConstants.activationDateParamName, element);
                 baseDataValidator.reset().parameter(GroupingTypesApiConstants.activationDateParamName).value(joinedDate).notNull();
             } else {
@@ -207,7 +207,7 @@ public final class GroupingTypesDataValidator {
         }
 
         if (this.fromApiJsonHelper.parameterExists(GroupingTypesApiConstants.submittedOnDateParamName, element)) {
-            final LocalDate submittedOnDate = this.fromApiJsonHelper.extractLocalDateNamed(
+            final LocalDate submittedOnDate = this.fromApiJsonHelper.extractJavaLocalDateNamed(
                     GroupingTypesApiConstants.submittedOnDateParamName, element);
             baseDataValidator.reset().parameter(GroupingTypesApiConstants.submittedOnDateParamName).value(submittedOnDate).notNull();
         }
@@ -255,7 +255,7 @@ public final class GroupingTypesDataValidator {
         final Boolean active = this.fromApiJsonHelper.extractBooleanNamed(GroupingTypesApiConstants.activeParamName, element);
         if (active != null) {
             if (active.booleanValue()) {
-                final LocalDate joinedDate = this.fromApiJsonHelper.extractLocalDateNamed(
+                final LocalDate joinedDate = this.fromApiJsonHelper.extractJavaLocalDateNamed(
                         GroupingTypesApiConstants.activationDateParamName, element);
                 baseDataValidator.reset().parameter(GroupingTypesApiConstants.activationDateParamName).value(joinedDate).notNull();
             } else {
@@ -272,7 +272,7 @@ public final class GroupingTypesDataValidator {
         }
 
         if (this.fromApiJsonHelper.parameterExists(GroupingTypesApiConstants.submittedOnDateParamName, element)) {
-            final LocalDate submittedOnDate = this.fromApiJsonHelper.extractLocalDateNamed(
+            final LocalDate submittedOnDate = this.fromApiJsonHelper.extractJavaLocalDateNamed(
                     GroupingTypesApiConstants.submittedOnDateParamName, element);
             baseDataValidator.reset().parameter(GroupingTypesApiConstants.submittedOnDateParamName).value(submittedOnDate).notNull();
         }
@@ -322,7 +322,7 @@ public final class GroupingTypesDataValidator {
         final Boolean active = this.fromApiJsonHelper.extractBooleanNamed(GroupingTypesApiConstants.activeParamName, element);
         if (active != null) {
             if (active.booleanValue()) {
-                final LocalDate joinedDate = this.fromApiJsonHelper.extractLocalDateNamed(
+                final LocalDate joinedDate = this.fromApiJsonHelper.extractJavaLocalDateNamed(
                         GroupingTypesApiConstants.activationDateParamName, element);
                 baseDataValidator.reset().parameter(GroupingTypesApiConstants.activationDateParamName).value(joinedDate).notNull();
             }
@@ -368,7 +368,7 @@ public final class GroupingTypesDataValidator {
         final Boolean active = this.fromApiJsonHelper.extractBooleanNamed(GroupingTypesApiConstants.activeParamName, element);
         if (active != null) {
             if (active.booleanValue()) {
-                final LocalDate joinedDate = this.fromApiJsonHelper.extractLocalDateNamed(
+                final LocalDate joinedDate = this.fromApiJsonHelper.extractJavaLocalDateNamed(
                         GroupingTypesApiConstants.activationDateParamName, element);
                 baseDataValidator.reset().parameter(GroupingTypesApiConstants.activationDateParamName).value(joinedDate).notNull();
             }
@@ -390,7 +390,7 @@ public final class GroupingTypesDataValidator {
 
         final JsonElement element = command.parsedJson();
 
-        final LocalDate activationDate = this.fromApiJsonHelper.extractLocalDateNamed(GroupingTypesApiConstants.activationDateParamName,
+        final LocalDate activationDate = this.fromApiJsonHelper.extractJavaLocalDateNamed(GroupingTypesApiConstants.activationDateParamName,
                 element);
         baseDataValidator.reset().parameter(GroupingTypesApiConstants.activationDateParamName).value(activationDate).notNull();
 
@@ -500,7 +500,7 @@ public final class GroupingTypesDataValidator {
 
         final JsonElement element = command.parsedJson();
 
-        final LocalDate closureDate = this.fromApiJsonHelper.extractLocalDateNamed(GroupingTypesApiConstants.closureDateParamName, element);
+        final LocalDate closureDate = this.fromApiJsonHelper.extractJavaLocalDateNamed(GroupingTypesApiConstants.closureDateParamName, element);
         baseDataValidator.reset().parameter(GroupingTypesApiConstants.closureDateParamName).value(closureDate).notNull();
 
         final Long closureReasonId = this.fromApiJsonHelper.extractLongNamed(GroupingTypesApiConstants.closureReasonIdParamName, element);
@@ -526,7 +526,7 @@ public final class GroupingTypesDataValidator {
 
         final JsonElement element = command.parsedJson();
 
-        final LocalDate closureDate = this.fromApiJsonHelper.extractLocalDateNamed(GroupingTypesApiConstants.closureDateParamName, element);
+        final LocalDate closureDate = this.fromApiJsonHelper.extractJavaLocalDateNamed(GroupingTypesApiConstants.closureDateParamName, element);
         baseDataValidator.reset().parameter(GroupingTypesApiConstants.closureDateParamName).value(closureDate).notNull();
 
         final Long closureReasonId = this.fromApiJsonHelper.extractLongNamed(GroupingTypesApiConstants.closureReasonIdParamName, element);

@@ -312,6 +312,14 @@ public class CalendarReadPlatformServiceImpl implements CalendarReadPlatformServ
     }
 
     @Override
+    public CalendarData withCollectionMeetingDates(final CalendarData calendarData, final MeetingData lastMeetingData) {
+        final boolean withHistory = true;
+        final LocalDate tillDate = null;
+        return CalendarData.withRecurringDates(calendarData, generateRecurringDates(calendarData, withHistory, tillDate),
+                generateNextTenRecurringDates(calendarData), generateNextEligibleMeetingDateForCollection(calendarData, lastMeetingData));
+    }
+
+    @Override
     public LocalDate generateNextEligibleMeetingDateForCollection(final CalendarData calendarData, final MeetingData lastMeetingData) {
 
         final LocalDate lastMeetingDate = (lastMeetingData == null) ? null : DateUtils.toJodaLocalDate(lastMeetingData.getMeetingDate());
