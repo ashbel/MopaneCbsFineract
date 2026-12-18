@@ -49,7 +49,7 @@ public class JodaFreePackagesTest {
             "portfolio/charge", "portfolio/meeting", "infrastructure/gcm", "infrastructure/entityaccess",
             "infrastructure/creditbureau", "infrastructure/configuration", "portfolio/address", "portfolio/common",
             "portfolio/self/registration", "mopane/mobiledevice", "mopane/whatsapp", "portfolio/group",
-            "portfolio/client");
+            "portfolio/client", "portfolio/collectionsheet");
 
     /**
      * Calls that hand back a Joda value without the caller importing Joda. A migrated package may still make one where
