@@ -52,7 +52,8 @@ public class JodaFreePackagesTest {
 
     /**
      * Calls that hand back a Joda value without the caller importing Joda. A migrated package may still make one where
-     * it passes the value straight to a module that is still on Joda: such a line converts it ({@code toJava...}) or
+     * it passes the value straight to a module that is still on Joda: such a line converts it, by passing the call straight
+     * into a {@code toJava...} conversion, or
      * says so with a {@code // Joda boundary:} comment.
      */
     private static final Pattern JODA_RETURNING_CALL = Pattern.compile("\\b(getLocalDateOfTenant|getLocalDateTimeOfTenant"
@@ -60,6 +61,9 @@ public class JodaFreePackagesTest {
             + "|extractMonthDayNamed|extractLocalDateNamed|extractLocalTimeNamed|extractLocalDateAsArrayNamed"
             + "|isChangeInLocalTimeParameterNamed|isChangeInLocalDateParameterNamed|localDateValueOfParameterNamed"
             + "|localTimeValueOfParameterNamed|DateUtils\\.parseLocalDate|DateUtils\\.isDateInTheFuture)\\(");
+
+    /** The Joda-returning call passed straight into a conversion: {@code toJavaLocalDate(helper.extractLocalDateNamed(...))}. */
+    private static final Pattern CONVERTED_CALL = Pattern.compile("toJava\\w*\\([^(),;]*" + JODA_RETURNING_CALL.pattern());
 
     @Test
     public void migratedPackagesDoNotUseJoda() throws IOException {
@@ -79,7 +83,7 @@ public class JodaFreePackagesTest {
                         }
                         final String[] lines = source.split("\\R", -1);
                         for (int i = 0; i < lines.length; i++) {
-                            if (JODA_RETURNING_CALL.matcher(lines[i]).find() && !lines[i].contains("toJava")
+                            if (JODA_RETURNING_CALL.matcher(lines[i]).find() && !CONVERTED_CALL.matcher(lines[i]).find()
                                     && !lines[i].contains("// Joda boundary:")) {
                                 offenders.add(root.relativize(p) + ":" + (i + 1) + " " + lines[i].trim());
                             }
@@ -108,5 +112,10 @@ public class JodaFreePackagesTest {
                 "helper.extractJavaMonthDayNamed(\"d\", e)" }) {
             assertTrue(java, !JODA_RETURNING_CALL.matcher(java).find());
         }
+        assertTrue(CONVERTED_CALL.matcher("DateUtils.toJavaLocalDate(helper.extractLocalDateNamed(\"d\", e))").find());
+        assertTrue(CONVERTED_CALL.matcher("DateUtils.toJavaLocalDate(DateUtils.getLocalDateOfTenant())").find());
+        // a conversion elsewhere on the line does not cover the call
+        assertTrue(!CONVERTED_CALL.matcher("foo(DateUtils.toJavaLocalDate(x), DateUtils.getLocalDateOfTenant())").find());
+        assertTrue(!CONVERTED_CALL.matcher("DateUtils.toJavaLocalDate(x).isAfter(DateUtils.getLocalDateOfTenant())").find());
     }
 }

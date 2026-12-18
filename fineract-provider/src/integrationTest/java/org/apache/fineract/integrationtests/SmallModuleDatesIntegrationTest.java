@@ -51,7 +51,8 @@ public class SmallModuleDatesIntegrationTest {
     private static final String API = "/fineract-provider/api/v1/";
     private static final int ADDRESS_TYPE_CODE = 29;
     private static final int ENABLE_ADDRESS_CONFIG = 31;
-    private static final int ORGANISATION_START_DATE_CONFIG = 25;
+    /** backdate-penalties-enabled: a flag, so its date value is never read. */
+    private static final int DATE_UNUSED_CONFIG = 24;
     private static final int OFFICE_ACCESS_TO_CHARGES = 3;
 
     private RequestSpecification requestSpec;
@@ -108,20 +109,31 @@ public class SmallModuleDatesIntegrationTest {
 
     @Test
     public void configurationDateValue() {
-        final String config = url("configurations/" + ORGANISATION_START_DATE_CONFIG);
-        Utils.performServerPut(this.requestSpec, this.ok, config, new Gson().toJson(withDates(Map.of("dateValue", "01 March 2016"))),
-                "resourceId");
-        assertEquals("Mar 1, 2016", Utils.performServerGet(this.requestSpec, this.ok, config, "dateValue"));
-        final Map changes = Utils.performServerPut(this.requestSpec, this.ok, config,
-                new Gson().toJson(withDates(Map.of("dateValue", "29 February 2016"))), "changes");
-        assertTrue(changes.toString(), changes.containsKey("dateValue"));
-        assertEquals("Feb 29, 2016", Utils.performServerGet(this.requestSpec, this.ok, config, "dateValue"));
+        // Every configuration takes a date value. Only the organisation start date's is read, by loan accruals, so the
+        // test uses one whose date nothing reads, and puts back what it found.
+        final String config = url("configurations/" + DATE_UNUSED_CONFIG);
+        final String original = Utils.performServerGet(this.requestSpec, this.ok, config, "dateValue");
+        try {
+            Utils.performServerPut(this.requestSpec, this.ok, config,
+                    new Gson().toJson(withDates(Map.of("dateValue", "01 March 2016"))), "resourceId");
+            assertEquals("Mar 1, 2016", Utils.performServerGet(this.requestSpec, this.ok, config, "dateValue"));
+            final Map changes = Utils.performServerPut(this.requestSpec, this.ok, config,
+                    new Gson().toJson(withDates(Map.of("dateValue", "29 February 2016"))), "changes");
+            assertTrue(changes.toString(), changes.containsKey("dateValue"));
+            assertEquals("Feb 29, 2016", Utils.performServerGet(this.requestSpec, this.ok, config, "dateValue"));
 
-        final Map error = firstError(Utils.performServerPut(this.requestSpec, this.badRequest, config,
-                new Gson().toJson(withDates(Map.of("dateValue", "30 February 2016"))), "errors"));
-        assertEquals("validation.msg.invalid.dateFormat.format", error.get("userMessageGlobalisationCode"));
-        assertEquals("dateValue", error.get("parameterName"));
-        assertEquals("Feb 29, 2016", Utils.performServerGet(this.requestSpec, this.ok, config, "dateValue"));
+            final Map error = firstError(Utils.performServerPut(this.requestSpec, this.badRequest, config,
+                    new Gson().toJson(withDates(Map.of("dateValue", "30 February 2016"))), "errors"));
+            assertEquals("validation.msg.invalid.dateFormat.format", error.get("userMessageGlobalisationCode"));
+            assertEquals("dateValue", error.get("parameterName"));
+            assertEquals("Feb 29, 2016", Utils.performServerGet(this.requestSpec, this.ok, config, "dateValue"));
+        } finally {
+            // the API cannot clear a date value, so one that was empty stays set: harmless, as nothing reads it
+            if (original != null) {
+                final Map restore = new HashMap(Map.of("dateValue", original, "dateFormat", "MMM d, yyyy", "locale", "en"));
+                Utils.performServerPut(this.requestSpec, this.ok, config, new Gson().toJson(restore), "resourceId");
+            }
+        }
     }
 
     @Test
