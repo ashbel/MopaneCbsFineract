@@ -18,13 +18,14 @@
  */
 package org.apache.fineract.accounting.journalentry.api;
 
+import java.time.LocalDate;
 import java.util.Date;
 import java.util.Locale;
 
 import jakarta.ws.rs.WebApplicationException;
 
 import org.apache.fineract.infrastructure.core.serialization.JsonParserHelper;
-import org.joda.time.LocalDate;
+import org.apache.fineract.infrastructure.core.service.DateUtils;
 
 /**
  * Class for parsing dates sent as query parameters
@@ -41,7 +42,8 @@ public class DateParam {
 
     public Date getDate(final String parameterName, final String dateFormat, final String localeAsString) {
         final Locale locale = JsonParserHelper.localeFromString(localeAsString);
-        final LocalDate localDate = JsonParserHelper.convertFrom(this.dateAsString, parameterName, dateFormat, locale);
-        return localDate.toDate();
+        final LocalDate localDate = DateUtils.toJavaLocalDate(JsonParserHelper.convertFrom(this.dateAsString, parameterName, dateFormat,
+                locale));
+        return DateUtils.toDateAtStartOfDay(localDate);
     }
 }
