@@ -19,6 +19,7 @@
 package org.apache.fineract.portfolio.shareaccounts.data;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.Collection;
 import java.util.Date;
 
@@ -32,7 +33,6 @@ import org.apache.fineract.portfolio.charge.data.ChargeData;
 import org.apache.fineract.portfolio.products.data.ProductData;
 import org.apache.fineract.portfolio.savings.data.SavingsAccountData;
 import org.apache.fineract.portfolio.shareproducts.data.ShareProductData;
-import org.joda.time.LocalDate;
 
 @SuppressWarnings("unused")
 public class ShareAccountData implements AccountData {

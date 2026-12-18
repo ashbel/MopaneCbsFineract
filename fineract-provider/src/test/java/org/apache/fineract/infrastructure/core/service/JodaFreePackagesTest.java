@@ -42,7 +42,7 @@ public class JodaFreePackagesTest {
             "infrastructure/survey", "spm", "adhocquery", "organisation/teller", "infrastructure/dataqueries",
             "accounting/provisioning", "infrastructure/campaigns", "infrastructure/reportmailingjob",
             "organisation/provisioning", "infrastructure/core/domain/AbstractAuditableCustom.java",
-            "infrastructure/core/domain/FineractAuditingEntityListener.java");
+            "infrastructure/core/domain/FineractAuditingEntityListener.java", "portfolio/shareproducts", "portfolio/shareaccounts");
 
     @Test
     public void migratedPackagesDoNotUseJoda() throws IOException {
