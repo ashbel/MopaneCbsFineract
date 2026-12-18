@@ -18,10 +18,10 @@
  */
 package org.apache.fineract.infrastructure.campaigns.email.data;
 
-import org.joda.time.LocalDate;
 import org.apache.fineract.infrastructure.core.data.EnumOptionData;
 import org.apache.fineract.infrastructure.dataqueries.data.ReportData;
 
+import java.time.LocalDate;
 import java.util.List;
 
 /**

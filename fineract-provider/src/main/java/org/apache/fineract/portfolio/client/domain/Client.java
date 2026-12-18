@@ -268,7 +268,7 @@ public final class Client extends AbstractPersistableCustom<Long> {
             officeJoiningDate = activationDate;
         }
 
-        LocalDate submittedOnDate = new LocalDate();
+        LocalDate submittedOnDate = DateUtils.getLocalDateOfTenant();
         if (active && submittedOnDate.isAfter(activationDate)) {
             submittedOnDate = activationDate;
         }
@@ -718,7 +718,7 @@ public final class Client extends AbstractPersistableCustom<Long> {
         }
 
         if (getActivationLocalDate() != null) {
-            if (this.office.isOpeningDateAfter(getActivationLocalDate())) {
+            if (this.office.isOpeningDateAfter(DateUtils.toJavaLocalDate(getActivationLocalDate()))) {
                 final String defaultUserMessage = "Client activation date cannot be a date before the office opening date.";
                 final ApiParameterError error = ApiParameterError.parameterError(
                         "error.msg.clients.activationDate.cannot.be.before.office.activation.date", defaultUserMessage,

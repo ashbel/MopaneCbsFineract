@@ -21,6 +21,7 @@ package org.apache.fineract.portfolio.shareproducts.service;
 import java.math.BigDecimal;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -36,7 +37,6 @@ import org.apache.fineract.portfolio.shareaccounts.data.ShareAccountDividendData
 import org.apache.fineract.portfolio.shareaccounts.service.SharesEnumerations;
 import org.apache.fineract.portfolio.shareproducts.data.ShareProductData;
 import org.apache.fineract.portfolio.shareproducts.data.ShareProductDividendPayOutData;
-import org.joda.time.LocalDate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
@@ -118,8 +118,8 @@ public class ShareProductDividendReadPlatformServiceImpl implements ShareProduct
             final BigDecimal amount = rs.getBigDecimal("amount");
             final Integer status = JdbcSupport.getInteger(rs, "status");
             final EnumOptionData statusEnum = SharesEnumerations.ShareProductDividendStatusEnum(status);
-            final LocalDate startDate = JdbcSupport.getLocalDate(rs, "startDate");
-            final LocalDate endDate = JdbcSupport.getLocalDate(rs, "endDate");
+            final LocalDate startDate = JdbcSupport.getJavaLocalDate(rs, "startDate");
+            final LocalDate endDate = JdbcSupport.getJavaLocalDate(rs, "endDate");
 
             final Long productId = rs.getLong("productId");
             final String productName = rs.getString("productName");

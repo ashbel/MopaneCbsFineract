@@ -19,6 +19,7 @@
 package org.apache.fineract.portfolio.shareproducts.service;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -42,7 +43,6 @@ import org.apache.fineract.portfolio.shareproducts.domain.ShareProductDividentPa
 import org.apache.fineract.portfolio.shareproducts.domain.ShareProductRepositoryWrapper;
 import org.apache.fineract.portfolio.shareproducts.exception.DividentProcessingException;
 import org.apache.fineract.portfolio.shareproducts.serialization.ShareProductDataSerializer;
-import org.joda.time.LocalDate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
@@ -135,9 +135,9 @@ public class ShareProductWritePlatformServiceJpaRepositoryImpl implements ShareP
         try {
             this.serializer.validateDividendDetails(jsonCommand);
             JsonElement element = jsonCommand.parsedJson();
-            final LocalDate dividendPeriodStartDate = this.fromApiJsonHelper.extractLocalDateNamed(
+            final LocalDate dividendPeriodStartDate = this.fromApiJsonHelper.extractJavaLocalDateNamed(
                     ShareProductApiConstants.dividendPeriodStartDateParamName, element);
-            final LocalDate dividendPeriodEndDate = this.fromApiJsonHelper.extractLocalDateNamed(
+            final LocalDate dividendPeriodEndDate = this.fromApiJsonHelper.extractJavaLocalDateNamed(
                     ShareProductApiConstants.dividendPeriodEndDateParamName, element);
             final BigDecimal dividendAmount = this.fromApiJsonHelper.extractBigDecimalWithLocaleNamed(
                     ShareProductApiConstants.dividendAmountParamName, element);

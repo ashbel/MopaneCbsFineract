@@ -118,7 +118,7 @@ public class GuarantorImportHandler implements ImportHandler {
         int errorCount=0;
         String errorMessage="";
         GsonBuilder gsonBuilder=new GsonBuilder();
-        gsonBuilder.registerTypeAdapter(LocalDate.class, new DateSerializer(dateFormat));
+        DateSerializer.registerOn(gsonBuilder, dateFormat);
         for (GuarantorData guarantor : guarantors) {
             try {
                 JsonObject guarantorJsonob=gsonBuilder.create().toJsonTree(guarantor).getAsJsonObject();

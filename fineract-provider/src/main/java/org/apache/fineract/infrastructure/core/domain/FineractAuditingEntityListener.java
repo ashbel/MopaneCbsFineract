@@ -18,13 +18,13 @@
  */
 package org.apache.fineract.infrastructure.core.domain;
 
+import java.time.Instant;
 import java.util.Optional;
 
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 
 import org.apache.fineract.useradministration.domain.AppUser;
-import org.joda.time.DateTime;
 
 /**
  * Registered as the JPA default entity listener (see orm.xml) in place of Spring
@@ -44,7 +44,7 @@ public class FineractAuditingEntityListener {
         if (auditable == null) {
             return;
         }
-        final DateTime now = DateTime.now();
+        final Instant now = Instant.now();
         auditable.setCreatedDate(now);
         auditable.setLastModifiedDate(now);
         currentAuditor().ifPresent(auditable::setCreatedBy);
@@ -57,7 +57,7 @@ public class FineractAuditingEntityListener {
         if (auditable == null) {
             return;
         }
-        auditable.setLastModifiedDate(DateTime.now());
+        auditable.setLastModifiedDate(Instant.now());
         currentAuditor().ifPresent(auditable::setLastModifiedBy);
     }
 

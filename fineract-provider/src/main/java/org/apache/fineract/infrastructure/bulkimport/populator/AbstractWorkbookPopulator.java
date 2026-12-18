@@ -56,8 +56,8 @@ public abstract class AbstractWorkbookPopulator implements WorkbookPopulator {
   }
 
   protected void writeFormula(int colIndex, Row row, String formula) {
-          row.createCell(colIndex).setCellType(CellType.FORMULA);
-          row.createCell(colIndex).setCellFormula(formula);
+      // POI 5 rejects setCellType(FORMULA): setting the formula is what makes it a formula cell.
+      row.createCell(colIndex).setCellFormula(formula);
   }
 
   protected void writeDate(int colIndex, Row row, String value, CellStyle dateCellStyle,String dateFormat) {
@@ -104,7 +104,7 @@ public abstract class AbstractWorkbookPopulator implements WorkbookPopulator {
             writeString(officeNameCol, row, office.name().trim().replaceAll("[ )(]", "_"));
             writeDate(activationDateCol, row,
                     "" + office.getOpeningDate().getDayOfMonth() + "/"
-                            + office.getOpeningDate().getMonthOfYear() + "/" + office.getOpeningDate().getYear(),
+                            + office.getOpeningDate().getMonthValue() + "/" + office.getOpeningDate().getYear(),
                     dateCellStyle,dateFormat);
 
             }
@@ -149,8 +149,12 @@ public abstract class AbstractWorkbookPopulator implements WorkbookPopulator {
                         row = sheet.createRow(rowIndex);
                     writeString(nameCol, row, group.getName().replaceAll("[ )(] ", "_"));
 
-                    date = inputFormat.parse(group.getActivationDate().toString());
-                    writeDate(activationDateCol, row, outputFormat.format(date), dateCellStyle,dateFormat);
+                    // A pending group has no activation date yet; without this guard a single pending group made the
+                    // loan and savings import templates fail with a NullPointerException (500) for every user.
+                    if (group.getActivationDate() != null) {
+                        date = inputFormat.parse(group.getActivationDate().toString());
+                        writeDate(activationDateCol, row, outputFormat.format(date), dateCellStyle,dateFormat);
+                    }
                     }
                 }
             } catch (ParseException e) {

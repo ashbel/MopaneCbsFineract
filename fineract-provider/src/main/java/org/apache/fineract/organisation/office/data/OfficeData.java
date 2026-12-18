@@ -19,11 +19,11 @@
 package org.apache.fineract.organisation.office.data;
 
 import java.io.Serializable;
+import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
 
 import org.apache.fineract.infrastructure.bulkimport.constants.TemplatePopulateImportConstants;
-import org.joda.time.LocalDate;
 
 /**
  * Immutable data object for office data.

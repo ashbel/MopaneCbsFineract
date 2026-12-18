@@ -3,15 +3,21 @@
 # as deploy/docker/docker-compose.yml, starting from empty databases so every Flyway
 # migration runs from V1.
 #
-# Report-only for now: the suite has not run for years, and on its first run most
-# failures traced to a few application bugs (see the PR that added this file). The
-# test step cannot turn this check red until that baseline is fixed; the job summary
-# and the uploaded reports show the result. A failure to build, migrate or start the
-# server still fails the job.
+# Blocking: any failing integration test fails this job (QA-01). The suite started
+# report-only because its first run in years failed widely; the baseline was fixed
+# in the PRs that followed. The job summary lists failing classes and the uploaded
+# artifact has the full reports and server logs.
+#
+# The tests run in the default tenant's time zone (see the integrationTest task in
+# fineract-provider/build.gradle), so results don't depend on the time of day.
 name: Integration tests
 
 on:
   pull_request:
+  # Runs on the integration branch too, so its Gradle cache is saved there for
+  # the PRs into it to restore (see "Set up Gradle").
+  push:
+    branches: [upgrade/java-21]
   workflow_dispatch:
 
 permissions:
@@ -19,7 +25,8 @@ permissions:
 
 concurrency:
   group: integration-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # Only PR runs: a push run cancelled by the next merge would save no cache.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   integration:
@@ -37,8 +44,12 @@ jobs:
           distribution: temurin
           java-version: '21'
 
+      # Saves the Gradle cache on upgrade/java-21 and restores it everywhere else;
+      # see build.yml for why.
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
+        with:
+          cache-read-only: ${{ github.ref != 'refs/heads/upgrade/java-21' }}
 
       # Compiling the integration sources here, outside the report-only test step,
       # means a change that breaks them still fails the job.
@@ -79,8 +90,6 @@ jobs:
 
       - name: Run integration tests
         id: tests
-        # Remove once the baseline failures are fixed, so regressions block merges (QA-01).
-        continue-on-error: true
         run: ./gradlew integrationTest --continue -Pfineract.it.baseURI=http://localhost -Pfineract.it.port=8080
 
       - name: Summarise results
@@ -102,7 +111,7 @@ jobs:
               if bad:
                   failing.append((bad, attrs.get('name', path)))
           passed = totals['tests'] - totals['skipped'] - totals['failures'] - totals['errors']
-          print('## Integration tests (report-only)')
+          print('## Integration tests')
           print(f"{passed} passed, {totals['failures'] + totals['errors']} failed, {totals['skipped']} skipped, {totals['tests']} total")
           if failing:
               print('\n| Failures | Class |\n|---|---|')

@@ -115,10 +115,7 @@ public class ClientEntityImportHandlerTest {
         firstClientRow.createCell(ClientEntityConstants.SUBMITTED_ON_COL).setCellValue(submittedDate);
         firstClientRow.createCell(ClientEntityConstants.ADDRESS_ENABLED).setCellValue("False");
 
-        File directory=new File(System.getProperty("user.home")+"\\Fineract\\bulkimport\\integration_tests\\importhandler\\client") ;
-        if (!directory.exists())
-            directory.mkdirs();
-        File file= new File(directory+"\\ClientEntity.xls");
+        File file = File.createTempFile("ClientEntity", ".xls");
         OutputStream outputStream=new FileOutputStream(file);
         workbook.write(outputStream);
         outputStream.close();
@@ -131,8 +128,7 @@ public class ClientEntityImportHandlerTest {
         Thread.sleep(3000);
 
         //check status column of output excel
-        String location=clientHelper.getOutputTemplateLocation(importDocumentId);
-        FileInputStream fileInputStream = new FileInputStream(location);
+        InputStream fileInputStream = Utils.performServerOutputTemplateGet(requestSpec, responseSpec, importDocumentId);
         Workbook outputWorkbook=new HSSFWorkbook(fileInputStream);
         Sheet outputClientEntitySheet = outputWorkbook.getSheet(TemplatePopulateImportConstants.CLIENT_ENTITY_SHEET_NAME);
         Row row= outputClientEntitySheet.getRow(1);

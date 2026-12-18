@@ -209,27 +209,27 @@ public class AccountDetailsReadPlatformServiceJpaRepositoryImpl implements Accou
             final CurrencyData currency = new CurrencyData(currencyCode, currencyName, currencyDigits, inMultiplesOf,
                     currencyDisplaySymbol, currencyNameCode);
 
-            final LocalDate submittedOnDate = JdbcSupport.getLocalDate(rs, "submittedDate");
+            final java.time.LocalDate submittedOnDate = JdbcSupport.getJavaLocalDate(rs, "submittedDate");
             final String submittedByUsername = rs.getString("submittedByUsername");
             final String submittedByFirstname = rs.getString("submittedByFirstname");
             final String submittedByLastname = rs.getString("submittedByLastname");
 
-            final LocalDate rejectedOnDate = JdbcSupport.getLocalDate(rs, "rejectedDate");
+            final java.time.LocalDate rejectedOnDate = JdbcSupport.getJavaLocalDate(rs, "rejectedDate");
             final String rejectedByUsername = rs.getString("rejectedByUsername");
             final String rejectedByFirstname = rs.getString("rejectedByFirstname");
             final String rejectedByLastname = rs.getString("rejectedByLastname");
 
-            final LocalDate approvedOnDate = JdbcSupport.getLocalDate(rs, "approvedDate");
+            final java.time.LocalDate approvedOnDate = JdbcSupport.getJavaLocalDate(rs, "approvedDate");
             final String approvedByUsername = rs.getString("approvedByUsername");
             final String approvedByFirstname = rs.getString("approvedByFirstname");
             final String approvedByLastname = rs.getString("approvedByLastname");
 
-            final LocalDate activatedOnDate = JdbcSupport.getLocalDate(rs, "activatedDate");
+            final java.time.LocalDate activatedOnDate = JdbcSupport.getJavaLocalDate(rs, "activatedDate");
             final String activatedByUsername = rs.getString("activatedByUsername");
             final String activatedByFirstname = rs.getString("activatedByFirstname");
             final String activatedByLastname = rs.getString("activatedByLastname");
 
-            final LocalDate closedOnDate = JdbcSupport.getLocalDate(rs, "closedDate");
+            final java.time.LocalDate closedOnDate = JdbcSupport.getJavaLocalDate(rs, "closedDate");
             final String closedByUsername = rs.getString("closedByUsername");
             final String closedByFirstname = rs.getString("closedByFirstname");
             final String closedByLastname = rs.getString("closedByLastname");

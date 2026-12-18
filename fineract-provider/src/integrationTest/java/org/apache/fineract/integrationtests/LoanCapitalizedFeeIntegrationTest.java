@@ -58,6 +58,8 @@ public class LoanCapitalizedFeeIntegrationTest {
     private static final Integer CHARGE_TIME_TYPE_DISBURSEMENT_CAPITALISED = 17;
     private static final Integer CHARGE_TIME_TYPE_SPECIFIED_DUE_DATE = 2;
     private static final Integer CHARGE_CALCULATION_TYPE_FLAT = 1;
+    /** Loan charges must say how they are paid; 0 = regular (ChargesHelper.CHARGE_PAYMENT_MODE_REGULAR). */
+    private static final Integer CHARGE_PAYMENT_MODE_REGULAR = 0;
     /** LoanTransactionType.FEE — must not be posted for capitalised charges. */
     private static final Integer TXN_TYPE_FEES_CHARGED = 20;
     /** LoanTransactionType.CAPITALIZED_FEE — sole income/principal txn for capitalised charges. */
@@ -209,13 +211,13 @@ public class LoanCapitalizedFeeIntegrationTest {
         final Integer clientID = ClientHelper.createClient(this.requestSpec, this.responseSpec, this.DATE_OF_JOINING);
 
         final List<HashMap> tranches = new ArrayList<>();
-        tranches.add(this.loanTransactionHelper.createTrancheDetail(null, "1 March 2011", "6000"));
-        tranches.add(this.loanTransactionHelper.createTrancheDetail(null, "1 April 2011", "4000"));
+        tranches.add(this.loanTransactionHelper.createTrancheDetail(null, this.EXPECTED_DISBURSAL_DATE, "6000"));
+        tranches.add(this.loanTransactionHelper.createTrancheDetail(null, "04 April 2011", "4000"));
 
         final String loanApplicationJSON = new LoanApplicationTestBuilder().withPrincipal(this.LP_PRINCIPAL.toString())
                 .withLoanTermFrequency(this.LOAN_TERM_FREQUENCY).withLoanTermFrequencyAsMonths().withNumberOfRepayments(this.LP_REPAYMENTS)
                 .withRepaymentEveryAfter(this.LP_REPAYMENT_PERIOD).withRepaymentFrequencyTypeAsMonths()
-                .withInterestRatePerPeriod(this.LP_INTEREST_RATE).withInterestTypeAsFlatBalance()
+                .withInterestRatePerPeriod(this.LP_INTEREST_RATE).withInterestTypeAsDecliningBalance()
                 .withAmortizationTypeAsEqualPrincipalPayments().withInterestCalculationPeriodTypeSameAsRepaymentPeriod()
                 .withExpectedDisbursementDate(this.EXPECTED_DISBURSAL_DATE).withSubmittedOnDate(this.LOAN_APPLICATION_SUBMISSION_DATE)
                 .withTranches(tranches).withLoanType(this.INDIVIDUAL_LOAN).build(clientID.toString(), loanProductID.toString(), null);
@@ -252,7 +254,9 @@ public class LoanCapitalizedFeeIntegrationTest {
         final String loanProductJSON = new LoanProductTestBuilder().withPrincipal(this.LP_PRINCIPAL.toString()).withRepaymentTypeAsMonth()
                 .withRepaymentAfterEvery(this.LP_REPAYMENT_PERIOD).withNumberOfRepayments(this.LP_REPAYMENTS).withRepaymentTypeAsMonth()
                 .withinterestRatePerPeriod(this.LP_INTEREST_RATE).withInterestRateFrequencyTypeAsMonths()
-                .withAmortizationTypeAsEqualPrincipalPayment().withInterestTypeAsFlat().withTranches(true).build(null);
+                .withAmortizationTypeAsEqualPrincipalPayment().withInterestTypeAsDecliningBalance().withTranches(true)
+                // tranche products need declining-balance interest calculated per partial period (as ClientLoanIntegrationTest)
+                .withInterestCalculationPeriodTypeAsRepaymentPeriod(true).build(null);
         return this.loanTransactionHelper.getLoanProductId(loanProductJSON);
     }
 
@@ -261,6 +265,7 @@ public class LoanCapitalizedFeeIntegrationTest {
         map.put("chargeTimeType", CHARGE_TIME_TYPE_DISBURSEMENT_CAPITALISED);
         map.put("amount", amount);
         map.put("chargeCalculationType", CHARGE_CALCULATION_TYPE_FLAT);
+        map.put("chargePaymentMode", CHARGE_PAYMENT_MODE_REGULAR);
         return new Gson().toJson(map);
     }
 
@@ -270,6 +275,7 @@ public class LoanCapitalizedFeeIntegrationTest {
         map.put("amount", amount);
         map.put("chargeCalculationType", CHARGE_CALCULATION_TYPE_FLAT);
         map.put("penalty", false);
+        map.put("chargePaymentMode", CHARGE_PAYMENT_MODE_REGULAR);
         return new Gson().toJson(map);
     }
 

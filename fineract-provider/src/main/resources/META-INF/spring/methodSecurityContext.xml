@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+
+    Licensed to the Apache Software Foundation (ASF) under one
+    or more contributor license agreements. See the NOTICE file
+    distributed with this work for additional information
+    regarding copyright ownership. The ASF licenses this file
+    to you under the Apache License, Version 2.0 (the
+    "License"); you may not use this file except in compliance
+    with the License. You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+    Unless required by applicable law or agreed to in writing,
+    software distributed under the License is distributed on an
+    "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+    KIND, either express or implied. See the License for the
+    specific language governing permissions and limitations
+    under the License.
+
+-->
+
+<!-- Method security for @PreAuthorize, in its own file so MethodSecurityContextTest can load it alone. -->
+<beans xmlns="http://www.springframework.org/schema/beans"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:sec="http://www.springframework.org/schema/security"
+	xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
+		http://www.springframework.org/schema/security https://www.springframework.org/schema/security/spring-security.xsd">
+
+	<sec:method-security pre-post-enabled="true">
+		<sec:expression-handler ref="methodSecurityExpressionHandler" />
+	</sec:method-security>
+
+	<!-- Fineract permissions are plain codes (ALL_FUNCTIONS, CREATE_DOCUMENT), not ROLE_ names. Spring Security 3.2,
+	     which the platform was built on, did not prefix hasRole/hasAnyRole; 4.0 and later prefix ROLE_ by default, so
+	     every @PreAuthorize("hasAnyRole('ALL_FUNCTIONS', ...)") check denied even the superuser (403 on documents,
+	     bulk import uploads, client and staff images, datatable registration). -->
+	<bean id="methodSecurityExpressionHandler"
+		class="org.springframework.security.access.expression.method.DefaultMethodSecurityExpressionHandler">
+		<property name="defaultRolePrefix" value="" />
+	</bean>
+</beans>

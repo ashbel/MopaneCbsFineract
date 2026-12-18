@@ -21,10 +21,12 @@ package org.apache.fineract.organisation.office.service;
 import java.math.BigDecimal;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collection;
 
 import org.apache.fineract.infrastructure.core.domain.JdbcSupport;
+import org.apache.fineract.infrastructure.core.service.DateUtils;
 import org.apache.fineract.infrastructure.core.service.RoutingDataSource;
 import org.apache.fineract.infrastructure.core.service.SearchParameters;
 import org.apache.fineract.infrastructure.security.service.PlatformSecurityContext;
@@ -35,7 +37,6 @@ import org.apache.fineract.organisation.office.data.OfficeData;
 import org.apache.fineract.organisation.office.data.OfficeTransactionData;
 import org.apache.fineract.organisation.office.exception.OfficeNotFoundException;
 import org.apache.fineract.useradministration.domain.AppUser;
-import org.joda.time.LocalDate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.dao.EmptyResultDataAccessException;
@@ -80,7 +81,7 @@ public class OfficeReadPlatformServiceImpl implements OfficeReadPlatformService 
             final String nameDecorated = rs.getString("nameDecorated");
             final String externalId = rs.getString("externalId");
             final String shortCode = rs.getString("shortCode");
-            final LocalDate openingDate = JdbcSupport.getLocalDate(rs, "openingDate");
+            final LocalDate openingDate = JdbcSupport.getJavaLocalDate(rs, "openingDate");
             final String hierarchy = rs.getString("hierarchy");
             final Long parentId = JdbcSupport.getLong(rs, "parentId");
             final String parentName = rs.getString("parentName");
@@ -122,7 +123,7 @@ public class OfficeReadPlatformServiceImpl implements OfficeReadPlatformService 
         public OfficeTransactionData mapRow(final ResultSet rs, @SuppressWarnings("unused") final int rowNum) throws SQLException {
 
             final Long id = rs.getLong("id");
-            final LocalDate transactionDate = JdbcSupport.getLocalDate(rs, "transactionDate");
+            final LocalDate transactionDate = JdbcSupport.getJavaLocalDate(rs, "transactionDate");
             final Long fromOfficeId = JdbcSupport.getLong(rs, "fromOfficeId");
             final String fromOfficeName = rs.getString("fromOfficeName");
             final Long toOfficeId = JdbcSupport.getLong(rs, "toOfficeId");
@@ -214,7 +215,7 @@ public class OfficeReadPlatformServiceImpl implements OfficeReadPlatformService 
 
         this.context.authenticatedUser();
 
-        return OfficeData.template(null, new LocalDate());
+        return OfficeData.template(null, DateUtils.getJavaLocalDateOfTenant());
     }
 
     @Override
@@ -262,7 +263,7 @@ public class OfficeReadPlatformServiceImpl implements OfficeReadPlatformService 
         final Collection<OfficeData> parentLookups = retrieveAllOfficesForDropdown();
         final Collection<CurrencyData> currencyOptions = this.currencyReadPlatformService.retrieveAllowedCurrencies();
 
-        return OfficeTransactionData.template(new LocalDate(), parentLookups, currencyOptions);
+        return OfficeTransactionData.template(DateUtils.getJavaLocalDateOfTenant(), parentLookups, currencyOptions);
     }
 
     public PlatformSecurityContext getContext() {

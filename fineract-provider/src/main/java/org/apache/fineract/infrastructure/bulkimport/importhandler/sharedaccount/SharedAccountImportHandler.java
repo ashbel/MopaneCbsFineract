@@ -30,6 +30,7 @@ import org.apache.fineract.infrastructure.bulkimport.importhandler.ImportHandler
 import org.apache.fineract.infrastructure.bulkimport.importhandler.helper.DateSerializer;
 import org.apache.fineract.infrastructure.core.data.CommandProcessingResult;
 import org.apache.fineract.infrastructure.core.exception.*;
+import org.apache.fineract.infrastructure.core.service.DateUtils;
 import org.apache.fineract.portfolio.shareaccounts.data.ShareAccountChargeData;
 import org.apache.fineract.portfolio.shareaccounts.data.ShareAccountData;
 import org.apache.poi.ss.usermodel.*;
@@ -131,8 +132,8 @@ public class SharedAccountImportHandler implements ImportHandler {
         String status=ImportHandlerUtils.readAsString(SharedAccountsConstants.STATUS_COL,row);
         statuses.add(status);
 
-        return ShareAccountData.importInstance(clientId,productId,totNoOfShares,externalId,submittedOnDate,minimumActivePeriodDays,
-                minimumActivePeriodFrequencyType,lockInPeriod,lockPeriodFrequencyType,applicationDate,allowDividendCalc,charges,
+        return ShareAccountData.importInstance(clientId,productId,totNoOfShares,externalId,DateUtils.toJavaLocalDate(submittedOnDate),minimumActivePeriodDays,
+                minimumActivePeriodFrequencyType,lockInPeriod,lockPeriodFrequencyType,DateUtils.toJavaLocalDate(applicationDate),allowDividendCalc,charges,
                 defaultSavingsAccountId,row.getRowNum(),locale,dateFormat);
     }
 
@@ -142,7 +143,7 @@ public class SharedAccountImportHandler implements ImportHandler {
         int errorCount=0;
         String errorMessage="";
         GsonBuilder gsonBuilder = new GsonBuilder();
-        gsonBuilder.registerTypeAdapter(LocalDate.class, new DateSerializer(dateFormat));
+        DateSerializer.registerOn(gsonBuilder, dateFormat);
 
         for (ShareAccountData shareAccountData: shareAccountDataList) {
             try {

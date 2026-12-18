@@ -822,9 +822,15 @@ public class LoanTransaction extends AbstractPersistableCustom<Long> {
         return this.paymentDetail;
     }
     
+    /**
+     * Whether this transaction moves money against the schedule. "Fees Charged" (FEE) only records that a charge was
+     * applied, like an accrual or a capitalised fee, so it isn't a payment: counting it as one made interest
+     * recalculation (AbstractLoanScheduleGenerator.rescheduleNextInstallments) treat every applied fee as an early
+     * payment and push that amount into the next installment's principal.
+     */
     public boolean isPaymentTransaction() {
         return this.isNotReversed()
                 && !(this.isDisbursement() || this.isAccrual() || this.isRepaymentAtDisbursement() || this.isNonMonetaryTransaction() || this
-                        .isIncomePosting() || this.isCapitalisedFee());
+                        .isIncomePosting() || this.isCapitalisedFee() || this.isFee());
     }
 }

@@ -18,9 +18,9 @@
  */
 package org.apache.fineract.infrastructure.hooks.data;
 
-import org.joda.time.LocalDate;
 
 import java.io.Serializable;
+import java.time.LocalDate;
 import java.util.List;
 
 public class HookData implements Serializable {

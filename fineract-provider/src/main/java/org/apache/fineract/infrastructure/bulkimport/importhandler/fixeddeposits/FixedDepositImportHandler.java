@@ -307,7 +307,7 @@ public class FixedDepositImportHandler implements ImportHandler {
     private int importSavingsClosing(Long savingsId, int i,String dateFormat) {
         if(closedOnDate.get(i)!=null) {
             GsonBuilder gsonBuilder = new GsonBuilder();
-            gsonBuilder.registerTypeAdapter(LocalDate.class, new DateSerializer(dateFormat));
+            DateSerializer.registerOn(gsonBuilder, dateFormat);
             String payload = gsonBuilder.create().toJson(closedOnDate.get(i));
             final CommandWrapper commandRequest = new CommandWrapperBuilder() //
                     .closeFixedDepositAccount(savingsId)//
@@ -320,7 +320,7 @@ public class FixedDepositImportHandler implements ImportHandler {
 
     private CommandProcessingResult importSavings(int i,String dateFormat) {
         GsonBuilder gsonBuilder = new GsonBuilder();
-        gsonBuilder.registerTypeAdapter(LocalDate.class, new DateSerializer(dateFormat));
+        DateSerializer.registerOn(gsonBuilder, dateFormat);
         gsonBuilder.registerTypeAdapter(EnumOptionData.class,new EnumOptionDataIdSerializer());
         JsonObject savingsJsonob=gsonBuilder.create().toJsonTree(savings.get(i)).getAsJsonObject();
         savingsJsonob.remove("withdrawalFeeForTransfers");
@@ -344,7 +344,7 @@ public class FixedDepositImportHandler implements ImportHandler {
     private int importSavingsApproval(Long savingsId, int i,String dateFormat) {
         if(approvalDates.get(i)!=null) {
             GsonBuilder gsonBuilder = new GsonBuilder();
-            gsonBuilder.registerTypeAdapter(LocalDate.class, new DateSerializer(dateFormat));
+            DateSerializer.registerOn(gsonBuilder, dateFormat);
             String payload = gsonBuilder.create().toJson(approvalDates.get(i));
             final CommandWrapper commandRequest = new CommandWrapperBuilder() //
                     .approveFixedDepositAccountApplication(savingsId)//
@@ -358,7 +358,7 @@ public class FixedDepositImportHandler implements ImportHandler {
     private int importSavingsActivation(Long savingsId, int i, String dateFormat) {
         if(activationDates.get(i)!=null) {
             GsonBuilder gsonBuilder = new GsonBuilder();
-            gsonBuilder.registerTypeAdapter(LocalDate.class, new DateSerializer(dateFormat));
+            DateSerializer.registerOn(gsonBuilder, dateFormat);
             String payload = gsonBuilder.create().toJson(activationDates.get(i));
             final CommandWrapper commandRequest = new CommandWrapperBuilder() //
                     .fixedDepositAccountActivation(savingsId)//

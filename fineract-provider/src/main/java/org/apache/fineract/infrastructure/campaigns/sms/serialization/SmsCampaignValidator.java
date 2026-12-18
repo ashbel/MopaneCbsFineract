@@ -19,6 +19,7 @@
 package org.apache.fineract.infrastructure.campaigns.sms.serialization;
 
 import java.lang.reflect.Type;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
@@ -38,7 +39,6 @@ import org.apache.fineract.infrastructure.gcm.domain.DeviceRegistration;
 import org.apache.fineract.infrastructure.gcm.domain.DeviceRegistrationRepositoryWrapper;
 import org.apache.fineract.portfolio.calendar.domain.CalendarFrequencyType;
 import org.apache.fineract.portfolio.client.domain.Client;
-import org.joda.time.LocalDate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -162,7 +162,7 @@ public class SmsCampaignValidator {
         }
 
         if (this.fromApiJsonHelper.parameterExists(SmsCampaignValidator.submittedOnDateParamName, element)) {
-            final LocalDate submittedOnDate = this.fromApiJsonHelper.extractLocalDateNamed(SmsCampaignValidator.submittedOnDateParamName,
+            final LocalDate submittedOnDate = this.fromApiJsonHelper.extractJavaLocalDateNamed(SmsCampaignValidator.submittedOnDateParamName,
                     element);
             baseDataValidator.reset().parameter(SmsCampaignValidator.submittedOnDateParamName).value(submittedOnDate).notNull();
         }
@@ -274,7 +274,7 @@ public class SmsCampaignValidator {
 
         final JsonElement element = this.fromApiJsonHelper.parse(json);
 
-        final LocalDate closeDate = this.fromApiJsonHelper.extractLocalDateNamed(SmsCampaignValidator.closureDateParamName, element);
+        final LocalDate closeDate = this.fromApiJsonHelper.extractJavaLocalDateNamed(SmsCampaignValidator.closureDateParamName, element);
         baseDataValidator.reset().parameter(SmsCampaignValidator.closureDateParamName).value(closeDate).notNull();
 
         throwExceptionIfValidationWarningsExist(dataValidationErrors);
@@ -293,7 +293,7 @@ public class SmsCampaignValidator {
         final JsonElement element = this.fromApiJsonHelper.parse(json);
 
         final LocalDate activationDate = this.fromApiJsonHelper
-                .extractLocalDateNamed(SmsCampaignValidator.activationDateParamName, element);
+                .extractJavaLocalDateNamed(SmsCampaignValidator.activationDateParamName, element);
         baseDataValidator.reset().parameter(SmsCampaignValidator.activationDateParamName).value(activationDate).notNull();
 
         throwExceptionIfValidationWarningsExist(dataValidationErrors);
@@ -311,7 +311,7 @@ public class SmsCampaignValidator {
 
         final JsonElement element = this.fromApiJsonHelper.parse(json);
 
-        final LocalDate closeDate = this.fromApiJsonHelper.extractLocalDateNamed(SmsCampaignValidator.closureDateParamName, element);
+        final LocalDate closeDate = this.fromApiJsonHelper.extractJavaLocalDateNamed(SmsCampaignValidator.closureDateParamName, element);
         baseDataValidator.reset().parameter(SmsCampaignValidator.closureDateParamName).value(closeDate).notNull();
 
         throwExceptionIfValidationWarningsExist(dataValidationErrors);

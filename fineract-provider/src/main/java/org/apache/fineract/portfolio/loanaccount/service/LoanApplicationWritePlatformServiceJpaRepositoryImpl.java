@@ -1007,12 +1007,12 @@ public class LoanApplicationWritePlatformServiceJpaRepositoryImpl implements Loa
      */
     private void handleDataIntegrityIssues(final JsonCommand command, final Throwable realCause, final Exception dve) {
     	
-        if (realCause.getMessage().contains("loan_account_no_UNIQUE") || realCause.getCause().getMessage().contains("loan_account_no_UNIQUE")) {
+        if (causeMentions(realCause, "loan_account_no_UNIQUE")) {
 
             final String accountNo = command.stringValueOfParameterNamed("accountNo");
             throw new PlatformDataIntegrityException("error.msg.loan.duplicate.accountNo", "Loan with accountNo `" + accountNo
                     + "` already exists", "accountNo", accountNo);
-        } else if (realCause.getMessage().contains("loan_externalid_UNIQUE") || realCause.getCause().getMessage().contains("loan_externalid_UNIQUE")) {
+        } else if (causeMentions(realCause, "loan_externalid_UNIQUE")) {
             final String externalId = command.stringValueOfParameterNamed("externalId");
             throw new PlatformDataIntegrityException("error.msg.loan.duplicate.externalId", "Loan with externalId `" + externalId
                     + "` already exists", "externalId", externalId);
@@ -1020,6 +1020,20 @@ public class LoanApplicationWritePlatformServiceJpaRepositoryImpl implements Loa
 
         logAsErrorUnexpectedDataIntegrityException(dve);
         throw new PlatformDataIntegrityException("error.msg.unknown.data.integrity.issue", "Unknown data integrity issue with resource.");
+    }
+
+    /**
+     * Whether the root cause or its own cause names {@code constraint}. Either may lack a cause or a message (an
+     * out-of-range MySQL value, for one): reading them unguarded turned every such data integrity issue into a
+     * NullPointerException and a 500 instead of the "unknown data integrity issue" 403 below.
+     */
+    static boolean causeMentions(final Throwable realCause, final String constraint) {
+        return messageMentions(realCause, constraint)
+                || realCause != null && messageMentions(realCause.getCause(), constraint);
+    }
+
+    private static boolean messageMentions(final Throwable t, final String constraint) {
+        return t != null && t.getMessage() != null && t.getMessage().contains(constraint);
     }
 
     private void logAsErrorUnexpectedDataIntegrityException(final Exception dve) {

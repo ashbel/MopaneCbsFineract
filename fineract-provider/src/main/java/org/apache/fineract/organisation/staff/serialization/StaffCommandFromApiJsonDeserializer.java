@@ -34,7 +34,6 @@ import org.apache.fineract.infrastructure.core.exception.PlatformApiDataValidati
 import org.apache.fineract.infrastructure.core.serialization.FromJsonHelper;
 import org.apache.fineract.organisation.staff.service.StaffReadPlatformService;
 import org.apache.fineract.portfolio.client.api.ClientApiConstants;
-import org.joda.time.LocalDate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -103,7 +102,7 @@ public final class StaffCommandFromApiJsonDeserializer {
             baseDataValidator.reset().parameter("isActive").value(activeFlag).notNull();
         }
         
-        final LocalDate joiningDate = this.fromApiJsonHelper.extractLocalDateNamed("joiningDate", element);
+        final java.time.LocalDate joiningDate = this.fromApiJsonHelper.extractJavaLocalDateNamed("joiningDate", element);
         baseDataValidator.reset().parameter("joiningDate").value(joiningDate).notNull();
        
         if (this.fromApiJsonHelper.parameterExists("dateFormat", element)) {
@@ -180,7 +179,7 @@ public final class StaffCommandFromApiJsonDeserializer {
         }
                 
         if (this.fromApiJsonHelper.parameterExists("joiningDate", element)) {
-            final LocalDate joiningDate = this.fromApiJsonHelper.extractLocalDateNamed("joiningDate", element);
+            final java.time.LocalDate joiningDate = this.fromApiJsonHelper.extractJavaLocalDateNamed("joiningDate", element);
             baseDataValidator.reset().parameter("joiningDate").value(joiningDate).notNull();
         }
 

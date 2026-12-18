@@ -253,6 +253,12 @@ task integrationTest(type:Test){
     ['fineract.it.baseURI', 'fineract.it.port'].each { key ->
         if (project.hasProperty(key)) { systemProperty key, project.property(key) }
     }
+    // The tests work out "today", month ends and due dates on the client side (Calendar.getInstance(), new LocalDate(),
+    // and DateUtils, which falls back to the JVM's zone outside a tenant request), while the server uses the tenant's
+    // zone. Run the test JVM in the default tenant's zone (Utils.TENANT_TIME_ZONE) so both agree on the date;
+    // otherwise share account and recurring deposit tests fail whenever the runner's date differs from Kolkata's
+    // (18:30-24:00 UTC every day).
+    jvmArgs '-Duser.timezone=Asia/Kolkata'
     testLogging {
         events 'failed'
         exceptionFormat 'short'

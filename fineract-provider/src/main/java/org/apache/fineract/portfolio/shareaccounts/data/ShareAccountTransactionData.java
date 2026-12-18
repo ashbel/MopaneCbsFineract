@@ -19,9 +19,9 @@
 package org.apache.fineract.portfolio.shareaccounts.data;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 
 import org.apache.fineract.infrastructure.core.data.EnumOptionData;
-import org.joda.time.LocalDate;
 
 @SuppressWarnings("unused")
 public class ShareAccountTransactionData {

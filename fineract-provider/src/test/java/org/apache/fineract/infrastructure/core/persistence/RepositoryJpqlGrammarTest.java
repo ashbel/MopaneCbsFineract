@@ -23,7 +23,10 @@ import static org.junit.Assert.fail;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import org.junit.Test;
 import org.springframework.beans.factory.annotation.AnnotatedBeanDefinition;
@@ -32,6 +35,7 @@ import org.springframework.context.annotation.ClassPathScanningCandidateComponen
 import org.springframework.core.type.filter.AssignableTypeFilter;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.Repository;
+import org.springframework.data.repository.query.Param;
 
 /**
  * Parses every non-native {@code @Query} with the same grammar Spring Data uses at
@@ -69,6 +73,48 @@ public class RepositoryJpqlGrammarTest {
         if (!failures.isEmpty()) {
             fail(failures.size() + " of " + checked + " declared queries do not parse:\n\n" + String.join("\n\n", failures));
         }
+    }
+
+    private static final Pattern PARENTHESISED_PARAMETER = Pattern.compile("(?i)\\bin\\s*\\(\\s*:(\\w+)\\s*\\)");
+
+    /**
+     * Spring Data's parser accepts {@code in (:ids)}, but EclipseLink binds a parenthesised parameter as one value and
+     * rejects a list at runtime ("You have attempted to set a value of type class java.util.ArrayList for parameter
+     * ids with expected type of class java.lang.Long"). Collection parameters must be written {@code in :ids}.
+     */
+    @Test
+    public void collectionParametersAreNotParenthesised() throws Exception {
+        final List<String> failures = new ArrayList<>();
+        for (final Class<?> repository : repositoryInterfaces()) {
+            for (final Method method : repository.getDeclaredMethods()) {
+                final Query query = method.getAnnotation(Query.class);
+                if (query == null || query.nativeQuery()) {
+                    continue;
+                }
+                final Matcher matcher = PARENTHESISED_PARAMETER.matcher(query.value());
+                while (matcher.find()) {
+                    if (isCollectionParameter(method, matcher.group(1))) {
+                        failures.add(repository.getSimpleName() + "." + method.getName() + ": " + matcher.group());
+                    }
+                }
+            }
+        }
+        if (!failures.isEmpty()) {
+            fail("Write collection parameters as \"in :name\" for EclipseLink:\n" + String.join("\n", failures));
+        }
+    }
+
+    private static boolean isCollectionParameter(final Method method, final String name) {
+        final java.lang.annotation.Annotation[][] annotations = method.getParameterAnnotations();
+        for (int i = 0; i < annotations.length; i++) {
+            for (final java.lang.annotation.Annotation annotation : annotations[i]) {
+                if (annotation instanceof Param && ((Param) annotation).value().equals(name)) {
+                    final Class<?> type = method.getParameterTypes()[i];
+                    return Collection.class.isAssignableFrom(type) || type.isArray();
+                }
+            }
+        }
+        return false;
     }
 
     static List<Class<?>> repositoryInterfaces() throws ClassNotFoundException {

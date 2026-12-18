@@ -45,6 +45,7 @@ public class LoanTransactionEnumData {
     private final boolean refund;
     private final boolean refundForActiveLoans;
     private final boolean capitalisedFee;
+    private final boolean feeCharged;
 
     public LoanTransactionEnumData(final Long id, final String code, final String value) {
         this.id = id;
@@ -67,6 +68,7 @@ public class LoanTransactionEnumData {
         this.chargePayment = Long.valueOf(17).equals(this.id);
         this.refundForActiveLoans = Long.valueOf(18).equals(this.id);
         this.capitalisedFee = Long.valueOf(21).equals(this.id);
+        this.feeCharged = Long.valueOf(20).equals(this.id);
     }
 
     public Long id() {
@@ -154,6 +156,11 @@ public class LoanTransactionEnumData {
 
     public boolean isCapitalisedFee() {
         return this.capitalisedFee;
+    }
+
+    /** "Fees Charged" (LoanTransactionType.FEE): this fork's accrual of a loan charge. */
+    public boolean isFeeCharged() {
+        return this.feeCharged;
     }
 
 }

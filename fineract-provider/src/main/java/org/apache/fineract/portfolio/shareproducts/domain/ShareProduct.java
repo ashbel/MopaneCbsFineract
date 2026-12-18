@@ -19,6 +19,7 @@
 package org.apache.fineract.portfolio.shareproducts.domain;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.util.Date;
 import java.util.Set;
 
@@ -46,7 +47,6 @@ import org.apache.fineract.portfolio.charge.domain.Charge;
 import org.apache.fineract.portfolio.common.domain.PeriodFrequencyType;
 import org.apache.fineract.portfolio.shareproducts.data.ShareProductMarketPriceData;
 import org.apache.fineract.useradministration.domain.AppUser;
-import org.joda.time.DateTime;
 
 @Entity
 @Table(name = "m_share_product")
@@ -136,8 +136,8 @@ public class ShareProduct extends AbstractAuditableCustom<AppUser, Long> {
             final BigDecimal shareCapital, final Long minimumShares, final Long nominalShares, final Long maximumShares,
             Set<ShareProductMarketPrice> marketPrice, Set<Charge> charges, final Boolean allowDividendCalculationForInactiveClients,
             final Integer lockinPeriod, final PeriodFrequencyType lockPeriodType, final Integer minimumActivePeriod,
-            final PeriodFrequencyType minimumActivePeriodForDividendsType, AppUser createdBy, DateTime createdDate, AppUser lastModifiedBy,
-            DateTime lastModifiedDate, final AccountingRuleType accountingRuleType) {
+            final PeriodFrequencyType minimumActivePeriodForDividendsType, AppUser createdBy, Instant createdDate, AppUser lastModifiedBy,
+            Instant lastModifiedDate, final AccountingRuleType accountingRuleType) {
 
         this.name = name;
         this.shortName = shortName;

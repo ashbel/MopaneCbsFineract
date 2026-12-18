@@ -27,6 +27,8 @@ import org.apache.fineract.infrastructure.bulkimport.constants.LoanConstants;
 import org.apache.fineract.infrastructure.bulkimport.constants.TemplatePopulateImportConstants;
 import org.apache.fineract.integrationtests.common.*;
 import org.apache.fineract.integrationtests.common.funds.FundsResourceHandler;
+import org.apache.fineract.integrationtests.bulkimport.importhandler.ImportTestSheets;
+import org.apache.fineract.integrationtests.common.Utils;
 import org.apache.fineract.integrationtests.common.loans.LoanProductTestBuilder;
 import org.apache.fineract.integrationtests.common.loans.LoanTransactionHelper;
 import org.apache.fineract.integrationtests.common.organisation.StaffHelper;
@@ -106,48 +108,49 @@ public class LoanImportHandlerTest {
         //insert dummy data into loan Sheet
         Sheet loanSheet = workbook.getSheet(TemplatePopulateImportConstants.LOANS_SHEET_NAME);
         Row firstLoanRow=loanSheet.getRow(1);
+        Row clientLookupRow=ImportTestSheets.rowForId(loanSheet, LoanConstants.LOOKUP_CLIENT_NAME_COL, outcome_client_creation);
         Sheet officeSheet=workbook.getSheet(TemplatePopulateImportConstants.OFFICE_SHEET_NAME);
-        firstLoanRow.createCell(LoanConstants.OFFICE_NAME_COL).setCellValue(officeSheet.getRow(1).getCell(1).getStringCellValue());
+        ImportTestSheets.copyCell(firstLoanRow, LoanConstants.OFFICE_NAME_COL, officeSheet.getRow(1).getCell(1));
         firstLoanRow.createCell(LoanConstants.LOAN_TYPE_COL).setCellValue("Individual");
-        firstLoanRow.createCell(LoanConstants.CLIENT_NAME_COL).setCellValue(loanSheet.getRow(1).getCell(LoanConstants.LOOKUP_CLIENT_NAME_COL).getStringCellValue());
-        firstLoanRow.createCell(LoanConstants.CLIENT_EXTERNAL_ID).setCellValue(loanSheet.getRow(1).getCell(LoanConstants.LOOKUP_CLIENT_EXTERNAL_ID).getStringCellValue());
+        ImportTestSheets.copyCell(firstLoanRow, LoanConstants.CLIENT_NAME_COL, clientLookupRow.getCell(LoanConstants.LOOKUP_CLIENT_NAME_COL));
+        ImportTestSheets.copyCell(firstLoanRow, LoanConstants.CLIENT_EXTERNAL_ID, clientLookupRow.getCell(LoanConstants.LOOKUP_CLIENT_EXTERNAL_ID));
         Sheet loanProductSheet=workbook.getSheet(TemplatePopulateImportConstants.PRODUCT_SHEET_NAME);
-        firstLoanRow.createCell(LoanConstants.PRODUCT_COL).setCellValue(loanProductSheet.getRow(1).getCell(1).getStringCellValue());
+        ImportTestSheets.copyCell(firstLoanRow, LoanConstants.PRODUCT_COL, loanProductSheet.getRow(1).getCell(1));
         Sheet staffSheet=workbook.getSheet(TemplatePopulateImportConstants.STAFF_SHEET_NAME);
-        firstLoanRow.createCell(LoanConstants.LOAN_OFFICER_NAME_COL).setCellValue(staffSheet.getRow(1).getCell(1).getStringCellValue());
+        ImportTestSheets.copyCell(firstLoanRow, LoanConstants.LOAN_OFFICER_NAME_COL, staffSheet.getRow(1).getCell(1));
         SimpleDateFormat simpleDateFormat=new SimpleDateFormat("dd MMMM yyyy");
         Date date=simpleDateFormat.parse("13 May 2017");
         firstLoanRow.createCell(LoanConstants.SUBMITTED_ON_DATE_COL).setCellValue(date);
         firstLoanRow.createCell(LoanConstants.APPROVED_DATE_COL).setCellValue(date);
         firstLoanRow.createCell(LoanConstants.DISBURSED_DATE_COL).setCellValue(date);
         Sheet extrasSheet=workbook.getSheet(TemplatePopulateImportConstants.EXTRAS_SHEET_NAME);
-        firstLoanRow.createCell(LoanConstants.DISBURSED_PAYMENT_TYPE_COL).setCellValue(extrasSheet.getRow(1).getCell(3).getStringCellValue());
-        firstLoanRow.createCell(LoanConstants.FUND_NAME_COL).setCellValue(extrasSheet.getRow(1).getCell(1).getStringCellValue());
-        firstLoanRow.createCell(LoanConstants.PRINCIPAL_COL).setCellValue(loanProductSheet.getRow(1).getCell(3).getNumericCellValue());
-        firstLoanRow.createCell(LoanConstants.NO_OF_REPAYMENTS_COL).setCellValue(loanProductSheet.getRow(1).getCell(6).getNumericCellValue());
-        firstLoanRow.createCell(LoanConstants.REPAID_EVERY_COL).setCellValue(loanProductSheet.getRow(1).getCell(9).getNumericCellValue());
-        firstLoanRow.createCell(LoanConstants.REPAID_EVERY_FREQUENCY_COL).setCellValue(loanProductSheet.getRow(1).getCell(10).getStringCellValue());
-        firstLoanRow.createCell(LoanConstants.LOAN_TERM_COL).setCellValue(loanProductSheet.getRow(1).getCell(8).getNumericCellValue());
-        firstLoanRow.createCell(LoanConstants.LOAN_TERM_FREQUENCY_COL).setCellValue(loanProductSheet.getRow(1).getCell(10).getStringCellValue());
-        firstLoanRow.createCell(LoanConstants.NOMINAL_INTEREST_RATE_COL).setCellValue(loanProductSheet.getRow(1).getCell(11).getNumericCellValue());
-        firstLoanRow.createCell(LoanConstants.NOMINAL_INTEREST_RATE_FREQUENCY_COL).setCellValue(loanProductSheet.getRow(1).getCell(14).getStringCellValue());
-        firstLoanRow.createCell(LoanConstants.AMORTIZATION_COL).setCellValue(loanProductSheet.getRow(1).getCell(15).getStringCellValue());
-        firstLoanRow.createCell(LoanConstants.INTEREST_METHOD_COL).setCellValue(loanProductSheet.getRow(1).getCell(16).getStringCellValue());
-        firstLoanRow.createCell(LoanConstants.INTEREST_CALCULATION_PERIOD_COL).setCellValue(loanProductSheet.getRow(1).getCell(17).getStringCellValue());
+        ImportTestSheets.copyCell(firstLoanRow, LoanConstants.DISBURSED_PAYMENT_TYPE_COL, extrasSheet.getRow(1).getCell(3));
+        ImportTestSheets.copyCell(firstLoanRow, LoanConstants.FUND_NAME_COL, extrasSheet.getRow(1).getCell(1));
+        ImportTestSheets.copyCell(firstLoanRow, LoanConstants.PRINCIPAL_COL, loanProductSheet.getRow(1).getCell(3));
+        ImportTestSheets.copyCell(firstLoanRow, LoanConstants.NO_OF_REPAYMENTS_COL, loanProductSheet.getRow(1).getCell(6));
+        ImportTestSheets.copyCell(firstLoanRow, LoanConstants.REPAID_EVERY_COL, loanProductSheet.getRow(1).getCell(9));
+        ImportTestSheets.copyCell(firstLoanRow, LoanConstants.REPAID_EVERY_FREQUENCY_COL, loanProductSheet.getRow(1).getCell(10));
+        // Column 8 of the product sheet is the maximum number of repayments (999999999 when the product sets none),
+        // not a loan term: the term has to cover the schedule, # of repayments x repaid every.
+        firstLoanRow.createCell(LoanConstants.LOAN_TERM_COL).setCellValue(loanProductSheet.getRow(1).getCell(6).getNumericCellValue()
+                * loanProductSheet.getRow(1).getCell(9).getNumericCellValue());
+        ImportTestSheets.copyCell(firstLoanRow, LoanConstants.LOAN_TERM_FREQUENCY_COL, loanProductSheet.getRow(1).getCell(10));
+        ImportTestSheets.copyCell(firstLoanRow, LoanConstants.NOMINAL_INTEREST_RATE_COL, loanProductSheet.getRow(1).getCell(11));
+        ImportTestSheets.copyCell(firstLoanRow, LoanConstants.NOMINAL_INTEREST_RATE_FREQUENCY_COL, loanProductSheet.getRow(1).getCell(14));
+        ImportTestSheets.copyCell(firstLoanRow, LoanConstants.AMORTIZATION_COL, loanProductSheet.getRow(1).getCell(15));
+        ImportTestSheets.copyCell(firstLoanRow, LoanConstants.INTEREST_METHOD_COL, loanProductSheet.getRow(1).getCell(16));
+        ImportTestSheets.copyCell(firstLoanRow, LoanConstants.INTEREST_CALCULATION_PERIOD_COL, loanProductSheet.getRow(1).getCell(17));
         firstLoanRow.createCell(LoanConstants.ARREARS_TOLERANCE_COL).setCellValue(0);
-        firstLoanRow.createCell(LoanConstants.REPAYMENT_STRATEGY_COL).setCellValue(loanProductSheet.getRow(1).getCell(19).getStringCellValue());
+        ImportTestSheets.copyCell(firstLoanRow, LoanConstants.REPAYMENT_STRATEGY_COL, loanProductSheet.getRow(1).getCell(19));
         firstLoanRow.createCell(LoanConstants.GRACE_ON_PRINCIPAL_PAYMENT_COL).setCellValue(0);
         firstLoanRow.createCell(LoanConstants.GRACE_ON_INTEREST_PAYMENT_COL).setCellValue(0);
         firstLoanRow.createCell(LoanConstants.GRACE_ON_INTEREST_CHARGED_COL).setCellValue(0);
         firstLoanRow.createCell(LoanConstants.FIRST_REPAYMENT_COL).setCellValue(date);
         firstLoanRow.createCell(LoanConstants.TOTAL_AMOUNT_REPAID_COL).setCellValue(6000);
         firstLoanRow.createCell(LoanConstants.LAST_REPAYMENT_DATE_COL).setCellValue(date);
-        firstLoanRow.createCell(LoanConstants.REPAYMENT_TYPE_COL).setCellValue(extrasSheet.getRow(1).getCell(3).getStringCellValue());
+        ImportTestSheets.copyCell(firstLoanRow, LoanConstants.REPAYMENT_TYPE_COL, extrasSheet.getRow(1).getCell(3));
 
-        File directory=new File(System.getProperty("user.home")+"\\Fineract\\bulkimport\\integration_tests\\importhandler\\loan") ;
-        if (!directory.exists())
-            directory.mkdirs();
-        File file= new File(directory+"\\Loan.xls");
+        File file = File.createTempFile("Loan", ".xls");
         OutputStream outputStream=new FileOutputStream(file);
         workbook.write(outputStream);
         outputStream.close();
@@ -160,8 +163,7 @@ public class LoanImportHandlerTest {
         Thread.sleep(3000);
 
         //check status column of output excel
-        String location=loanTransactionHelper.getOutputTemplateLocation(importDocumentId);
-        FileInputStream fileInputStream = new FileInputStream(location);
+        InputStream fileInputStream = Utils.performServerOutputTemplateGet(requestSpec, responseSpec, importDocumentId);
         Workbook Outputworkbook=new HSSFWorkbook(fileInputStream);
         Sheet outputLoanSheet = Outputworkbook.getSheet(TemplatePopulateImportConstants.LOANS_SHEET_NAME);
         Row row= outputLoanSheet.getRow(1);

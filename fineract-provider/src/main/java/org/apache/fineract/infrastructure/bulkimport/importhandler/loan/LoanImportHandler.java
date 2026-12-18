@@ -367,7 +367,7 @@ public class LoanImportHandler implements ImportHandler {
 
     private Integer importLoanRepayment(CommandProcessingResult result, int rowIndex,String dateFormat) {
         GsonBuilder gsonBuilder = new GsonBuilder();
-        gsonBuilder.registerTypeAdapter(LocalDate.class, new DateSerializer(dateFormat));
+        DateSerializer.registerOn(gsonBuilder, dateFormat);
         JsonObject loanRepaymentJsonob=gsonBuilder.create().toJsonTree(loanRepayments.get(rowIndex)).getAsJsonObject();
         loanRepaymentJsonob.remove("manuallyReversed");
         String payload=loanRepaymentJsonob.toString();
@@ -385,7 +385,7 @@ public class LoanImportHandler implements ImportHandler {
             DisbursementData disbusalData = disbursalDates.get(rowIndex);
             String linkAccountId = disbusalData.getLinkAccountId();
             GsonBuilder gsonBuilder = new GsonBuilder();
-            gsonBuilder.registerTypeAdapter(LocalDate.class, new DateSerializer(dateFormat));
+            DateSerializer.registerOn(gsonBuilder, dateFormat);
             if (linkAccountId != null && linkAccountId != "") {
                 String payload =gsonBuilder.create().toJson(disbusalData);
                 final CommandWrapper commandRequest = new CommandWrapperBuilder() //
@@ -408,7 +408,7 @@ public class LoanImportHandler implements ImportHandler {
     private Integer importLoanApproval(CommandProcessingResult result, int rowIndex,String dateFormat) {
         if (approvalDates.get(rowIndex) != null) {
             GsonBuilder gsonBuilder = new GsonBuilder();
-            gsonBuilder.registerTypeAdapter(LocalDate.class, new DateSerializer(dateFormat));
+            DateSerializer.registerOn(gsonBuilder, dateFormat);
             String payload = gsonBuilder.create().toJson(approvalDates.get(rowIndex));
             final CommandWrapper commandRequest = new CommandWrapperBuilder() //
                     .approveLoanApplication(result.getLoanId()) //
@@ -421,7 +421,7 @@ public class LoanImportHandler implements ImportHandler {
 
     private CommandProcessingResult importLoan(int rowIndex,String dateFormat) {
         GsonBuilder gsonBuilder = new GsonBuilder();
-        gsonBuilder.registerTypeAdapter(LocalDate.class, new DateSerializer(dateFormat));
+        DateSerializer.registerOn(gsonBuilder, dateFormat);
         gsonBuilder.registerTypeAdapter(EnumOptionData.class,new EnumOptionDataValueSerializer());
         JsonObject loanJsonOb  = gsonBuilder.create().toJsonTree(loans.get(rowIndex)).getAsJsonObject();
         loanJsonOb.remove("isLoanProductLinkedToFloatingRate");

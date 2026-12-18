@@ -31,7 +31,6 @@ import java.util.Set;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
-import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import jakarta.persistence.Temporal;
@@ -103,8 +102,9 @@ public class Calendar extends AbstractAuditableCustom<AppUser, Long> {
     @Temporal(TemporalType.TIME)
     private Date meetingtime;
     
-    @OneToMany(fetch = FetchType.EAGER)
-    @JoinColumn(name = "calendar_id")
+    // Owned by CalendarHistory.calendar. As a unidirectional @OneToMany with a join column, EclipseLink also wrote
+    // calendar_id from this side and the history INSERT named the column twice.
+    @OneToMany(fetch = FetchType.EAGER, mappedBy = "calendar")
     private Set<CalendarHistory> calendarHistory = new HashSet<>();
 
     protected Calendar() {

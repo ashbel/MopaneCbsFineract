@@ -19,6 +19,9 @@
 package org.apache.fineract.organisation.teller.data;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.Date;
 
 import org.apache.fineract.infrastructure.core.api.JsonCommand;
@@ -32,8 +35,6 @@ import org.apache.fineract.organisation.teller.exception.CashierDateRangeOutOfTe
 import org.apache.fineract.organisation.teller.exception.CashierInsufficientAmountException;
 import org.apache.fineract.organisation.teller.service.TellerManagementReadPlatformService;
 import org.apache.fineract.useradministration.domain.AppUser;
-import org.joda.time.LocalDate;
-import org.joda.time.LocalDateTime;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -41,6 +42,12 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class CashierTransactionDataValidator {
+
+	/**
+	 * The tenant's time of day as MySQL's TIME() reads it. An ISO date-time with an offset, as Joda's
+	 * {@code toDateTime()} printed it, is misread by MySQL 5.5 (2026-12-17T10:15:00.000Z gives 00:20:26).
+	 */
+	private static final DateTimeFormatter TIME_OF_DAY = DateTimeFormatter.ofPattern("HH:mm:ss");
 
 	private final TellerManagementReadPlatformService tellerManagementReadPlatformService;
 	private final JdbcTemplate jdbcTemplate;
@@ -86,8 +93,8 @@ public class CashierTransactionDataValidator {
 	public void validateCashierAllowedDateAndTime(final Cashier cashier,
 			final Teller teller) {
 		Long staffId = cashier.getStaff().getId();
-		final LocalDate fromDate = new LocalDate(cashier.getStartDate());
-		final LocalDate endDate = new LocalDate(cashier.getEndDate());
+		final LocalDate fromDate = DateUtils.toJavaLocalDate(cashier.getStartDate());
+		final LocalDate endDate = DateUtils.toJavaLocalDate(cashier.getEndDate());
 		final LocalDate tellerFromDate = teller.getStartLocalDate();
 		final LocalDate tellerEndDate = teller.getEndLocalDate();
 		/**
@@ -126,7 +133,7 @@ public class CashierTransactionDataValidator {
 
 	public void validateOnLoanDisbursal(AppUser user, String currencyCode,
 			BigDecimal transactionAmount) {
-		LocalDateTime localDateTime = DateUtils.getLocalDateTimeOfTenant();
+		final LocalDateTime localDateTime = DateUtils.getJavaLocalDateTimeOfTenant();
 		if (user.getStaff() != null) {
 			String sql = "select c.id from m_cashiers c where c.staff_id = "
 					+ user.getStaff().getId()
@@ -138,7 +145,7 @@ public class CashierTransactionDataValidator {
 					+ localDateTime.toLocalDate()
 					+ "' BETWEEN c.start_date AND c.end_date and "
 					+ " TIME('"
-					+ localDateTime.toDateTime()
+					+ localDateTime.format(TIME_OF_DAY)
 					+ "') BETWEEN TIME(c.start_time) AND TIME(c.end_time)  ) end)";
 			try {
 				Long cashierId = this.jdbcTemplate.queryForObject(sql,

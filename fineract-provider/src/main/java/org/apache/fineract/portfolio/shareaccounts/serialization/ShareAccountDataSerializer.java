@@ -20,6 +20,7 @@ package org.apache.fineract.portfolio.shareaccounts.serialization;
 
 import java.lang.reflect.Type;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
@@ -63,9 +64,6 @@ import org.apache.fineract.portfolio.shareaccounts.domain.ShareAccountTransactio
 import org.apache.fineract.portfolio.shareproducts.domain.ShareProduct;
 import org.apache.fineract.portfolio.shareproducts.domain.ShareProductRepositoryWrapper;
 import org.apache.fineract.useradministration.domain.AppUser;
-import org.joda.time.LocalDate;
-import org.joda.time.format.DateTimeFormat;
-import org.joda.time.format.DateTimeFormatter;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -139,7 +137,7 @@ public class ShareAccountDataSerializer {
         final Long clientId = this.fromApiJsonHelper.extractLongNamed(ShareAccountApiConstants.clientid_paramname, element);
         final Long productId = this.fromApiJsonHelper.extractLongNamed(ShareAccountApiConstants.productid_paramname, element);
         ShareProduct shareProduct = this.shareProductRepository.findOneWithNotFoundDetection(productId);
-        final LocalDate submittedDate = this.fromApiJsonHelper.extractLocalDateNamed(ShareAccountApiConstants.submitteddate_paramname,
+        final LocalDate submittedDate = this.fromApiJsonHelper.extractJavaLocalDateNamed(ShareAccountApiConstants.submitteddate_paramname,
                 element);
         baseDataValidator.reset().parameter(ShareAccountApiConstants.submitteddate_paramname).value(submittedDate).notNull();
 
@@ -163,7 +161,7 @@ public class ShareAccountDataSerializer {
             .failWithCode("client.can.not.purchase.shares.morethan.product.definition", "Client can not purchase shares more than product definition");
         }
         
-        LocalDate applicationDate = this.fromApiJsonHelper.extractLocalDateNamed(ShareAccountApiConstants.applicationdate_param, element);
+        LocalDate applicationDate = this.fromApiJsonHelper.extractJavaLocalDateNamed(ShareAccountApiConstants.applicationdate_param, element);
         baseDataValidator.reset().parameter(ShareAccountApiConstants.applicationdate_param).value(applicationDate).notNull();
 
         Boolean allowdividendsForInactiveClients = this.fromApiJsonHelper.extractBooleanNamed(
@@ -206,14 +204,14 @@ public class ShareAccountDataSerializer {
         String accountNo = null;
         Long approvedShares = null;
         Long pendingShares = requestedShares;
-        BigDecimal unitPrice = shareProduct.deriveMarketPrice(applicationDate.toDate());
-        ShareAccountTransaction transaction = new ShareAccountTransaction(applicationDate.toDate(), requestedShares, unitPrice);
+        BigDecimal unitPrice = shareProduct.deriveMarketPrice(DateUtils.toDateAtStartOfDay(applicationDate));
+        ShareAccountTransaction transaction = new ShareAccountTransaction(DateUtils.toDateAtStartOfDay(applicationDate), requestedShares, unitPrice);
         Set<ShareAccountTransaction> sharesPurchased = new HashSet<>();
         sharesPurchased.add(transaction);
 
         ShareAccount account = new ShareAccount(client, shareProduct, externalId, currency, savingsAccount, accountNo, approvedShares,
                 pendingShares, sharesPurchased, allowdividendsForInactiveClients, lockinPeriod, lockPeriodEnum, minimumActivePeriod,
-                minimumActivePeriodEnum, charges, submittedBy, submittedDate.toDate(), approvedBy, approvedDate, rejectedBy, rejectedDate,
+                minimumActivePeriodEnum, charges, submittedBy, DateUtils.toDateAtStartOfDay(submittedDate), approvedBy, approvedDate, rejectedBy, rejectedDate,
                 activatedBy, activatedDate, closedBy, closedDate, modifiedBy, modifiedDate);
 
         for (ShareAccountTransaction pur : sharesPurchased) {
@@ -232,7 +230,7 @@ public class ShareAccountDataSerializer {
     private void createChargeTransaction(ShareAccount account) {
         BigDecimal totalChargeAmount = BigDecimal.ZERO;
         Set<ShareAccountCharge> charges = account.getCharges();
-        Date currentDate = DateUtils.getLocalDateOfTenant().toDate();
+        Date currentDate = DateUtils.toDateAtStartOfDay(DateUtils.getJavaLocalDateOfTenant());
         for (ShareAccountCharge charge : charges) {
             if (charge.isActive() && charge.isShareAccountActivation()) {
                 charge.deriveChargeAmount(totalChargeAmount, account.getCurrency());
@@ -277,8 +275,7 @@ public class ShareAccountDataSerializer {
         }
 
         if (this.fromApiJsonHelper.parameterExists(ShareAccountApiConstants.submitteddate_paramname, element)) {
-            final Date submittedDate = this.fromApiJsonHelper.extractLocalDateNamed(ShareAccountApiConstants.submitteddate_paramname,
-                    element).toDate();
+            final Date submittedDate = DateUtils.toDateAtStartOfDay(this.fromApiJsonHelper.extractJavaLocalDateNamed(ShareAccountApiConstants.submitteddate_paramname, element));
             baseDataValidator.reset().parameter(ShareAccountApiConstants.submitteddate_paramname).value(submittedDate).notNull();
             if (account.setSubmittedDate(submittedDate)) {
                 actualChanges.put(ShareAccountApiConstants.submitteddate_paramname, submittedDate);
@@ -350,8 +347,7 @@ public class ShareAccountDataSerializer {
             Date applicationDate = null ;
             purchaseTransactionsList.clear() ;
             if(this.fromApiJsonHelper.parameterExists(ShareAccountApiConstants.applicationdate_param, element)) {
-                applicationDate = this.fromApiJsonHelper.extractLocalDateNamed(ShareAccountApiConstants.applicationdate_param, element)
-                        .toDate();
+                applicationDate = DateUtils.toDateAtStartOfDay(this.fromApiJsonHelper.extractJavaLocalDateNamed(ShareAccountApiConstants.applicationdate_param, element));
                 baseDataValidator.reset().parameter(ShareAccountApiConstants.applicationdate_param).value(applicationDate).notNull();
             }else {
                 applicationDate = existingApplicationDate ;
@@ -454,11 +450,10 @@ public class ShareAccountDataSerializer {
         if(!account.status().equals(ShareAccountStatusType.SUBMITTED_AND_PENDING_APPROVAL.getValue())) {
             baseDataValidator.failWithCodeNoParameterAddedToErrorCode("is.not.pending.for.approval");
         }
-        LocalDate approvedDate = this.fromApiJsonHelper.extractLocalDateNamed(ShareAccountApiConstants.approveddate_paramname, element);
-        final LocalDate submittalDate = new LocalDate(account.getSubmittedDate());
+        LocalDate approvedDate = this.fromApiJsonHelper.extractJavaLocalDateNamed(ShareAccountApiConstants.approveddate_paramname, element);
+        final LocalDate submittalDate = DateUtils.toJavaLocalDate(account.getSubmittedDate());
         if (approvedDate != null && approvedDate.isBefore(submittalDate)) {
-            final DateTimeFormatter formatter = DateTimeFormat.forPattern(jsonCommand.dateFormat()).withLocale(jsonCommand.extractLocale());
-            final String submittalDateAsString = formatter.print(submittalDate);
+            final String submittalDateAsString = DateUtils.formatJavaLocalDate(submittalDate, jsonCommand.dateFormat(), jsonCommand.extractLocale());
             baseDataValidator.reset().parameter(ShareAccountApiConstants.approveddate_paramname).value(submittalDateAsString)
                     .failWithCodeNoParameterAddedToErrorCode("approved.date.cannot.be.before.submitted.date");
         }
@@ -473,7 +468,7 @@ public class ShareAccountDataSerializer {
         if (!dataValidationErrors.isEmpty()) { throw new PlatformApiDataValidationException(dataValidationErrors); }
         
         AppUser approvedUser = this.platformSecurityContext.authenticatedUser();
-        account.approve(approvedDate.toDate(), approvedUser);
+        account.approve(DateUtils.toDateAtStartOfDay(approvedDate), approvedUser);
         actualChanges.put(ShareAccountApiConstants.id_paramname, account.getId());
         updateTotalChargeDerived(account);
         return actualChanges;
@@ -580,20 +575,19 @@ public class ShareAccountDataSerializer {
         if(!account.status().equals(ShareAccountStatusType.APPROVED.getValue())) {
             baseDataValidator.failWithCodeNoParameterAddedToErrorCode("is.not.in.approved.status");
         }
-        LocalDate activatedDate = this.fromApiJsonHelper.extractLocalDateNamed(ShareAccountApiConstants.activatedate_paramname, element);
+        LocalDate activatedDate = this.fromApiJsonHelper.extractJavaLocalDateNamed(ShareAccountApiConstants.activatedate_paramname, element);
         baseDataValidator.reset().parameter(ShareAccountApiConstants.activatedate_paramname).value(activatedDate).notNull();
-        final LocalDate approvedDate = new LocalDate(account.getApprovedDate());
+        final LocalDate approvedDate = DateUtils.toJavaLocalDate(account.getApprovedDate());
         if (activatedDate != null && activatedDate.isBefore(approvedDate)) {
-            final DateTimeFormatter formatter = DateTimeFormat.forPattern(jsonCommand.dateFormat()).withLocale(jsonCommand.extractLocale());
-            final String submittalDateAsString = formatter.print(approvedDate);
+            final String submittalDateAsString = DateUtils.formatJavaLocalDate(approvedDate, jsonCommand.dateFormat(), jsonCommand.extractLocale());
             baseDataValidator.reset().parameter(ShareAccountApiConstants.activatedate_paramname).value(submittalDateAsString)
                     .failWithCodeNoParameterAddedToErrorCode("cannot.be.before.approved.date");
         }
         if (!dataValidationErrors.isEmpty()) { throw new PlatformApiDataValidationException(dataValidationErrors); }
         AppUser approvedUser = this.platformSecurityContext.authenticatedUser();
-        account.activate(activatedDate.toDate(), approvedUser);
+        account.activate(DateUtils.toDateAtStartOfDay(activatedDate), approvedUser);
         handlechargesOnActivation(account);
-        actualChanges.put(ShareAccountApiConstants.charges_paramname, activatedDate.toDate());
+        actualChanges.put(ShareAccountApiConstants.charges_paramname, DateUtils.toDateAtStartOfDay(activatedDate));
         return actualChanges;
     }
 
@@ -661,7 +655,7 @@ public class ShareAccountDataSerializer {
         if(!account.status().equals(ShareAccountStatusType.ACTIVE.getValue())) {
             baseDataValidator.failWithCodeNoParameterAddedToErrorCode("is.not.in.active.state") ;
         }
-        LocalDate requestedDate = this.fromApiJsonHelper.extractLocalDateNamed(ShareAccountApiConstants.requesteddate_paramname, element);
+        LocalDate requestedDate = this.fromApiJsonHelper.extractJavaLocalDateNamed(ShareAccountApiConstants.requesteddate_paramname, element);
         baseDataValidator.reset().parameter(ShareAccountApiConstants.requesteddate_paramname).value(requestedDate).notNull();
         final Long sharesRequested = this.fromApiJsonHelper.extractLongNamed(ShareAccountApiConstants.requestedshares_paramname, element);
         baseDataValidator.reset().parameter(ShareAccountApiConstants.requestedshares_paramname).value(sharesRequested).notNull();
@@ -677,7 +671,7 @@ public class ShareAccountDataSerializer {
         Set<ShareAccountTransaction> transactions = account.getShareAccountTransactions() ;
         for(ShareAccountTransaction transaction: transactions) {
             if(!transaction.isChargeTransaction()) {
-                LocalDate transactionDate = new LocalDate(transaction.getPurchasedDate()) ;
+                LocalDate transactionDate = DateUtils.toJavaLocalDate(transaction.getPurchasedDate()) ;
                 if(requestedDate.isBefore(transactionDate)) {
                     isTransactionBeforeExistingTransactions = true ;
                     break ;
@@ -691,8 +685,8 @@ public class ShareAccountDataSerializer {
         }
         
         if (!dataValidationErrors.isEmpty()) { throw new PlatformApiDataValidationException(dataValidationErrors); }
-        final BigDecimal unitPrice = shareProduct.deriveMarketPrice(requestedDate.toDate());
-        ShareAccountTransaction purchaseTransaction = new ShareAccountTransaction(requestedDate.toDate(), sharesRequested, unitPrice);
+        final BigDecimal unitPrice = shareProduct.deriveMarketPrice(DateUtils.toDateAtStartOfDay(requestedDate));
+        ShareAccountTransaction purchaseTransaction = new ShareAccountTransaction(DateUtils.toDateAtStartOfDay(requestedDate), sharesRequested, unitPrice);
         account.addAdditionalPurchasedShares(purchaseTransaction);
         handleAdditionalSharesChargeTransactions(account, purchaseTransaction);
         actualChanges.put(ShareAccountApiConstants.additionalshares_paramname, purchaseTransaction);
@@ -817,7 +811,7 @@ public class ShareAccountDataSerializer {
         final List<ApiParameterError> dataValidationErrors = new ArrayList<>();
         final DataValidatorBuilder baseDataValidator = new DataValidatorBuilder(dataValidationErrors).resource("sharesaccount");
         JsonElement element = jsonCommand.parsedJson();
-        LocalDate requestedDate = this.fromApiJsonHelper.extractLocalDateNamed(ShareAccountApiConstants.requesteddate_paramname, element);
+        LocalDate requestedDate = this.fromApiJsonHelper.extractJavaLocalDateNamed(ShareAccountApiConstants.requesteddate_paramname, element);
         baseDataValidator.reset().parameter(ShareAccountApiConstants.requesteddate_paramname).value(requestedDate).notNull();
         final Long sharesRequested = this.fromApiJsonHelper.extractLongNamed(ShareAccountApiConstants.requestedshares_paramname, element);
         baseDataValidator.reset().parameter(ShareAccountApiConstants.requestedshares_paramname).value(sharesRequested).notNull()
@@ -826,7 +820,7 @@ public class ShareAccountDataSerializer {
         Set<ShareAccountTransaction> transactions = account.getShareAccountTransactions() ;
         for(ShareAccountTransaction transaction: transactions) {
             if(!transaction.isChargeTransaction() && transaction.isActive()) {
-                LocalDate transactionDate = new LocalDate(transaction.getPurchasedDate()) ;
+                LocalDate transactionDate = DateUtils.toJavaLocalDate(transaction.getPurchasedDate()) ;
                 if(requestedDate.isBefore(transactionDate)) {
                     isTransactionBeforeExistingTransactions = true ;
                     break ;
@@ -839,8 +833,8 @@ public class ShareAccountDataSerializer {
             .failWithCodeNoParameterAddedToErrorCode("redeem.transaction.date.cannot.be.before.existing.transactions");
         }
         if (!dataValidationErrors.isEmpty()) { throw new PlatformApiDataValidationException(dataValidationErrors); }
-        BigDecimal unitPrice = account.getShareProduct().deriveMarketPrice(requestedDate.toDate()) ;
-        ShareAccountTransaction transaction = ShareAccountTransaction.createRedeemTransaction(requestedDate.toDate(), sharesRequested,
+        BigDecimal unitPrice = account.getShareProduct().deriveMarketPrice(DateUtils.toDateAtStartOfDay(requestedDate)) ;
+        ShareAccountTransaction transaction = ShareAccountTransaction.createRedeemTransaction(DateUtils.toDateAtStartOfDay(requestedDate), sharesRequested,
                 unitPrice);
         validateRedeemRequest(account, transaction, baseDataValidator, dataValidationErrors) ;
         account.addAdditionalPurchasedShares(transaction);
@@ -860,7 +854,7 @@ public class ShareAccountDataSerializer {
         }
         if (!dataValidationErrors.isEmpty()) { throw new PlatformApiDataValidationException(dataValidationErrors); }
         
-        LocalDate redeemDate = new LocalDate(redeemTransaction.getPurchasedDate());
+        LocalDate redeemDate = DateUtils.toJavaLocalDate(redeemTransaction.getPurchasedDate());
         final Integer lockinPeriod = account.getLockinPeriodFrequency();
         final PeriodFrequencyType periodType = account.getLockinPeriodFrequencyType();
         if (lockinPeriod == null && periodType == null) { return; }
@@ -871,7 +865,7 @@ public class ShareAccountDataSerializer {
         Set<ShareAccountTransaction> transactions = account.getShareAccountTransactions();
         for (ShareAccountTransaction transaction : transactions) {
             if (transaction.isActive() && !transaction.isChargeTransaction()) {
-                LocalDate purchaseDate = new LocalDate(transaction.getPurchasedDate());
+                LocalDate purchaseDate = DateUtils.toJavaLocalDate(transaction.getPurchasedDate());
                 LocalDate lockinDate = deriveLockinPeriodDuration(lockinPeriod, periodType, purchaseDate);
                 if (!lockinDate.isAfter(redeemDate)) {
                     if (transaction.isPurchasTransaction()) {
@@ -963,14 +957,14 @@ public class ShareAccountDataSerializer {
         final List<ApiParameterError> dataValidationErrors = new ArrayList<>();
         final DataValidatorBuilder baseDataValidator = new DataValidatorBuilder(dataValidationErrors).resource("sharesaccount");
         JsonElement element = jsonCommand.parsedJson();
-        LocalDate closedDate = this.fromApiJsonHelper.extractLocalDateNamed(ShareAccountApiConstants.closeddate_paramname, element);
+        LocalDate closedDate = this.fromApiJsonHelper.extractJavaLocalDateNamed(ShareAccountApiConstants.closeddate_paramname, element);
         baseDataValidator.reset().parameter(ShareAccountApiConstants.approveddate_paramname).value(closedDate).notNull();
         if (!dataValidationErrors.isEmpty()) { throw new PlatformApiDataValidationException(dataValidationErrors); }
         boolean isTransactionBeforeExistingTransactions = false ;
         Set<ShareAccountTransaction> transactions = account.getShareAccountTransactions() ;
         for(ShareAccountTransaction transaction: transactions) {
             if(!transaction.isChargeTransaction()) {
-                LocalDate transactionDate = new LocalDate(transaction.getPurchasedDate()) ;
+                LocalDate transactionDate = DateUtils.toJavaLocalDate(transaction.getPurchasedDate()) ;
                 if(closedDate.isBefore(transactionDate)) {
                     isTransactionBeforeExistingTransactions = true ;
                     break ;
@@ -987,10 +981,10 @@ public class ShareAccountDataSerializer {
         
         AppUser approvedUser = this.platformSecurityContext.authenticatedUser();
         final BigDecimal unitPrice = account.getShareProduct().deriveMarketPrice(DateUtils.getDateOfTenant());
-        ShareAccountTransaction transaction = ShareAccountTransaction.createRedeemTransaction(closedDate.toDate(),
+        ShareAccountTransaction transaction = ShareAccountTransaction.createRedeemTransaction(DateUtils.toDateAtStartOfDay(closedDate),
                 account.getTotalApprovedShares(), unitPrice);
         account.addAdditionalPurchasedShares(transaction);
-        account.close(closedDate.toDate(), approvedUser);
+        account.close(DateUtils.toDateAtStartOfDay(closedDate), approvedUser);
         handleRedeemSharesChargeTransactions(account, transaction);
         actualChanges.put(ShareAccountApiConstants.requestedshares_paramname, transaction);
         return actualChanges;

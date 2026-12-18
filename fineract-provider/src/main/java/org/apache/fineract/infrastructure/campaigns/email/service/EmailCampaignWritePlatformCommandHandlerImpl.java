@@ -25,20 +25,14 @@ import com.google.gson.Gson;
 import org.apache.commons.lang3.StringUtils;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.core.type.TypeReference;
-import org.joda.time.DateTimeZone;
-import org.joda.time.LocalDate;
-import org.joda.time.LocalDateTime;
-import org.joda.time.format.DateTimeFormat;
-import org.joda.time.format.DateTimeFormatter;
+import org.apache.fineract.infrastructure.campaigns.helper.CampaignTriggerTime;
 import org.apache.fineract.infrastructure.core.api.JsonCommand;
 import org.apache.fineract.infrastructure.core.api.JsonQuery;
 import org.apache.fineract.infrastructure.core.data.CommandProcessingResult;
 import org.apache.fineract.infrastructure.core.data.CommandProcessingResultBuilder;
-import org.apache.fineract.infrastructure.core.domain.FineractPlatformTenant;
 import org.apache.fineract.infrastructure.core.exception.PlatformDataIntegrityException;
 import org.apache.fineract.infrastructure.core.serialization.FromJsonHelper;
 import org.apache.fineract.infrastructure.core.service.DateUtils;
-import org.apache.fineract.infrastructure.core.service.ThreadLocalContextUtil;
 import org.apache.fineract.infrastructure.dataqueries.data.GenericResultsetData;
 import org.apache.fineract.infrastructure.dataqueries.domain.*;
 import org.apache.fineract.infrastructure.dataqueries.exception.ReportNotFoundException;
@@ -76,6 +70,9 @@ import org.springframework.transaction.annotation.Transactional;
 import jakarta.mail.internet.AddressException;
 import jakarta.mail.internet.InternetAddress;
 import java.io.*;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.*;
 
 @Service
@@ -271,8 +268,11 @@ public class EmailCampaignWritePlatformCommandHandlerImpl implements EmailCampai
                 .retrieveAllScheduleActiveCampaign();
         if (emailCampaignDataCollection != null) {
             for (EmailCampaignData emailCampaignData : emailCampaignDataCollection) {
-                LocalDateTime tenantDateNow = tenantDateTime();
-                LocalDateTime nextTriggerDate = emailCampaignData.getNextTriggerDate().toLocalDateTime();
+                LocalDateTime tenantDateNow = DateUtils.getJavaLocalDateTimeOfTenant();
+                if (emailCampaignData.getNextTriggerDate() == null) {
+                    continue;
+                }
+                LocalDateTime nextTriggerDate = LocalDateTime.ofInstant(emailCampaignData.getNextTriggerDate(), ZoneId.systemDefault());
 
                 logger.info("tenant time " + tenantDateNow.toString() + " trigger time " + nextTriggerDate.toString());
                 if (nextTriggerDate.isBefore(tenantDateNow)) {
@@ -288,7 +288,7 @@ public class EmailCampaignWritePlatformCommandHandlerImpl implements EmailCampai
         final EmailCampaign emailCampaign = this.emailCampaignRepository.findById(campaignId).orElse(null);
         if (emailCampaign == null) { throw new EmailCampaignNotFound(campaignId); }
         LocalDateTime nextTriggerDate = emailCampaign.getNextTriggerDate();
-        emailCampaign.setLastTriggerDate(nextTriggerDate.toDate());
+        emailCampaign.setLastTriggerDate(DateUtils.toDate(nextTriggerDate));
         // calculate new trigger date and insert into next trigger date
 
         /**
@@ -297,7 +297,7 @@ public class EmailCampaignWritePlatformCommandHandlerImpl implements EmailCampai
          */
         LocalDate nextRuntime = CalendarUtils.getNextRecurringDate(emailCampaign.getRecurrence(),
                 emailCampaign.getNextTriggerDate().toLocalDate(), nextTriggerDate.toLocalDate());
-        if (nextRuntime.isBefore(DateUtils.getLocalDateOfTenant())) { // means
+        if (nextRuntime.isBefore(DateUtils.getJavaLocalDateOfTenant())) { // means
                                                                       // next
                                                                       // run
                                                                       // time is
@@ -308,15 +308,11 @@ public class EmailCampaignWritePlatformCommandHandlerImpl implements EmailCampai
                                                                       // future
                                                                       // date
             nextRuntime = CalendarUtils.getNextRecurringDate(emailCampaign.getRecurrence(),
-                    emailCampaign.getNextTriggerDate().toLocalDate(), DateUtils.getLocalDateOfTenant());
+                    emailCampaign.getNextTriggerDate().toLocalDate(), DateUtils.getJavaLocalDateOfTenant());
         }
-        final LocalDateTime getTime = emailCampaign.getRecurrenceStartDateTime();
-        final String dateString = nextRuntime.toString() + " " + getTime.getHourOfDay() + ":" + getTime.getMinuteOfHour() + ":"
-                + getTime.getSecondOfMinute();
-        final DateTimeFormatter simpleDateFormat = DateTimeFormat.forPattern("yyyy-MM-dd HH:mm:ss");
-        final LocalDateTime newTriggerDateWithTime = LocalDateTime.parse(dateString, simpleDateFormat);
+        final LocalDateTime newTriggerDateWithTime = CampaignTriggerTime.atTimeOfRecurrenceStart(nextRuntime, emailCampaign.getRecurrenceStartDateTime());
 
-        emailCampaign.setNextTriggerDate(newTriggerDateWithTime.toDate());
+        emailCampaign.setNextTriggerDate(DateUtils.toDate(newTriggerDateWithTime));
         this.emailCampaignRepository.saveAndFlush(emailCampaign);
     }
 
@@ -331,11 +327,9 @@ public class EmailCampaignWritePlatformCommandHandlerImpl implements EmailCampai
 
         if (emailCampaign == null) { throw new EmailCampaignNotFound(campaignId); }
 
-        final Locale locale = command.extractLocale();
-        final DateTimeFormatter fmt = DateTimeFormat.forPattern(command.dateFormat()).withLocale(locale);
-        final LocalDate activationDate = command.localDateValueOfParameterNamed("activationDate");
+        final LocalDate activationDate = command.javaLocalDateValueOfParameterNamed("activationDate");
 
-        emailCampaign.activate(currentUser, fmt, activationDate);
+        emailCampaign.activate(currentUser, command.dateFormat(), command.extractLocale(), activationDate);
 
         this.emailCampaignRepository.saveAndFlush(emailCampaign);
 
@@ -351,21 +345,15 @@ public class EmailCampaignWritePlatformCommandHandlerImpl implements EmailCampai
                  * date when activating
                  */
                 LocalDate nextTriggerDate = null;
-                if (emailCampaign.getRecurrenceStartDateTime().isBefore(tenantDateTime())) {
+                if (emailCampaign.getRecurrenceStartDateTime().isBefore(DateUtils.getJavaLocalDateTimeOfTenant())) {
                     nextTriggerDate = CalendarUtils.getNextRecurringDate(emailCampaign.getRecurrence(),
-                            emailCampaign.getRecurrenceStartDate(), DateUtils.getLocalDateOfTenant());
+                            emailCampaign.getRecurrenceStartDate(), DateUtils.getJavaLocalDateOfTenant());
                 } else {
                     nextTriggerDate = emailCampaign.getRecurrenceStartDate();
                 }
-                // to get time of tenant
-                final LocalDateTime getTime = emailCampaign.getRecurrenceStartDateTime();
+                final LocalDateTime nextTriggerDateWithTime = CampaignTriggerTime.atTimeOfRecurrenceStart(nextTriggerDate, emailCampaign.getRecurrenceStartDateTime());
 
-                final String dateString = nextTriggerDate.toString() + " " + getTime.getHourOfDay() + ":" + getTime.getMinuteOfHour() + ":"
-                        + getTime.getSecondOfMinute();
-                final DateTimeFormatter simpleDateFormat = DateTimeFormat.forPattern("yyyy-MM-dd HH:mm:ss");
-                final LocalDateTime nextTriggerDateWithTime = LocalDateTime.parse(dateString, simpleDateFormat);
-
-                emailCampaign.setNextTriggerDate(nextTriggerDateWithTime.toDate());
+                emailCampaign.setNextTriggerDate(DateUtils.toDate(nextTriggerDateWithTime));
                 this.emailCampaignRepository.saveAndFlush(emailCampaign);
             }
         }
@@ -390,11 +378,9 @@ public class EmailCampaignWritePlatformCommandHandlerImpl implements EmailCampai
         final EmailCampaign emailCampaign = this.emailCampaignRepository.findById(campaignId).orElse(null);
         if (emailCampaign == null) { throw new EmailCampaignNotFound(campaignId); }
 
-        final Locale locale = command.extractLocale();
-        final DateTimeFormatter fmt = DateTimeFormat.forPattern(command.dateFormat()).withLocale(locale);
-        final LocalDate closureDate = command.localDateValueOfParameterNamed("closureDate");
+        final LocalDate closureDate = command.javaLocalDateValueOfParameterNamed("closureDate");
 
-        emailCampaign.close(currentUser, fmt, closureDate);
+        emailCampaign.close(currentUser, closureDate);
 
         this.emailCampaignRepository.saveAndFlush(emailCampaign);
 
@@ -489,10 +475,8 @@ public class EmailCampaignWritePlatformCommandHandlerImpl implements EmailCampai
 
         if (emailCampaign == null) { throw new EmailCampaignNotFound(campaignId); }
 
-        final Locale locale = command.extractLocale();
-        final DateTimeFormatter fmt = DateTimeFormat.forPattern(command.dateFormat()).withLocale(locale);
-        final LocalDate reactivationDate = command.localDateValueOfParameterNamed("activationDate");
-        emailCampaign.reactivate(currentUser, fmt, reactivationDate);
+        final LocalDate reactivationDate = command.javaLocalDateValueOfParameterNamed("activationDate");
+        emailCampaign.reactivate(currentUser, reactivationDate);
         if (emailCampaign.isSchedule()) {
 
             /**
@@ -501,21 +485,15 @@ public class EmailCampaignWritePlatformCommandHandlerImpl implements EmailCampai
              * activating
              */
             LocalDate nextTriggerDate = null;
-            if (emailCampaign.getRecurrenceStartDateTime().isBefore(tenantDateTime())) {
+            if (emailCampaign.getRecurrenceStartDateTime().isBefore(DateUtils.getJavaLocalDateTimeOfTenant())) {
                 nextTriggerDate = CalendarUtils.getNextRecurringDate(emailCampaign.getRecurrence(), emailCampaign.getRecurrenceStartDate(),
-                        DateUtils.getLocalDateOfTenant());
+                        DateUtils.getJavaLocalDateOfTenant());
             } else {
                 nextTriggerDate = emailCampaign.getRecurrenceStartDate();
             }
-            // to get time of tenant
-            final LocalDateTime getTime = emailCampaign.getRecurrenceStartDateTime();
+            final LocalDateTime nextTriggerDateWithTime = CampaignTriggerTime.atTimeOfRecurrenceStart(nextTriggerDate, emailCampaign.getRecurrenceStartDateTime());
 
-            final String dateString = nextTriggerDate.toString() + " " + getTime.getHourOfDay() + ":" + getTime.getMinuteOfHour() + ":"
-                    + getTime.getSecondOfMinute();
-            final DateTimeFormatter simpleDateFormat = DateTimeFormat.forPattern("yyyy-MM-dd HH:mm:ss");
-            final LocalDateTime nextTriggerDateWithTime = LocalDateTime.parse(dateString, simpleDateFormat);
-
-            emailCampaign.setNextTriggerDate(nextTriggerDateWithTime.toDate());
+            emailCampaign.setNextTriggerDate(DateUtils.toDate(nextTriggerDateWithTime));
             this.emailCampaignRepository.saveAndFlush(emailCampaign);
         }
 
@@ -533,18 +511,7 @@ public class EmailCampaignWritePlatformCommandHandlerImpl implements EmailCampai
                 "Unknown data integrity issue with resource: " + realCause.getMessage());
     }
 
-    private LocalDateTime tenantDateTime() {
-        LocalDateTime today = new LocalDateTime();
-        final FineractPlatformTenant tenant = ThreadLocalContextUtil.getTenant();
 
-        if (tenant != null) {
-            final DateTimeZone zone = DateTimeZone.forID(tenant.getTimezoneId());
-            if (zone != null) {
-                today = new LocalDateTime(zone);
-            }
-        }
-        return today;
-    }
 
     @Override
     @CronTarget(jobName = JobName.EXECUTE_EMAIL)

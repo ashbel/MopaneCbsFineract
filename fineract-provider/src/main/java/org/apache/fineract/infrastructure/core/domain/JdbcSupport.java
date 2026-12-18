@@ -52,6 +52,20 @@ public class JdbcSupport {
         }
         return localDate;
     }
+    public static java.time.LocalDate getJavaLocalDate(final ResultSet rs, final String columnName) throws SQLException {
+        final java.sql.Date dateValue = rs.getDate(columnName);
+        return dateValue == null ? null : dateValue.toLocalDate();
+    }
+
+    /**
+     * A timestamp column as an {@link java.time.Instant}: the same moment {@link #getDateTime} gives as a Joda
+     * {@code DateTime}.
+     */
+    public static java.time.Instant getInstant(final ResultSet rs, final String columnName) throws SQLException {
+        final Timestamp value = rs.getTimestamp(columnName);
+        return value == null ? null : value.toInstant();
+    }
+
     public static LocalTime getLocalTime(final ResultSet rs, final String columnName) throws SQLException {
         LocalTime localTime = null;
         final Date timeValue = rs.getTime(columnName);

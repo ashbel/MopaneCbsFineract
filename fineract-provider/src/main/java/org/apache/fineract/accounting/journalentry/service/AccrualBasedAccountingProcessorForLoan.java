@@ -63,8 +63,13 @@ public class AccrualBasedAccountingProcessorForLoan implements AccountingProcess
                 createJournalEntriesForCapitalizedFee(loanDTO, loanTransactionDTO, office);
             }
 
-            /*** Handle Accruals ***/
-            else if (loanTransactionDTO.getTransactionType().isAccrual()) {
+            /***
+             * Handle Accruals. This fork records a charge accrual as a "Fees Charged" (FEE) transaction instead of an
+             * ACCRUAL one, so it has to be journalled the same way: Dr fees/penalties receivable, Cr fee/penalty
+             * income. Without it, upfront accrual never recognised installment fee income, and repayments then
+             * credited a receivable that had never been debited.
+             ***/
+            else if (loanTransactionDTO.getTransactionType().isAccrual() || loanTransactionDTO.getTransactionType().isFeeCharged()) {
                 createJournalEntriesForAccruals(loanDTO, loanTransactionDTO, office);
             }
 

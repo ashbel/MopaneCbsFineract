@@ -19,12 +19,13 @@
 package org.apache.fineract.organisation.teller.domain;
 
 import org.apache.fineract.infrastructure.core.api.JsonCommand;
+import org.apache.fineract.infrastructure.core.service.DateUtils;
 import org.apache.fineract.organisation.office.domain.Office;
 import org.apache.fineract.organisation.staff.domain.Staff;
-import org.joda.time.LocalDate;
 import org.apache.fineract.infrastructure.core.domain.AbstractPersistableCustom;
 
 import jakarta.persistence.*;
+import java.time.LocalDate;
 import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -87,8 +88,8 @@ public class Cashier extends AbstractPersistableCustom<Long> {
         // final Long tellerId = teller.getId();
         // final Long staffId = command.longValueOfParameterNamed("staffId");
         final String description = command.stringValueOfParameterNamed("description");
-        final LocalDate startDate = command.localDateValueOfParameterNamed("startDate");
-        final LocalDate endDate = command.localDateValueOfParameterNamed("endDate");
+        final LocalDate startDate = command.javaLocalDateValueOfParameterNamed("startDate");
+        final LocalDate endDate = command.javaLocalDateValueOfParameterNamed("endDate");
         final Boolean isFullDay = command.booleanObjectValueOfParameterNamed("isFullDay");
         /*
          * final String startTime =
@@ -105,8 +106,8 @@ public class Cashier extends AbstractPersistableCustom<Long> {
         this.teller = teller;
         this.staff = staff;
         this.description = description;
-        this.startDate = startDate.toDate();
-        this.endDate = endDate.toDate();
+        this.startDate = DateUtils.toDateAtStartOfDay(startDate);
+        this.endDate = DateUtils.toDateAtStartOfDay(endDate);
         this.isFullDay = isFullDay;
         this.startTime = startTime;
         this.endTime = endTime;
@@ -127,25 +128,25 @@ public class Cashier extends AbstractPersistableCustom<Long> {
         }
 
         final String startDateParamName = "startDate";
-        if (command.isChangeInLocalDateParameterNamed(startDateParamName, getStartLocalDate())) {
+        if (command.isChangeInDateParameterNamed(startDateParamName, this.startDate)) {
             final String valueAsInput = command.stringValueOfParameterNamed(startDateParamName);
             actualChanges.put(startDateParamName, valueAsInput);
             actualChanges.put("dateFormat", dateFormatAsInput);
             actualChanges.put("locale", localeAsInput);
 
-            final LocalDate newValue = command.localDateValueOfParameterNamed(startDateParamName);
-            this.startDate = newValue.toDate();
+            final LocalDate newValue = command.javaLocalDateValueOfParameterNamed(startDateParamName);
+            this.startDate = DateUtils.toDateAtStartOfDay(newValue);
         }
 
         final String endDateParamName = "endDate";
-        if (command.isChangeInLocalDateParameterNamed(endDateParamName, getEndLocalDate())) {
+        if (command.isChangeInDateParameterNamed(endDateParamName, this.endDate)) {
             final String valueAsInput = command.stringValueOfParameterNamed(endDateParamName);
             actualChanges.put(endDateParamName, valueAsInput);
             actualChanges.put("dateFormat", dateFormatAsInput);
             actualChanges.put("locale", localeAsInput);
 
-            final LocalDate newValue = command.localDateValueOfParameterNamed(endDateParamName);
-            this.endDate = newValue.toDate();
+            final LocalDate newValue = command.javaLocalDateValueOfParameterNamed(endDateParamName);
+            this.endDate = DateUtils.toDateAtStartOfDay(newValue);
         }
 
         final Boolean isFullDay = command.booleanObjectValueOfParameterNamed("isFullDay");
@@ -339,7 +340,7 @@ public class Cashier extends AbstractPersistableCustom<Long> {
     public LocalDate getStartLocalDate() {
         LocalDate startLocalDate = null;
         if (this.startDate != null) {
-            startLocalDate = LocalDate.fromDateFields(this.startDate);
+            startLocalDate = DateUtils.toJavaLocalDate(this.startDate);
         }
         return startLocalDate;
     }
@@ -376,7 +377,7 @@ public class Cashier extends AbstractPersistableCustom<Long> {
     public LocalDate getEndLocalDate() {
         LocalDate endLocalDate = null;
         if (this.endDate != null) {
-            endLocalDate = LocalDate.fromDateFields(this.endDate);
+            endLocalDate = DateUtils.toJavaLocalDate(this.endDate);
         }
         return endLocalDate;
     }

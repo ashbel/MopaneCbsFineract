@@ -18,6 +18,7 @@
  */
 package org.apache.fineract.organisation.office.domain;
 
+import java.time.LocalDate;
 import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.LinkedList;
@@ -39,9 +40,9 @@ import jakarta.persistence.UniqueConstraint;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.fineract.infrastructure.core.api.JsonCommand;
 import org.apache.fineract.infrastructure.core.domain.AbstractPersistableCustom;
+import org.apache.fineract.infrastructure.core.service.DateUtils;
 import org.apache.fineract.organisation.office.exception.CannotUpdateOfficeWithParentOfficeSameAsSelf;
 import org.apache.fineract.organisation.office.exception.RootOfficeParentCannotBeUpdated;
-import org.joda.time.LocalDate;
 
 @Entity
 @Table(name = "m_office", uniqueConstraints = { @UniqueConstraint(columnNames = { "name" }, name = "name_org"),
@@ -80,7 +81,7 @@ public class Office extends AbstractPersistableCustom<Long> {
     public static Office fromJson(final Office parentOffice, final JsonCommand command) {
 
         final String name = command.stringValueOfParameterNamed("name");
-        final LocalDate openingDate = command.localDateValueOfParameterNamed("openingDate");
+        final LocalDate openingDate = command.javaLocalDateValueOfParameterNamed("openingDate");
         final String externalId = command.stringValueOfParameterNamed("externalId");
         final String shortCode = command.stringValueOfParameterNamed("shortCode");
         return new Office(parentOffice, name, openingDate, externalId, shortCode);
@@ -96,7 +97,7 @@ public class Office extends AbstractPersistableCustom<Long> {
 
     private Office(final Office parent, final String name, final LocalDate openingDate, final String externalId, final String shortCode) {
         this.parent = parent;
-        this.openingDate = openingDate.toDateTimeAtStartOfDay().toDate();
+        this.openingDate = DateUtils.toDateAtStartOfDay(openingDate);
         if (parent != null) {
             this.parent.addChild(this);
         }
@@ -135,14 +136,14 @@ public class Office extends AbstractPersistableCustom<Long> {
         }
 
         final String openingDateParamName = "openingDate";
-        if (command.isChangeInLocalDateParameterNamed(openingDateParamName, getOpeningLocalDate())) {
+        if (command.isChangeInDateParameterNamed(openingDateParamName, this.openingDate)) {
             final String valueAsInput = command.stringValueOfParameterNamed(openingDateParamName);
             actualChanges.put(openingDateParamName, valueAsInput);
             actualChanges.put("dateFormat", dateFormatAsInput);
             actualChanges.put("locale", localeAsInput);
 
-            final LocalDate newValue = command.localDateValueOfParameterNamed(openingDateParamName);
-            this.openingDate = newValue.toDate();
+            final LocalDate newValue = command.javaLocalDateValueOfParameterNamed(openingDateParamName);
+            this.openingDate = DateUtils.toDateAtStartOfDay(newValue);
         }
 
         final String nameParamName = "name";
@@ -185,11 +186,7 @@ public class Office extends AbstractPersistableCustom<Long> {
     }
 
     public LocalDate getOpeningLocalDate() {
-        LocalDate openingLocalDate = null;
-        if (this.openingDate != null) {
-            openingLocalDate = LocalDate.fromDateFields(this.openingDate);
-        }
-        return openingLocalDate;
+        return DateUtils.toJavaLocalDate(this.openingDate);
     }
 
     public void update(final Office newParent) {

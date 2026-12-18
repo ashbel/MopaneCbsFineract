@@ -22,6 +22,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
+import org.joda.time.LocalDate;
 import org.junit.Test;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -53,5 +54,40 @@ public class ApiGlobalErrorResponseJsonTest {
         assertTrue(json.has("errors"));
         assertFalse(json.has("errorResponse"));
         assertEquals("error.msg.entry.required.in.datatable.[dt]", json.get("errors").get(0).get("userMessageGlobalisationCode").asText());
+    }
+
+    @Test
+    public void jodaDateArgumentIsWrittenAsYearMonthDay() throws Exception {
+        // ClientUndoRejectAndWithdrawalIntegrationTest and the loan date validations put a Joda LocalDate in the
+        // message args; Jackson could not write it and the 403 became a 500.
+        ApiGlobalErrorResponse response = ApiGlobalErrorResponse.domainRuleViolation("error.msg.clients.reopened.date.cannot.before.client.rejected.date",
+                "The client reopened date cannot be before the client rejected date", new LocalDate(2014, 3, 4));
+
+        JsonNode args = this.jerseyLikeMapper.readTree(this.jerseyLikeMapper.writeValueAsString(response)).get("errors").get(0).get("args");
+
+        assertEquals("[2014,3,4]", args.get(0).get("value").toString());
+    }
+
+    @Test
+    public void jodaDateParameterValueIsWrittenAsYearMonthDay() throws Exception {
+        ApiParameterError error = ApiParameterError.parameterError("validation.msg.loan.expectedDisbursementDate.is.less.than.date",
+                "The parameter expectedDisbursementDate is less than the submitted date", "expectedDisbursementDate");
+        error.setValue(new LocalDate(2016, 12, 1));
+
+        JsonNode json = this.jerseyLikeMapper.readTree(this.jerseyLikeMapper.writeValueAsString(error));
+
+        assertEquals("[2016,12,1]", json.get("value").toString());
+    }
+
+    @Test
+    public void javaTimeDateParameterValueIsWrittenLikeJoda() throws Exception {
+        // Code moved off Joda-Time puts java.time dates in the same places; error bodies must not change shape.
+        ApiParameterError error = ApiParameterError.parameterError("validation.msg.staff.joiningDate.cannot.be.blank",
+                "The parameter joiningDate is mandatory", "joiningDate");
+        error.setValue(java.time.LocalDate.of(2016, 12, 1));
+
+        JsonNode json = this.jerseyLikeMapper.readTree(this.jerseyLikeMapper.writeValueAsString(error));
+
+        assertEquals("[2016,12,1]", json.get("value").toString());
     }
 }
