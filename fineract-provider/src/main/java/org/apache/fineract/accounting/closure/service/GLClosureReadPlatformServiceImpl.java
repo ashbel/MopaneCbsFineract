@@ -20,6 +20,7 @@ package org.apache.fineract.accounting.closure.service;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.List;
 
@@ -27,7 +28,6 @@ import org.apache.fineract.accounting.closure.data.GLClosureData;
 import org.apache.fineract.accounting.closure.exception.GLClosureNotFoundException;
 import org.apache.fineract.infrastructure.core.domain.JdbcSupport;
 import org.apache.fineract.infrastructure.core.service.RoutingDataSource;
-import org.joda.time.LocalDate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -62,10 +62,10 @@ public class GLClosureReadPlatformServiceImpl implements GLClosureReadPlatformSe
             final Long id = rs.getLong("id");
             final Long officeId = rs.getLong("officeId");
             final String officeName = rs.getString("officeName");
-            final LocalDate closingDate = JdbcSupport.getLocalDate(rs, "closingDate");
+            final LocalDate closingDate = JdbcSupport.getJavaLocalDate(rs, "closingDate");
             final Boolean deleted = rs.getBoolean("isDeleted");
-            final LocalDate createdDate = JdbcSupport.getLocalDate(rs, "createdDate");
-            final LocalDate lastUpdatedDate = JdbcSupport.getLocalDate(rs, "updatedDate");
+            final LocalDate createdDate = JdbcSupport.getJavaLocalDate(rs, "createdDate");
+            final LocalDate lastUpdatedDate = JdbcSupport.getJavaLocalDate(rs, "updatedDate");
             final Long creatingByUserId = rs.getLong("creatingUserId");
             final String createdByUserName = rs.getString("creatingUserName");
             final Long lastUpdatedByUserId = rs.getLong("updatingUserId");

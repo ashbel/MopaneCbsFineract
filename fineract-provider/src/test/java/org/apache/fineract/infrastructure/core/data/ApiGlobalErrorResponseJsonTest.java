@@ -90,4 +90,28 @@ public class ApiGlobalErrorResponseJsonTest {
 
         assertEquals("[2016,12,1]", json.get("value").toString());
     }
+
+    @Test
+    public void datesPassedOnAsOneVarargsArrayAreWrittenAsYearMonthDay() throws Exception {
+        // DataValidatorBuilder.failWithCode passes its varargs on as one Object[] argument; the tax group's
+        // "start date and end date both present" error put two dates there and the 400 became a 500.
+        final java.util.List<ApiParameterError> errors = new java.util.ArrayList<>();
+        new DataValidatorBuilder(errors).resource("tax.group").parameter("taxComponents.at.index.0")
+                .failWithCode("start.date.end.date.both.should.not.be.present", java.time.LocalDate.of(2013, 1, 1),
+                        new LocalDate(2031, 1, 1));
+
+        JsonNode args = this.jerseyLikeMapper.readTree(this.jerseyLikeMapper.writeValueAsString(errors.get(0))).get("args");
+
+        assertEquals("[[2013,1,1],[2031,1,1]]", args.get(1).get("value").toString());
+    }
+
+    @Test
+    public void anEmptyVarargsArrayIsStillAnEmptyList() throws Exception {
+        final java.util.List<ApiParameterError> errors = new java.util.ArrayList<>();
+        new DataValidatorBuilder(errors).resource("tax.group").parameter("component").failWithCode("dates.are.overlapping");
+
+        JsonNode args = this.jerseyLikeMapper.readTree(this.jerseyLikeMapper.writeValueAsString(errors.get(0))).get("args");
+
+        assertEquals("[]", args.get(1).get("value").toString());
+    }
 }

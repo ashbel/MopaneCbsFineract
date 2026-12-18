@@ -19,8 +19,8 @@
 package org.apache.fineract.portfolio.tax.data;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 
-import org.joda.time.LocalDate;
 
 public class TaxComponentHistoryData {
 

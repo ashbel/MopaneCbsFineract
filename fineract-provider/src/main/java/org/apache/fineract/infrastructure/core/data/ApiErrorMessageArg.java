@@ -18,7 +18,10 @@
  */
 package org.apache.fineract.infrastructure.core.data;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
+import java.util.List;
 
 import org.joda.time.LocalDate;
 import org.joda.time.LocalDateTime;
@@ -54,9 +57,24 @@ public class ApiErrorMessageArg {
     /**
      * Error bodies are written by Jersey's Jackson, which has no Joda support: a Joda value here turned a 400/403 into
      * a 500. Write Joda values the way Jackson 1 did under Jersey 1, which is also how the API's Gson adapters write
-     * dates: {@code [year, month, day]} for a {@link LocalDate}.
+     * dates: {@code [year, month, day]} for a {@link LocalDate}. Arrays and collections are converted element by
+     * element: a validator that passes its varargs on as one argument hands over an {@code Object[]} of dates.
      */
     static Object jsonSafe(final Object value) {
+        if (value instanceof Object[]) {
+            final List<Object> safe = new ArrayList<>();
+            for (final Object element : (Object[]) value) {
+                safe.add(jsonSafe(element));
+            }
+            return safe;
+        }
+        if (value instanceof Collection) {
+            final List<Object> safe = new ArrayList<>();
+            for (final Object element : (Collection<?>) value) {
+                safe.add(jsonSafe(element));
+            }
+            return safe;
+        }
         if (value instanceof LocalDate) {
             final LocalDate date = (LocalDate) value;
             return Arrays.asList(date.getYear(), date.getMonthOfYear(), date.getDayOfMonth());

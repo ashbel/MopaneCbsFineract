@@ -19,6 +19,7 @@
 package org.apache.fineract.portfolio.tax.domain;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Date;
@@ -47,7 +48,6 @@ import org.apache.fineract.infrastructure.core.domain.AbstractAuditableCustom;
 import org.apache.fineract.infrastructure.core.service.DateUtils;
 import org.apache.fineract.portfolio.tax.api.TaxApiConstants;
 import org.apache.fineract.useradministration.domain.AppUser;
-import org.joda.time.LocalDate;
 
 @Entity
 @Table(name = "m_tax_component")
@@ -100,7 +100,7 @@ public class TaxComponent extends AbstractAuditableCustom<AppUser, Long> {
             this.creditAccountType = creditAccountType.getValue();
         }
         this.creditAcount = creditAcount;
-        this.startDate = startDate.toDate();
+        this.startDate = DateUtils.toDateAtStartOfDay(startDate);
     }
 
     public static TaxComponent createTaxComponent(final String name, final BigDecimal percentage, final GLAccountType debitAccountType,
@@ -121,9 +121,9 @@ public class TaxComponent extends AbstractAuditableCustom<AppUser, Long> {
             final BigDecimal newValue = command.bigDecimalValueOfParameterNamed(TaxApiConstants.percentageParamName);
             changes.put(TaxApiConstants.percentageParamName, newValue);
 
-            LocalDate oldStartDate = new LocalDate(this.startDate);
+            LocalDate oldStartDate = DateUtils.toJavaLocalDate(this.startDate);
             updateStartDate(command, changes, true);
-            LocalDate newStartDate = new LocalDate(this.startDate);
+            LocalDate newStartDate = DateUtils.toJavaLocalDate(this.startDate);
 
             TaxComponentHistory history = TaxComponentHistory.createTaxComponentHistory(this.percentage, oldStartDate, newStartDate);
             this.taxComponentHistories.add(history);
@@ -135,17 +135,17 @@ public class TaxComponent extends AbstractAuditableCustom<AppUser, Long> {
     }
 
     private void updateStartDate(final JsonCommand command, final Map<String, Object> changes, boolean setAsCurrentDate) {
-        LocalDate startDate = DateUtils.getLocalDateOfTenant();
+        LocalDate startDate = DateUtils.getJavaLocalDateOfTenant();
         if (command.parameterExists(TaxApiConstants.startDateParamName)) {
-            LocalDate startDateFromUI = command.localDateValueOfParameterNamed(TaxApiConstants.startDateParamName);
+            LocalDate startDateFromUI = command.javaLocalDateValueOfParameterNamed(TaxApiConstants.startDateParamName);
             if (startDateFromUI != null) {
                 startDate = startDateFromUI;
             }
-            this.startDate = startDate.toDate();
+            this.startDate = DateUtils.toDateAtStartOfDay(startDate);
             changes.put(TaxApiConstants.startDateParamName, startDate);
         } else if (setAsCurrentDate) {
             changes.put(TaxApiConstants.startDateParamName, startDate);
-            this.startDate = startDate.toDate();
+            this.startDate = DateUtils.toDateAtStartOfDay(startDate);
         }
 
     }
@@ -157,7 +157,7 @@ public class TaxComponent extends AbstractAuditableCustom<AppUser, Long> {
     public LocalDate startDate() {
         LocalDate startDate = null;
         if (this.startDate != null) {
-            startDate = new LocalDate(this.startDate);
+            startDate = DateUtils.toJavaLocalDate(this.startDate);
         }
         return startDate;
     }

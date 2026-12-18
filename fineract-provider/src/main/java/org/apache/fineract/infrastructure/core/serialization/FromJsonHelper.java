@@ -214,6 +214,11 @@ public class FromJsonHelper {
                 new HashSet<String>());
     }
 
+    public java.time.LocalDate extractJavaLocalDateNamed(final String parameterName, final JsonElement element,
+            final String dateFormat, final Locale locale) {
+        return DateUtils.toJavaLocalDate(extractLocalDateNamed(parameterName, element, dateFormat, locale));
+    }
+
     public LocalDate extractLocalDateNamed(final String parameterName, final JsonElement element,
             final Set<String> parametersPassedInRequest) {
         return this.helperDelegator.extractLocalDateNamed(parameterName, element, parametersPassedInRequest);

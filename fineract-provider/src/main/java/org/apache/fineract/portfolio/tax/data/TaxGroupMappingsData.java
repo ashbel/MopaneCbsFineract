@@ -18,7 +18,8 @@
  */
 package org.apache.fineract.portfolio.tax.data;
 
-import org.joda.time.LocalDate;
+import java.time.LocalDate;
+
 
 public class TaxGroupMappingsData {
 
