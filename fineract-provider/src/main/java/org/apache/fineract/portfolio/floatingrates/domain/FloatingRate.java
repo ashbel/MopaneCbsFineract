@@ -19,6 +19,7 @@
 package org.apache.fineract.portfolio.floatingrates.domain;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.*;
 
 import jakarta.persistence.*;
@@ -30,7 +31,6 @@ import org.apache.fineract.infrastructure.core.service.DateUtils;
 import org.apache.fineract.portfolio.floatingrates.data.FloatingRateDTO;
 import org.apache.fineract.portfolio.floatingrates.data.FloatingRatePeriodData;
 import org.apache.fineract.useradministration.domain.AppUser;
-import org.joda.time.LocalDate;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
@@ -102,11 +102,11 @@ public class FloatingRate extends AbstractPersistableCustom<Long> {
 				.booleanPrimitiveValueOfParameterNamed("isActive") : true;
 		final List<FloatingRatePeriod> floatingRatePeriods = getRatePeriods(
 				currentUser, command);
-		final LocalDate currentDate = DateUtils.getLocalDateOfTenant();
+		final LocalDate currentDate = DateUtils.getJavaLocalDateOfTenant();
 
 		return new FloatingRate(name, isBaseLendingRate, isActive,
 				floatingRatePeriods, currentUser, currentUser,
-				currentDate.toDate(), currentDate.toDate());
+				DateUtils.toDateAtStartOfDay(currentDate), DateUtils.toDateAtStartOfDay(currentDate));
 	}
 
 	private static List<FloatingRatePeriod> getRatePeriods(
@@ -120,8 +120,8 @@ public class FloatingRate extends AbstractPersistableCustom<Long> {
 		for (final JsonElement ratePeriod : arrayOfParameterNamed) {
 			final JsonObject ratePeriodObject = ratePeriod.getAsJsonObject();
 			final JsonParserHelper helper = new JsonParserHelper();
-			final Date fromDate = helper.extractLocalDateNamed("fromDate",
-					ratePeriod, new HashSet<String>()).toDate();
+			final Date fromDate = DateUtils.toDateAtStartOfDay(DateUtils.toJavaLocalDate(helper.extractLocalDateNamed(
+					"fromDate", ratePeriod, new HashSet<String>())));
 			final BigDecimal interestRate = ratePeriodObject
 					.get("interestRate").getAsBigDecimal();
 			final boolean isDifferentialToBaseLendingRate = helper
@@ -209,15 +209,15 @@ public class FloatingRate extends AbstractPersistableCustom<Long> {
 
 	private void updateRatePeriods(
 			final List<FloatingRatePeriod> newRatePeriods, final AppUser appUser) {
-		final LocalDate today = DateUtils.getLocalDateOfTenant();
+		final LocalDate today = DateUtils.getJavaLocalDateOfTenant();
 		if (this.floatingRatePeriods != null) {
 			for (FloatingRatePeriod ratePeriod : this.floatingRatePeriods) {
-				LocalDate fromDate = LocalDate.fromDateFields(ratePeriod
+				LocalDate fromDate = DateUtils.toJavaLocalDate(ratePeriod
 						.getFromDate());
 				if (fromDate.isAfter(today)) {
 					ratePeriod.setActive(false);
 					ratePeriod.setModifiedBy(appUser);
-					ratePeriod.setModifiedOn(today.toDate());
+					ratePeriod.setModifiedOn(DateUtils.toDateAtStartOfDay(today));
 				}
 			}
 		}

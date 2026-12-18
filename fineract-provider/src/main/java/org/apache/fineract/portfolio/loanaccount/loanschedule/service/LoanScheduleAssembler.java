@@ -416,7 +416,7 @@ public class LoanScheduleAssembler {
             } catch (final FloatingRateNotFoundException ex) {
                 // Do not do anything
             }
-            FloatingRateDTO floatingRateDTO = new FloatingRateDTO(isFloatingInterestRate, expectedDisbursementDate, interestRateDiff,
+            FloatingRateDTO floatingRateDTO = new FloatingRateDTO(isFloatingInterestRate, DateUtils.toJavaLocalDate(expectedDisbursementDate), interestRateDiff,
                     baseLendingRatePeriods);
             Collection<FloatingRatePeriodData> applicableRates = loanProduct.fetchInterestRates(floatingRateDTO);
 
@@ -425,10 +425,10 @@ public class LoanScheduleAssembler {
             final boolean isSpecificToInstallment = false;
             for (FloatingRatePeriodData periodData : applicableRates) {
                 LoanTermVariationsData loanTermVariation = new LoanTermVariationsData(
-                        LoanEnumerations.loanvariationType(LoanTermVariationType.INTEREST_RATE), periodData.getFromDateAsLocalDate(),
+                        LoanEnumerations.loanvariationType(LoanTermVariationType.INTEREST_RATE), DateUtils.toJodaLocalDate(periodData.getFromDateAsLocalDate()),
                         periodData.getInterestRate(), dateValue, isSpecificToInstallment);
-                if (!interestRateStartDate.isBefore(periodData.getFromDateAsLocalDate())) {
-                    interestRateStartDate = periodData.getFromDateAsLocalDate();
+                if (!interestRateStartDate.isBefore(DateUtils.toJodaLocalDate(periodData.getFromDateAsLocalDate()))) {
+                    interestRateStartDate = DateUtils.toJodaLocalDate(periodData.getFromDateAsLocalDate());
                     annualNominalInterestRate = periodData.getInterestRate();
                 }
                 loanTermVariations.add(loanTermVariation);

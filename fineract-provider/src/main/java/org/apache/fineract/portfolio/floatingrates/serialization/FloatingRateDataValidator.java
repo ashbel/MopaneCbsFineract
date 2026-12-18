@@ -20,6 +20,7 @@ package org.apache.fineract.portfolio.floatingrates.serialization;
 
 import java.lang.reflect.Type;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -35,7 +36,6 @@ import org.apache.fineract.infrastructure.core.serialization.FromJsonHelper;
 import org.apache.fineract.infrastructure.core.service.DateUtils;
 import org.apache.fineract.portfolio.floatingrates.domain.FloatingRate;
 import org.apache.fineract.portfolio.floatingrates.domain.FloatingRateRepository;
-import org.joda.time.LocalDate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -140,7 +140,7 @@ public class FloatingRateDataValidator {
 							this.supportedParametersForFloatingRatePeriods);
 
 					final LocalDate fromDate = this.fromApiJsonHelper
-							.extractLocalDateNamed("fromDate", ratePeriod);
+							.extractJavaLocalDateNamed("fromDate", ratePeriod);
 					baseDataValidator
 							.reset()
 							.parameter("fromDate")
@@ -148,7 +148,7 @@ public class FloatingRateDataValidator {
 							.value(fromDate)
 							.notBlank()
 							.validateDateAfter(
-									DateUtils.getLocalDateOfTenant()
+									DateUtils.getJavaLocalDateOfTenant()
 											.plusDays(1));
 					if (fromDate != null) {
 						fromDates.add(fromDate);

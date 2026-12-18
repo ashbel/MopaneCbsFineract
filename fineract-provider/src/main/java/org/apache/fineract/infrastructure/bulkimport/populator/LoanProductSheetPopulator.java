@@ -98,7 +98,9 @@ public class LoanProductSheetPopulator extends AbstractWorkbookPopulator {
 				writeInt(MAX_REPAYMENTS_COL, row, 999999999);
 			writeInt(REPAYMENT_EVERY_COL, row, product.getRepaymentEvery());
 			writeString(REPAYMENT_FREQUENCY_COL, row, product.getRepaymentFrequencyType().getValue());
-			writeBigDecimal(INTEREST_RATE_COL, row, product.getInterestRatePerPeriod());
+			// a product linked to floating rates has no interest rate of its own
+			if (product.getInterestRatePerPeriod() != null)
+				writeBigDecimal(INTEREST_RATE_COL, row, product.getInterestRatePerPeriod());
 			if (product.getMinInterestRatePerPeriod() != null)
 				writeBigDecimal(MIN_INTEREST_RATE_COL, row, product.getMinInterestRatePerPeriod());
 			else

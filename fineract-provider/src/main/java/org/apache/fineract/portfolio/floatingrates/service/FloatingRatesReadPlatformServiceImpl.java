@@ -21,6 +21,7 @@ package org.apache.fineract.portfolio.floatingrates.service;
 import java.math.BigDecimal;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.LocalDate;
 import java.util.Date;
 import java.util.List;
 
@@ -30,7 +31,6 @@ import org.apache.fineract.portfolio.floatingrates.data.FloatingRateData;
 import org.apache.fineract.portfolio.floatingrates.data.FloatingRatePeriodData;
 import org.apache.fineract.portfolio.floatingrates.data.InterestRatePeriodData;
 import org.apache.fineract.portfolio.floatingrates.exception.FloatingRateNotFoundException;
-import org.joda.time.LocalDate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -143,9 +143,9 @@ public class FloatingRatesReadPlatformServiceImpl implements
 					.getBoolean("isBaseLendingRate");
 			final boolean isActive = rs.getBoolean("isActive");
 			final String createdBy = rs.getString("createdBy");
-			final LocalDate createdOn = JdbcSupport.getLocalDate(rs, "createdOn");
+			final LocalDate createdOn = JdbcSupport.getJavaLocalDate(rs, "createdOn");
 			final String modifiedBy = rs.getString("modifiedBy");
-			final LocalDate modifiedOn = JdbcSupport.getLocalDate(rs, "modifiedOn");
+			final LocalDate modifiedOn = JdbcSupport.getJavaLocalDate(rs, "modifiedOn");
 			List<FloatingRatePeriodData> ratePeriods = null;
 			if (addRatePeriods) {
 				FloatingRatePeriodRowMapper ratePeriodMapper = new FloatingRatePeriodRowMapper();
@@ -188,15 +188,15 @@ public class FloatingRatesReadPlatformServiceImpl implements
 				@SuppressWarnings("unused") final int rowNum)
 				throws SQLException {
 			final Long id = rs.getLong("id");
-			final LocalDate fromDate = JdbcSupport.getLocalDate(rs, "fromDate");
+			final LocalDate fromDate = JdbcSupport.getJavaLocalDate(rs, "fromDate");
 			final BigDecimal interestRate = rs.getBigDecimal("interestRate");
 			final boolean isDifferentialToBaseLendingRate = rs
 					.getBoolean("isDifferentialToBaseLendingRate");
 			final boolean isActive = rs.getBoolean("isActive");
 			final String createdBy = rs.getString("createdBy");
-			final LocalDate createdOn = JdbcSupport.getLocalDate(rs, "createdOn");
+			final LocalDate createdOn = JdbcSupport.getJavaLocalDate(rs, "createdOn");
 			final String modifiedBy = rs.getString("modifiedBy");
-			final LocalDate modifiedOn = JdbcSupport.getLocalDate(rs, "modifiedOn");
+			final LocalDate modifiedOn = JdbcSupport.getJavaLocalDate(rs, "modifiedOn");
 			return new FloatingRatePeriodData(id, fromDate, interestRate,
 					isDifferentialToBaseLendingRate, isActive, createdBy,
 					createdOn, modifiedBy, modifiedOn);

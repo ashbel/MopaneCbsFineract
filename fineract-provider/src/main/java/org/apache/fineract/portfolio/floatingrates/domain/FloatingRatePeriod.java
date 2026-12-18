@@ -19,6 +19,7 @@
 package org.apache.fineract.portfolio.floatingrates.domain;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.Date;
 
 import jakarta.persistence.Column;
@@ -29,11 +30,10 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
 import org.apache.fineract.infrastructure.core.domain.AbstractPersistableCustom;
+import org.apache.fineract.infrastructure.core.service.DateUtils;
 import org.apache.fineract.portfolio.floatingrates.data.FloatingRateDTO;
 import org.apache.fineract.portfolio.floatingrates.data.FloatingRatePeriodData;
 import org.apache.fineract.useradministration.domain.AppUser;
-import org.joda.time.LocalDate;
-import org.joda.time.LocalDateTime;
 
 @Entity
 @Table(name = "m_floating_rates_periods")
@@ -140,7 +140,7 @@ public class FloatingRatePeriod extends AbstractPersistableCustom<Long> {
 	}
 
 	public LocalDate fetchFromDate() {
-		return new LocalDate(this.fromDate);
+		return DateUtils.toJavaLocalDate(this.fromDate);
 	}
 
 	public FloatingRatePeriodData toData(final FloatingRateDTO floatingRateDTO) {
@@ -152,9 +152,9 @@ public class FloatingRatePeriod extends AbstractPersistableCustom<Long> {
 					.fetchBaseRate(fetchFromDate()));
 		}
 		
-		final LocalDate fromDate = new LocalDateTime(getFromDate()).toLocalDate();
-		final LocalDate createdOn = new LocalDateTime(getCreatedOn()).toLocalDate();
-		final LocalDate modidiedOn = new LocalDateTime(getModifiedOn()).toLocalDate();
+		final LocalDate fromDate = DateUtils.toJavaLocalDate(getFromDate());
+		final LocalDate createdOn = DateUtils.toJavaLocalDate(getCreatedOn());
+		final LocalDate modidiedOn = DateUtils.toJavaLocalDate(getModifiedOn());
 		
 		return new FloatingRatePeriodData(getId(), fromDate, interest,
 				isDifferentialToBaseLendingRate(), isActive(), getCreatedBy()

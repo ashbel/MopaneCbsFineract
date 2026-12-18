@@ -2806,10 +2806,10 @@ public class Loan extends AbstractPersistableCustom<Long> {
             LocalDate interestRateStartDate = DateUtils.getLocalDateOfTenant();
             for (FloatingRatePeriodData periodData : applicableRates) {
                 LoanTermVariationsData loanTermVariation = new LoanTermVariationsData(
-                        LoanEnumerations.loanvariationType(LoanTermVariationType.INTEREST_RATE), periodData.getFromDateAsLocalDate(),
+                        LoanEnumerations.loanvariationType(LoanTermVariationType.INTEREST_RATE), DateUtils.toJodaLocalDate(periodData.getFromDateAsLocalDate()),
                         periodData.getInterestRate(), dateValue, isSpecificToInstallment);
-                if (!interestRateStartDate.isBefore(periodData.getFromDateAsLocalDate())) {
-                    interestRateStartDate = periodData.getFromDateAsLocalDate();
+                if (!interestRateStartDate.isBefore(DateUtils.toJodaLocalDate(periodData.getFromDateAsLocalDate()))) {
+                    interestRateStartDate = DateUtils.toJodaLocalDate(periodData.getFromDateAsLocalDate());
                     interestRate = periodData.getInterestRate();
                 }
                 loanTermVariations.add(loanTermVariation);

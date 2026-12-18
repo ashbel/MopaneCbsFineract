@@ -29,6 +29,7 @@ import java.util.Set;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.fineract.infrastructure.configuration.domain.ConfigurationDomainService;
 import org.apache.fineract.infrastructure.core.serialization.FromJsonHelper;
+import org.apache.fineract.infrastructure.core.service.DateUtils;
 import org.apache.fineract.organisation.holiday.domain.Holiday;
 import org.apache.fineract.organisation.holiday.domain.HolidayRepository;
 import org.apache.fineract.organisation.holiday.domain.HolidayStatusType;
@@ -203,7 +204,7 @@ public class LoanUtilService {
                 // Do not do anything
             }
 
-            floatingRateDTO = new FloatingRateDTO(isFloatingInterestRate, loan.getDisbursementDate(), interestRateDiff,
+            floatingRateDTO = new FloatingRateDTO(isFloatingInterestRate, DateUtils.toJavaLocalDate(loan.getDisbursementDate()), interestRateDiff,
                     baseLendingRatePeriods);
         }
         return floatingRateDTO;
