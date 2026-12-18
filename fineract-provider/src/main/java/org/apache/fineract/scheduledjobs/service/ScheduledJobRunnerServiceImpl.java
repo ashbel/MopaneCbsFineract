@@ -18,8 +18,10 @@
  */
 package org.apache.fineract.scheduledjobs.service;
 
+import java.time.format.DateTimeFormatter;
 import java.math.BigDecimal;
 import java.math.BigInteger;
+import java.time.LocalDate;
 import java.util.Collection;
 import java.util.Date;
 import java.util.List;
@@ -43,9 +45,6 @@ import org.apache.fineract.portfolio.savings.service.SavingsAccountChargeReadPla
 import org.apache.fineract.portfolio.savings.service.SavingsAccountWritePlatformService;
 import org.apache.fineract.portfolio.shareaccounts.service.ShareAccountDividendReadPlatformService;
 import org.apache.fineract.portfolio.shareaccounts.service.ShareAccountSchedularService;
-import org.joda.time.LocalDate;
-import org.joda.time.format.DateTimeFormat;
-import org.joda.time.format.DateTimeFormatter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -57,8 +56,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class ScheduledJobRunnerServiceImpl implements ScheduledJobRunnerService {
 
     private final static Logger logger = LoggerFactory.getLogger(ScheduledJobRunnerServiceImpl.class);
-    private final DateTimeFormatter formatter = DateTimeFormat.forPattern("yyyy-MM-dd");
-    private final DateTimeFormatter formatterWithTime = DateTimeFormat.forPattern("yyyy-MM-dd HH:mm:ss");
+        private final DateTimeFormatter formatterWithTime = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
     private final RoutingDataSourceServiceFactory dataSourceServiceFactory;
     private final SavingsAccountWritePlatformService savingsAccountWritePlatformService;
@@ -324,7 +322,7 @@ public class ScheduledJobRunnerServiceImpl implements ScheduledJobRunnerService 
         final Collection<Map<String, Object>> scheduleDetails = this.depositAccountReadPlatformService.retriveDataForRDScheduleCreation();
         String insertSql = "INSERT INTO `m_mandatory_savings_schedule` (`savings_account_id`, `duedate`, `installment`, `deposit_amount`, `completed_derived`, `created_date`, `lastmodified_date`) VALUES ";
         StringBuilder sb = new StringBuilder();
-        String currentDate = formatterWithTime.print(DateUtils.getLocalDateTimeOfTenant());
+        String currentDate = formatterWithTime.format(DateUtils.getJavaLocalDateTimeOfTenant());
         int iterations = 0;
         for (Map<String, Object> details : scheduleDetails) {
             Long count = (Long) details.get("futureInstallemts");
@@ -335,12 +333,14 @@ public class ScheduledJobRunnerServiceImpl implements ScheduledJobRunnerService 
             final BigDecimal amount = (BigDecimal) details.get("amount");
             final String recurrence = (String) details.get("recurrence");
             Date date = (Date) details.get("dueDate");
-            LocalDate lastDepositDate = new LocalDate(date);
+            LocalDate lastDepositDate = DateUtils.toJavaLocalDate(date);
             Integer installmentNumber = (Integer) details.get("installment");
             while (count < DepositAccountUtils.GENERATE_MINIMUM_NUMBER_OF_FUTURE_INSTALMENTS) {
                 count++;
                 installmentNumber++;
-                lastDepositDate = DepositAccountUtils.calculateNextDepositDate(lastDepositDate, recurrence);
+                // savings is still on Joda-Time
+                lastDepositDate = DateUtils.toJavaLocalDate(
+                        DepositAccountUtils.calculateNextDepositDate(DateUtils.toJodaLocalDate(lastDepositDate), recurrence));
 
                 if (sb.length() > 0) {
                     sb.append(", ");
@@ -348,7 +348,7 @@ public class ScheduledJobRunnerServiceImpl implements ScheduledJobRunnerService 
                 sb.append("(");
                 sb.append(savingsId);
                 sb.append(",'");
-                sb.append(formatter.print(lastDepositDate));
+                sb.append(lastDepositDate.toString());
                 sb.append("',");
                 sb.append(installmentNumber);
                 sb.append(",");

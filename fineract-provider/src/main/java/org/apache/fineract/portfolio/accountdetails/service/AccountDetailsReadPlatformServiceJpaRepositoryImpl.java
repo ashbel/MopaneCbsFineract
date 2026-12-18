@@ -21,6 +21,7 @@ package org.apache.fineract.portfolio.accountdetails.service;
 import java.math.BigDecimal;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
 
@@ -49,7 +50,6 @@ import org.apache.fineract.portfolio.savings.service.SavingsEnumerations;
 import org.apache.fineract.portfolio.shareaccounts.data.ShareAccountApplicationTimelineData;
 import org.apache.fineract.portfolio.shareaccounts.data.ShareAccountStatusEnumData;
 import org.apache.fineract.portfolio.shareaccounts.service.SharesEnumerations;
-import org.joda.time.LocalDate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
@@ -338,45 +338,45 @@ public class AccountDetailsReadPlatformServiceJpaRepositoryImpl implements Accou
             final CurrencyData currency = new CurrencyData(currencyCode, currencyName, currencyDigits, inMultiplesOf,
                     currencyDisplaySymbol, currencyNameCode);
 
-            final LocalDate submittedOnDate = JdbcSupport.getLocalDate(rs, "submittedOnDate");
+            final LocalDate submittedOnDate = JdbcSupport.getJavaLocalDate(rs, "submittedOnDate");
             final String submittedByUsername = rs.getString("submittedByUsername");
             final String submittedByFirstname = rs.getString("submittedByFirstname");
             final String submittedByLastname = rs.getString("submittedByLastname");
 
-            final LocalDate rejectedOnDate = JdbcSupport.getLocalDate(rs, "rejectedOnDate");
+            final LocalDate rejectedOnDate = JdbcSupport.getJavaLocalDate(rs, "rejectedOnDate");
             final String rejectedByUsername = rs.getString("rejectedByUsername");
             final String rejectedByFirstname = rs.getString("rejectedByFirstname");
             final String rejectedByLastname = rs.getString("rejectedByLastname");
 
-            final LocalDate withdrawnOnDate = JdbcSupport.getLocalDate(rs, "withdrawnOnDate");
+            final LocalDate withdrawnOnDate = JdbcSupport.getJavaLocalDate(rs, "withdrawnOnDate");
             final String withdrawnByUsername = rs.getString("withdrawnByUsername");
             final String withdrawnByFirstname = rs.getString("withdrawnByFirstname");
             final String withdrawnByLastname = rs.getString("withdrawnByLastname");
 
-            final LocalDate approvedOnDate = JdbcSupport.getLocalDate(rs, "approvedOnDate");
+            final LocalDate approvedOnDate = JdbcSupport.getJavaLocalDate(rs, "approvedOnDate");
             final String approvedByUsername = rs.getString("approvedByUsername");
             final String approvedByFirstname = rs.getString("approvedByFirstname");
             final String approvedByLastname = rs.getString("approvedByLastname");
 
-            final LocalDate activatedOnDate = JdbcSupport.getLocalDate(rs, "activatedOnDate");
+            final LocalDate activatedOnDate = JdbcSupport.getJavaLocalDate(rs, "activatedOnDate");
             final String activatedByUsername = rs.getString("activatedByUsername");
             final String activatedByFirstname = rs.getString("activatedByFirstname");
             final String activatedByLastname = rs.getString("activatedByLastname");
 
-            final LocalDate closedOnDate = JdbcSupport.getLocalDate(rs, "closedOnDate");
+            final LocalDate closedOnDate = JdbcSupport.getJavaLocalDate(rs, "closedOnDate");
             final String closedByUsername = rs.getString("closedByUsername");
             final String closedByFirstname = rs.getString("closedByFirstname");
             final String closedByLastname = rs.getString("closedByLastname");
             final Integer subStatusEnum = JdbcSupport.getInteger(rs, "subStatusEnum");
             final SavingsAccountSubStatusEnumData subStatus = SavingsEnumerations.subStatus(subStatusEnum);
             
-            final LocalDate lastActiveTransactionDate = JdbcSupport.getLocalDate(rs, "lastActiveTransactionDate");
+            final LocalDate lastActiveTransactionDate = JdbcSupport.getJavaLocalDate(rs, "lastActiveTransactionDate");
 
-            final SavingsAccountApplicationTimelineData timeline = new SavingsAccountApplicationTimelineData(submittedOnDate,
-                    submittedByUsername, submittedByFirstname, submittedByLastname, rejectedOnDate, rejectedByUsername,
-                    rejectedByFirstname, rejectedByLastname, withdrawnOnDate, withdrawnByUsername, withdrawnByFirstname,
-                    withdrawnByLastname, approvedOnDate, approvedByUsername, approvedByFirstname, approvedByLastname, activatedOnDate,
-                    activatedByUsername, activatedByFirstname, activatedByLastname, closedOnDate, closedByUsername, closedByFirstname,
+            final SavingsAccountApplicationTimelineData timeline = new SavingsAccountApplicationTimelineData(DateUtils.toJodaLocalDate(submittedOnDate),
+                    submittedByUsername, submittedByFirstname, submittedByLastname, DateUtils.toJodaLocalDate(rejectedOnDate), rejectedByUsername,
+                    rejectedByFirstname, rejectedByLastname, DateUtils.toJodaLocalDate(withdrawnOnDate), withdrawnByUsername, withdrawnByFirstname,
+                    withdrawnByLastname, DateUtils.toJodaLocalDate(approvedOnDate), approvedByUsername, approvedByFirstname, approvedByLastname, DateUtils.toJodaLocalDate(activatedOnDate),
+                    activatedByUsername, activatedByFirstname, activatedByLastname, DateUtils.toJodaLocalDate(closedOnDate), closedByUsername, closedByFirstname,
                     closedByLastname);
 
             return new SavingsAccountSummaryData(id, accountNo, externalId, productId, productName, shortProductName, status, currency, accountBalance,
@@ -460,33 +460,33 @@ public class AccountDetailsReadPlatformServiceJpaRepositoryImpl implements Accou
             final EnumOptionData loanType = AccountEnumerations.loanType(loanTypeId);
             final Integer loanCycle = JdbcSupport.getInteger(rs, "loanCycle");
 
-            final LocalDate submittedOnDate = JdbcSupport.getLocalDate(rs, "submittedOnDate");
+            final LocalDate submittedOnDate = JdbcSupport.getJavaLocalDate(rs, "submittedOnDate");
             final String submittedByUsername = rs.getString("submittedByUsername");
             final String submittedByFirstname = rs.getString("submittedByFirstname");
             final String submittedByLastname = rs.getString("submittedByLastname");
 
-            final LocalDate rejectedOnDate = JdbcSupport.getLocalDate(rs, "rejectedOnDate");
+            final LocalDate rejectedOnDate = JdbcSupport.getJavaLocalDate(rs, "rejectedOnDate");
             final String rejectedByUsername = rs.getString("rejectedByUsername");
             final String rejectedByFirstname = rs.getString("rejectedByFirstname");
             final String rejectedByLastname = rs.getString("rejectedByLastname");
 
-            final LocalDate withdrawnOnDate = JdbcSupport.getLocalDate(rs, "withdrawnOnDate");
+            final LocalDate withdrawnOnDate = JdbcSupport.getJavaLocalDate(rs, "withdrawnOnDate");
             final String withdrawnByUsername = rs.getString("withdrawnByUsername");
             final String withdrawnByFirstname = rs.getString("withdrawnByFirstname");
             final String withdrawnByLastname = rs.getString("withdrawnByLastname");
 
-            final LocalDate approvedOnDate = JdbcSupport.getLocalDate(rs, "approvedOnDate");
+            final LocalDate approvedOnDate = JdbcSupport.getJavaLocalDate(rs, "approvedOnDate");
             final String approvedByUsername = rs.getString("approvedByUsername");
             final String approvedByFirstname = rs.getString("approvedByFirstname");
             final String approvedByLastname = rs.getString("approvedByLastname");
 
-            final LocalDate expectedDisbursementDate = JdbcSupport.getLocalDate(rs, "expectedDisbursementDate");
-            final LocalDate actualDisbursementDate = JdbcSupport.getLocalDate(rs, "actualDisbursementDate");
+            final LocalDate expectedDisbursementDate = JdbcSupport.getJavaLocalDate(rs, "expectedDisbursementDate");
+            final LocalDate actualDisbursementDate = JdbcSupport.getJavaLocalDate(rs, "actualDisbursementDate");
             final String disbursedByUsername = rs.getString("disbursedByUsername");
             final String disbursedByFirstname = rs.getString("disbursedByFirstname");
             final String disbursedByLastname = rs.getString("disbursedByLastname");
 
-            final LocalDate closedOnDate = JdbcSupport.getLocalDate(rs, "closedOnDate");
+            final LocalDate closedOnDate = JdbcSupport.getJavaLocalDate(rs, "closedOnDate");
             final String closedByUsername = rs.getString("closedByUsername");
             final String closedByFirstname = rs.getString("closedByFirstname");
             final String closedByLastname = rs.getString("closedByLastname");
@@ -495,11 +495,11 @@ public class AccountDetailsReadPlatformServiceJpaRepositoryImpl implements Accou
             //final BigDecimal loanBalance = JdbcSupport.getBigDecimalDefaultToNullIfZero(rs,"loanBalance");
             final BigDecimal amountPaid = JdbcSupport.getBigDecimalDefaultToNullIfZero(rs,"amountPaid");
 
-            final LocalDate writtenOffOnDate = JdbcSupport.getLocalDate(rs, "writtenOffOnDate");
+            final LocalDate writtenOffOnDate = JdbcSupport.getJavaLocalDate(rs, "writtenOffOnDate");
 
-            final LocalDate expectedMaturityDate = JdbcSupport.getLocalDate(rs, "expectedMaturityDate");
+            final LocalDate expectedMaturityDate = JdbcSupport.getJavaLocalDate(rs, "expectedMaturityDate");
 
-            final LocalDate overdueSinceDate = JdbcSupport.getLocalDate(rs, "overdueSinceDate");
+            final LocalDate overdueSinceDate = JdbcSupport.getJavaLocalDate(rs, "overdueSinceDate");
             
             // loan summary
             final BigDecimal principalOutstanding = JdbcSupport.getBigDecimalDefaultToZeroIfNull(rs, "principalOutstanding");
@@ -514,7 +514,7 @@ public class AccountDetailsReadPlatformServiceJpaRepositoryImpl implements Accou
             BigDecimal amount = BigDecimal.ZERO;
             if (loanStatus.id().intValue() >= 300 && this.loanRepositoryWrapper != null) {
                 final Loan loan = this.loanRepositoryWrapper.findOneWithNotFoundDetection(id, true);
-                Money[] receivables = loan.retriveAccruedInterestTillToday(DateUtils.getLocalDateOfTenant());
+                Money[] receivables = loan.retriveAccruedInterestTillToday(DateUtils.toJodaLocalDate(DateUtils.getJavaLocalDateOfTenant()));
                 amount = receivables[0].getAmount();
                 if (loan.isNoneOrCashOrUpfrontAccrualAccountingEnabledOnLoanProduct()) {
                     amount = BigDecimal.ZERO;
@@ -529,12 +529,12 @@ public class AccountDetailsReadPlatformServiceJpaRepositoryImpl implements Accou
                 inArrears = false;
             }
 
-            final LoanApplicationTimelineData timeline = new LoanApplicationTimelineData(submittedOnDate, submittedByUsername,
-                    submittedByFirstname, submittedByLastname, rejectedOnDate, rejectedByUsername, rejectedByFirstname, rejectedByLastname,
-                    withdrawnOnDate, withdrawnByUsername, withdrawnByFirstname, withdrawnByLastname, approvedOnDate, approvedByUsername,
-                    approvedByFirstname, approvedByLastname, expectedDisbursementDate, actualDisbursementDate, disbursedByUsername,
-                    disbursedByFirstname, disbursedByLastname, closedOnDate, closedByUsername, closedByFirstname, closedByLastname,
-                    expectedMaturityDate, writtenOffOnDate, closedByUsername, closedByFirstname, closedByLastname);
+            final LoanApplicationTimelineData timeline = new LoanApplicationTimelineData(DateUtils.toJodaLocalDate(submittedOnDate), submittedByUsername,
+                    submittedByFirstname, submittedByLastname, DateUtils.toJodaLocalDate(rejectedOnDate), rejectedByUsername, rejectedByFirstname, rejectedByLastname,
+                    DateUtils.toJodaLocalDate(withdrawnOnDate), withdrawnByUsername, withdrawnByFirstname, withdrawnByLastname, DateUtils.toJodaLocalDate(approvedOnDate), approvedByUsername,
+                    approvedByFirstname, approvedByLastname, DateUtils.toJodaLocalDate(expectedDisbursementDate), DateUtils.toJodaLocalDate(actualDisbursementDate), disbursedByUsername,
+                    disbursedByFirstname, disbursedByLastname, DateUtils.toJodaLocalDate(closedOnDate), closedByUsername, closedByFirstname, closedByLastname,
+                    DateUtils.toJodaLocalDate(expectedMaturityDate), DateUtils.toJodaLocalDate(writtenOffOnDate), closedByUsername, closedByFirstname, closedByLastname);
 
             return new LoanAccountSummaryData(id, accountNo, externalId, productId, loanProductName, shortLoanProductName, loanStatus, loanType, loanCycle,
                     timeline, inArrears,originalLoan,loanBalance,amountPaid);

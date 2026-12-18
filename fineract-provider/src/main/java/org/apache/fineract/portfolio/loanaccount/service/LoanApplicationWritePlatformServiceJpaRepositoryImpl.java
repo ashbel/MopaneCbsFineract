@@ -18,6 +18,7 @@
  */
 package org.apache.fineract.portfolio.loanaccount.service;
 
+import org.apache.fineract.infrastructure.core.service.DateUtils;
 import java.math.BigDecimal;
 import java.util.*;
 
@@ -1316,8 +1317,8 @@ public class LoanApplicationWritePlatformServiceJpaRepositoryImpl implements Loa
     }
 
     private void validateSubmittedOnDate(final Loan loan) {
-        final LocalDate startDate = loan.loanProduct().getStartDate();
-        final LocalDate closeDate = loan.loanProduct().getCloseDate();
+        final LocalDate startDate = DateUtils.toJodaLocalDate(loan.loanProduct().getStartDate());
+        final LocalDate closeDate = DateUtils.toJodaLocalDate(loan.loanProduct().getCloseDate());
         final LocalDate expectedFirstRepaymentOnDate = loan.getExpectedFirstRepaymentOnDate();
         final LocalDate submittedOnDate = loan.getSubmittedOnDate();
 
