@@ -54,7 +54,7 @@ import io.restassured.specification.ResponseSpecification;
 
 /**
  * Dates of the modules moved from Joda-Time to java.time, as clients see them: offices, ad hoc queries, tellers and
- * cashiers, data tables, provisioning entries, SMS and email campaigns, report mailing jobs and the audit columns of JPA entities. Dates must still come out as {@code [year, month, day]} and timestamps
+ * cashiers, data tables, provisioning entries, SMS and email campaigns, report mailing jobs the audit columns of JPA entities and the command audit trail. Dates must still come out as {@code [year, month, day]} and timestamps
  * as epoch milliseconds, exactly as before.
  */
 @SuppressWarnings({ "rawtypes", "unchecked" })
@@ -165,6 +165,28 @@ public class MigratedModuleDatesIntegrationTest {
         assertEquals(createdOn, ((Number) updated.get("createdOn")).longValue());
         final long updatedOn = ((Number) updated.get("updatedOn")).longValue();
         assertTrue("updatedOn " + updatedOn + " should be after " + createdOn, updatedOn >= createdOn + 1000);
+
+        // the audit trail records the same commands, with epoch-millisecond timestamps
+        final Map audits = Utils.performServerGet(this.requestSpec, this.responseSpec,
+                "/fineract-provider/api/v1/audits?paged=true&orderBy=id&sortOrder=ASC&clientId=" + clientId + "&"
+                        + Utils.TENANT_IDENTIFIER, "");
+        final List<Map> entries = (List<Map>) audits.get("pageItems");
+        Map noteAudit = null;
+        for (final Map entry : entries) {
+            if ("CLIENTNOTE".equals(entry.get("entityName")) && "UPDATE".equals(entry.get("actionName"))) {
+                noteAudit = entry;
+            }
+        }
+        assertTrue("no note update in " + entries, noteAudit != null);
+        assertEquals("mifos", noteAudit.get("maker"));
+        assertEquals("processed", noteAudit.get("processingResult"));
+        assertNull(noteAudit.get("checkedOnDate"));
+        final long madeOn = ((Number) noteAudit.get("madeOnDate")).longValue();
+        assertTrue("madeOnDate " + madeOn + " not near " + updatedOn, Math.abs(madeOn - updatedOn) < 5000);
+
+        final Map one = Utils.performServerGet(this.requestSpec, this.responseSpec,
+                "/fineract-provider/api/v1/audits/" + noteAudit.get("id") + "?" + Utils.TENANT_IDENTIFIER, "");
+        assertEquals(noteAudit.get("madeOnDate"), one.get("madeOnDate"));
     }
 
     @Test

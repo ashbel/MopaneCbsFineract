@@ -18,16 +18,17 @@
  */
 package org.apache.fineract.infrastructure.security.data;
 
-import org.joda.time.DateTime;
+import java.time.Instant;
+
 
 public class OTPMetadata {
 
-    private final DateTime requestTime;
+    private final Instant requestTime;
     private final int tokenLiveTimeInSec;
     private final boolean extendedAccessToken;
     private final OTPDeliveryMethod deliveryMethod;
 
-    public OTPMetadata(DateTime requestTime, int tokenLiveTimeInSec,
+    public OTPMetadata(Instant requestTime, int tokenLiveTimeInSec,
                        boolean extendedAccessToken, OTPDeliveryMethod deliveryMethod) {
         this.requestTime = requestTime;
         this.tokenLiveTimeInSec = tokenLiveTimeInSec;
@@ -35,7 +36,7 @@ public class OTPMetadata {
         this.deliveryMethod = deliveryMethod;
     }
 
-    public DateTime getRequestTime() {
+    public Instant getRequestTime() {
         return requestTime;
     }
 

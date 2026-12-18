@@ -18,6 +18,7 @@
  */
 package org.apache.fineract.commands.domain;
 
+import java.time.Instant;
 import java.util.Date;
 
 import jakarta.persistence.Column;
@@ -31,7 +32,6 @@ import jakarta.persistence.TemporalType;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.fineract.infrastructure.core.api.JsonCommand;
 import org.apache.fineract.useradministration.domain.AppUser;
-import org.joda.time.DateTime;
 import org.apache.fineract.infrastructure.core.domain.AbstractPersistableCustom;
 
 @Entity
@@ -104,7 +104,7 @@ public class CommandSource extends AbstractPersistableCustom<Long> {
 
     public static CommandSource fullEntryFrom(final CommandWrapper wrapper, final JsonCommand command, final AppUser maker) {
         return new CommandSource(wrapper.actionName(), wrapper.entityName(), wrapper.getHref(), command.entityId(), command.subentityId(),
-                command.json(), maker, DateTime.now());
+                command.json(), maker, Instant.now());
     }
 
     protected CommandSource() {
@@ -112,7 +112,7 @@ public class CommandSource extends AbstractPersistableCustom<Long> {
     }
 
     private CommandSource(final String actionName, final String entityName, final String href, final Long resourceId,
-            final Long subresourceId, final String commandSerializedAsJson, final AppUser maker, final DateTime madeOnDateTime) {
+            final Long subresourceId, final String commandSerializedAsJson, final AppUser maker, final Instant madeOnDateTime) {
         this.actionName = actionName;
         this.entityName = entityName;
         this.resourceGetUrl = href;
@@ -120,7 +120,7 @@ public class CommandSource extends AbstractPersistableCustom<Long> {
         this.subresourceId = subresourceId;
         this.commandAsJson = commandSerializedAsJson;
         this.maker = maker;
-        this.madeOnDate = madeOnDateTime.toDate();
+        this.madeOnDate = Date.from(madeOnDateTime);
         this.processingResult = CommandProcessingResultType.PROCESSED.getValue();
     } public Long getCreditBureauId() {
         return this.creditBureauId;
@@ -141,15 +141,15 @@ public class CommandSource extends AbstractPersistableCustom<Long> {
         this.organisationCreditBureauId = OrganisationCreditBureauId;
     }
     
-    public void markAsChecked(final AppUser checker, final DateTime checkedOnDate) {
+    public void markAsChecked(final AppUser checker, final Instant checkedOnDate) {
         this.checker = checker;
-        this.checkedOnDate = checkedOnDate.toDate();
+        this.checkedOnDate = Date.from(checkedOnDate);
         this.processingResult = CommandProcessingResultType.PROCESSED.getValue();
     }
 
-    public void markAsRejected(final AppUser checker, final DateTime checkedOnDate){
+    public void markAsRejected(final AppUser checker, final Instant checkedOnDate){
         this.checker = checker;
-        this.checkedOnDate = checkedOnDate.toDate();
+        this.checkedOnDate = Date.from(checkedOnDate);
         this.processingResult = CommandProcessingResultType.REJECTED.getValue();
     }
 
