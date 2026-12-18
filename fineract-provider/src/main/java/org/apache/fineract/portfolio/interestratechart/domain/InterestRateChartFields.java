@@ -26,6 +26,7 @@ import static org.apache.fineract.portfolio.interestratechart.InterestRateChartA
 import static org.apache.fineract.portfolio.interestratechart.InterestRateChartApiConstants.nameParamName;
 import static org.apache.fineract.portfolio.interestratechart.InterestRateChartApiConstants.isPrimaryGroupingByAmountParamName;
 
+import java.time.LocalDate;
 import java.util.Date;
 import java.util.Map;
 
@@ -36,9 +37,7 @@ import jakarta.persistence.TemporalType;
 
 import org.apache.fineract.infrastructure.core.api.JsonCommand;
 import org.apache.fineract.infrastructure.core.data.DataValidatorBuilder;
-import org.apache.fineract.infrastructure.core.domain.LocalDateInterval;
 import org.apache.fineract.infrastructure.core.service.DateUtils;
-import org.joda.time.LocalDate;
 
 @Embeddable
 public class InterestRateChartFields {
@@ -72,8 +71,8 @@ public class InterestRateChartFields {
     private InterestRateChartFields(String name, String description, LocalDate fromDate, LocalDate toDate, boolean isPrimaryGroupingByAmount) {
         this.name = name;
         this.description = description;
-        this.fromDate = fromDate.toDate();
-        this.endDate = (toDate == null) ? null : toDate.toDate();
+        this.fromDate = DateUtils.toDateAtStartOfDay(fromDate);
+        this.endDate = DateUtils.toDateAtStartOfDay(toDate);
         this.isPrimaryGroupingByAmount = isPrimaryGroupingByAmount;
     }
 
@@ -94,22 +93,22 @@ public class InterestRateChartFields {
         final String localeAsInput = command.locale();
         final String dateFormat = command.dateFormat();
 
-        if (command.isChangeInLocalDateParameterNamed(fromDateParamName, getFromDateAsLocalDate())) {
-            final LocalDate newValue = command.localDateValueOfParameterNamed(fromDateParamName);
+        if (command.isChangeInJavaLocalDateParameterNamed(fromDateParamName, getFromDateAsLocalDate())) {
+            final LocalDate newValue = command.javaLocalDateValueOfParameterNamed(fromDateParamName);
             final String newValueAsString = command.stringValueOfParameterNamed(fromDateParamName);
             actualChanges.put(fromDateParamName, newValueAsString);
             actualChanges.put(localeParamName, localeAsInput);
             actualChanges.put(dateFormatParamName, dateFormat);
-            this.fromDate = newValue.toDate();
+            this.fromDate = DateUtils.toDateAtStartOfDay(newValue);
         }
 
-        if (command.isChangeInLocalDateParameterNamed(endDateParamName, getEndDateAsLocalDate())) {
-            final LocalDate newValue = command.localDateValueOfParameterNamed(endDateParamName);
+        if (command.isChangeInJavaLocalDateParameterNamed(endDateParamName, getEndDateAsLocalDate())) {
+            final LocalDate newValue = command.javaLocalDateValueOfParameterNamed(endDateParamName);
             final String newValueAsString = command.stringValueOfParameterNamed(endDateParamName);
             actualChanges.put(endDateParamName, newValueAsString);
             actualChanges.put(localeParamName, localeAsInput);
             actualChanges.put(dateFormatParamName, dateFormat);
-            this.endDate = newValue.toDate();
+            this.endDate = DateUtils.toDateAtStartOfDay(newValue);
         }
 
         if (command.isChangeInBooleanParameterNamed(isPrimaryGroupingByAmountParamName, this.isPrimaryGroupingByAmount)) {
@@ -136,7 +135,7 @@ public class InterestRateChartFields {
     public LocalDate getFromDateAsLocalDate() {
         LocalDate fromDate = null;
         if (this.fromDate != null) {
-            fromDate = new LocalDate(this.fromDate);
+            fromDate = DateUtils.toJavaLocalDate(this.fromDate);
         }
         return fromDate;
     }
@@ -144,7 +143,7 @@ public class InterestRateChartFields {
     public LocalDate getEndDateAsLocalDate() {
         LocalDate endDate = null;
         if (this.endDate != null) {
-            endDate = new LocalDate(this.endDate);
+            endDate = DateUtils.toJavaLocalDate(this.endDate);
         }
         return endDate;
     }
@@ -152,22 +151,23 @@ public class InterestRateChartFields {
     public boolean isOverlapping(InterestRateChartFields that) {
         final LocalDate thisFromDate = this.getFromDateAsLocalDate();
         LocalDate thisEndDate = this.getEndDateAsLocalDate();
-        thisEndDate = thisEndDate == null ? DateUtils.getLocalDateOfTenant() : thisEndDate;
+        thisEndDate = thisEndDate == null ? DateUtils.getJavaLocalDateOfTenant() : thisEndDate;
         final LocalDate thatFromDate = that.getFromDateAsLocalDate();
         LocalDate thatEndDate = that.getEndDateAsLocalDate();
-        thatEndDate = thatEndDate == null ? DateUtils.getLocalDateOfTenant() : thatEndDate;
+        thatEndDate = thatEndDate == null ? DateUtils.getJavaLocalDateOfTenant() : thatEndDate;
 
-        final LocalDateInterval thisInterval = LocalDateInterval.create(thisFromDate, thisEndDate);
-        final LocalDateInterval thatInterval = LocalDateInterval.create(thatFromDate, thatEndDate);
-
-        if (thisInterval.containsPortionOf(thatInterval) || thatInterval.containsPortionOf(thisInterval)) { return true; }
-        return false;// no overlapping
+        // either chart's from or end date falls within the other chart (an open-ended chart runs to today)
+        return isWithin(thatFromDate, thisFromDate, thisEndDate) || isWithin(thatEndDate, thisFromDate, thisEndDate)
+                || isWithin(thisFromDate, thatFromDate, thatEndDate) || isWithin(thisEndDate, thatFromDate, thatEndDate);
     }
 
     public boolean isApplicableChartFor(final LocalDate target) {
-        final LocalDate endDate = this.endDate == null ? DateUtils.getLocalDateOfTenant() : this.getEndDateAsLocalDate();
-        final LocalDateInterval interval = LocalDateInterval.create(getFromDateAsLocalDate(), endDate);
-        return interval.contains(target);
+        final LocalDate endDate = this.endDate == null ? DateUtils.getJavaLocalDateOfTenant() : this.getEndDateAsLocalDate();
+        return isWithin(target, getFromDateAsLocalDate(), endDate);
+    }
+
+    private static boolean isWithin(final LocalDate target, final LocalDate start, final LocalDate end) {
+        return !target.isBefore(start) && !target.isAfter(end);
     }
 
     public boolean isPrimaryGroupingByAmount() {

@@ -40,7 +40,7 @@ import org.apache.fineract.portfolio.interestratechart.data.InterestRateChartSla
 import org.apache.fineract.portfolio.interestratechart.exception.InterestRateChartNotFoundException;
 import org.apache.fineract.portfolio.interestratechart.incentive.InterestIncentiveAttributeName;
 import org.apache.fineract.portfolio.savings.data.DepositProductData;
-import org.joda.time.LocalDate;
+import java.time.LocalDate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataAccessException;
 import org.springframework.dao.EmptyResultDataAccessException;
@@ -276,8 +276,8 @@ public class InterestRateChartReadPlatformServiceImpl implements InterestRateCha
             final Long id = rs.getLong("ircId");
             final String name = rs.getString("ircName");
             final String description = rs.getString("ircDescription");
-            final LocalDate fromDate = JdbcSupport.getLocalDate(rs, "ircFromDate");
-            final LocalDate endDate = JdbcSupport.getLocalDate(rs, "ircEndDate");
+            final LocalDate fromDate = JdbcSupport.getJavaLocalDate(rs, "ircFromDate");
+            final LocalDate endDate = JdbcSupport.getJavaLocalDate(rs, "ircEndDate");
             final boolean isPrimaryGroupingByAmount = rs.getBoolean("isPrimaryGroupingByAmount");
             final Long savingsProductId = JdbcSupport.getLongDefaultToNullIfZero(rs, "savingsProductId");
             final String savingsProductName = rs.getString("savingsProductName");
