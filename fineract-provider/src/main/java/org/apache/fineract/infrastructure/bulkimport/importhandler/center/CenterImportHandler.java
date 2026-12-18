@@ -18,6 +18,7 @@
  */
 package org.apache.fineract.infrastructure.bulkimport.importhandler.center;
 
+import org.apache.fineract.infrastructure.core.service.DateUtils;
 import com.google.common.reflect.TypeToken;
 import com.google.gson.GsonBuilder;
 import org.apache.fineract.commands.domain.CommandWrapper;
@@ -141,7 +142,8 @@ public class CenterImportHandler implements ImportHandler {
         }
 
         statuses.add(status);
-        return CenterData.importInstance(centerName,groupMembers,activationDate, active,submittedOn, externalId,
+        return CenterData.importInstance(centerName, groupMembers, DateUtils.toJavaLocalDate(activationDate), active,
+                DateUtils.toJavaLocalDate(submittedOn), externalId,
                 officeId, staffId, row.getRowNum(),dateFormat,locale);
     }
 

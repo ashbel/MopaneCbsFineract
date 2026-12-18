@@ -18,6 +18,7 @@
  */
 package org.apache.fineract.portfolio.group.service;
 
+import java.time.LocalDate;
 import java.util.*;
 
 import jakarta.persistence.PersistenceException;
@@ -66,7 +67,6 @@ import org.apache.fineract.portfolio.note.domain.NoteRepository;
 import org.apache.fineract.portfolio.savings.domain.SavingsAccount;
 import org.apache.fineract.portfolio.savings.domain.SavingsAccountRepositoryWrapper;
 import org.apache.fineract.useradministration.domain.AppUser;
-import org.joda.time.LocalDate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -153,7 +153,7 @@ public class GroupingTypesWritePlatformServiceJpaRepositoryImpl implements Group
 
             final Office groupOffice = this.officeRepositoryWrapper.findOneWithNotFoundDetection(officeId);
 
-            final LocalDate activationDate = command.localDateValueOfParameterNamed(GroupingTypesApiConstants.activationDateParamName);
+            final LocalDate activationDate = command.javaLocalDateValueOfParameterNamed(GroupingTypesApiConstants.activationDateParamName);
             final GroupLevel groupLevel = this.groupLevelRepository.findById(groupingType.getId()).orElse(null);
 
             validateOfficeOpeningDateisAfterGroupOrCenterOpeningDate(groupOffice, groupLevel, activationDate);
@@ -169,12 +169,12 @@ public class GroupingTypesWritePlatformServiceJpaRepositoryImpl implements Group
             final Set<Group> groupMembers = assembleSetOfChildGroups(officeId, command);
 
             final boolean active = command.booleanPrimitiveValueOfParameterNamed(GroupingTypesApiConstants.activeParamName);
-            LocalDate submittedOnDate = DateUtils.getLocalDateOfTenant();
+            LocalDate submittedOnDate = DateUtils.getJavaLocalDateOfTenant();
             if (active && submittedOnDate.isAfter(activationDate)) {
                 submittedOnDate = activationDate;
             }
             if (command.hasParameter(GroupingTypesApiConstants.submittedOnDateParamName)) {
-                submittedOnDate = command.localDateValueOfParameterNamed(GroupingTypesApiConstants.submittedOnDateParamName);
+                submittedOnDate = command.javaLocalDateValueOfParameterNamed(GroupingTypesApiConstants.submittedOnDateParamName);
             }
 
             final Group newGroup = Group.newGroup(groupOffice, staff, parentGroup, groupLevel, name, externalId, active, activationDate,
@@ -313,7 +313,7 @@ public class GroupingTypesWritePlatformServiceJpaRepositoryImpl implements Group
                 validateGroupRulesBeforeActivation(group);
             }
 
-            final LocalDate activationDate = command.localDateValueOfParameterNamed("activationDate");
+            final LocalDate activationDate = command.javaLocalDateValueOfParameterNamed("activationDate");
 
             validateOfficeOpeningDateisAfterGroupOrCenterOpeningDate(group.getOffice(), group.getGroupLevel(), activationDate);
 
@@ -382,7 +382,7 @@ public class GroupingTypesWritePlatformServiceJpaRepositoryImpl implements Group
 
             this.context.validateAccessRights(groupHierarchy);
 
-            final LocalDate activationDate = command.localDateValueOfParameterNamed(GroupingTypesApiConstants.activationDateParamName);
+            final LocalDate activationDate = command.javaLocalDateValueOfParameterNamed(GroupingTypesApiConstants.activationDateParamName);
 
             validateOfficeOpeningDateisAfterGroupOrCenterOpeningDate(groupOffice, groupForUpdate.getGroupLevel(), activationDate);
 
@@ -528,7 +528,7 @@ public class GroupingTypesWritePlatformServiceJpaRepositoryImpl implements Group
         groupForUpdate.updateStaff(staff);
 
         if (inheritStaffForClientAccounts) {
-            LocalDate loanOfficerReassignmentDate = DateUtils.getLocalDateOfTenant();
+            LocalDate loanOfficerReassignmentDate = DateUtils.getJavaLocalDateOfTenant();
             /*
              * update loan officer for client and update loan officer for
              * clients loans and savings
@@ -540,7 +540,7 @@ public class GroupingTypesWritePlatformServiceJpaRepositoryImpl implements Group
                     if (this.loanRepositoryWrapper.doNonClosedLoanAccountsExistForClient(client.getId())) {
                         for (final Loan loan : this.loanRepositoryWrapper.findLoanByClientId(client.getId())) {
                             if (loan.isDisbursed() && !loan.isClosed()) {
-                                loan.reassignLoanOfficer(staff, loanOfficerReassignmentDate);
+                                loan.reassignLoanOfficer(staff, DateUtils.toJodaLocalDate(loanOfficerReassignmentDate));
                             }
                         }
                     }
@@ -548,7 +548,7 @@ public class GroupingTypesWritePlatformServiceJpaRepositoryImpl implements Group
                         for (final SavingsAccount savingsAccount : this.savingsAccountRepositoryWrapper
                                 .findSavingAccountByClientId(client.getId())) {
                             if (!savingsAccount.isClosed()) {
-                                savingsAccount.reassignSavingsOfficer(staff, loanOfficerReassignmentDate);
+                                savingsAccount.reassignSavingsOfficer(staff, DateUtils.toJodaLocalDate(loanOfficerReassignmentDate));
                             }
                         }
                     }
@@ -598,7 +598,7 @@ public class GroupingTypesWritePlatformServiceJpaRepositoryImpl implements Group
     public CommandProcessingResult closeGroup(final Long groupId, final JsonCommand command) {
         this.fromApiJsonDeserializer.validateForGroupClose(command);
         final Group group = this.groupRepository.findOneWithNotFoundDetection(groupId);
-        final LocalDate closureDate = command.localDateValueOfParameterNamed(GroupingTypesApiConstants.closureDateParamName);
+        final LocalDate closureDate = command.javaLocalDateValueOfParameterNamed(GroupingTypesApiConstants.closureDateParamName);
         final Long closureReasonId = command.longValueOfParameterNamed(GroupingTypesApiConstants.closureReasonIdParamName);
 
         final AppUser currentUser = this.context.authenticatedUser();
@@ -636,7 +636,7 @@ public class GroupingTypesWritePlatformServiceJpaRepositoryImpl implements Group
                 final String errorMessage = groupOrCenter.getGroupLevel().getLevelName() + " cannot be closed because of non-closed loans.";
                 throw new InvalidGroupStateTransitionException(groupOrCenter.getGroupLevel().getLevelName(), "close", "loan.not.closed",
                         errorMessage);
-            } else if (loanStatus.isClosed() && loan.getClosedOnDate().after(closureDate.toDate())) {
+            } else if (loanStatus.isClosed() && loan.getClosedOnDate().after(DateUtils.toDateAtStartOfDay(closureDate))) {
                 final String errorMessage = groupOrCenter.getGroupLevel().getLevelName()
                         + "closureDate cannot be before the loan closedOnDate.";
                 throw new InvalidGroupStateTransitionException(groupOrCenter.getGroupLevel().getLevelName(), "close",
@@ -660,7 +660,7 @@ public class GroupingTypesWritePlatformServiceJpaRepositoryImpl implements Group
                         + " cannot be closed with active savings accounts associated.";
                 throw new InvalidGroupStateTransitionException(groupOrCenter.getGroupLevel().getLevelName(), "close",
                         "savings.account.not.closed", errorMessage);
-            } else if (saving.isClosed() && saving.getClosedOnDate().isAfter(closureDate)) {
+            } else if (saving.isClosed() && DateUtils.toJavaLocalDate(saving.getClosedOnDate()).isAfter(closureDate)) {
                 final String errorMessage = groupOrCenter.getGroupLevel().getLevelName()
                         + " closureDate cannot be before the loan closedOnDate.";
                 throw new InvalidGroupStateTransitionException(groupOrCenter.getGroupLevel().getLevelName(), "close",
@@ -673,7 +673,7 @@ public class GroupingTypesWritePlatformServiceJpaRepositoryImpl implements Group
     public CommandProcessingResult closeCenter(final Long centerId, final JsonCommand command) {
         this.fromApiJsonDeserializer.validateForCenterClose(command);
         final Group center = this.groupRepository.findOneWithNotFoundDetection(centerId);
-        final LocalDate closureDate = command.localDateValueOfParameterNamed(GroupingTypesApiConstants.closureDateParamName);
+        final LocalDate closureDate = command.javaLocalDateValueOfParameterNamed(GroupingTypesApiConstants.closureDateParamName);
         final Long closureReasonId = command.longValueOfParameterNamed(GroupingTypesApiConstants.closureReasonIdParamName);
 
         final CodeValue closureReason = this.codeValueRepository.findOneByCodeNameAndIdWithNotFoundDetection(
@@ -927,7 +927,7 @@ public class GroupingTypesWritePlatformServiceJpaRepositoryImpl implements Group
 
     public void validateOfficeOpeningDateisAfterGroupOrCenterOpeningDate(final Office groupOffice, final GroupLevel groupLevel,
             final LocalDate activationDate) {
-        final LocalDate officeOpeningDate = DateUtils.toJodaLocalDate(groupOffice.getOpeningLocalDate());
+        final LocalDate officeOpeningDate = groupOffice.getOpeningLocalDate();
         if (activationDate != null && officeOpeningDate.isAfter(activationDate)) {
             final String levelName = groupLevel.getLevelName();
             final String errorMessage = levelName

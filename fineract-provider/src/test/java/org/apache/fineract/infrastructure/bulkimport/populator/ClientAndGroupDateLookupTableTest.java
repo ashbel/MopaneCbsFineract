@@ -21,15 +21,16 @@ package org.apache.fineract.infrastructure.bulkimport.populator;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
 
+import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.Collections;
 
+import org.apache.fineract.infrastructure.core.service.DateUtils;
 import org.apache.fineract.portfolio.client.data.ClientData;
 import org.apache.fineract.portfolio.group.data.GroupGeneralData;
 import org.apache.poi.hssf.usermodel.HSSFWorkbook;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
-import org.joda.time.LocalDate;
 import org.junit.Test;
 
 /**
@@ -58,7 +59,7 @@ public class ClientAndGroupDateLookupTableTest {
         try (Workbook workbook = new HSSFWorkbook()) {
             final Sheet sheet = workbook.createSheet("Loans");
             final GroupGeneralData pending = GroupGeneralData.lookup(1L, "000000001", "Pending group");
-            final GroupGeneralData active = GroupGeneralData.importInstance("Active group", null, new LocalDate(2017, 5, 13), null, null,
+            final GroupGeneralData active = GroupGeneralData.importInstance("Active group", null, LocalDate.of(2017, 5, 13), null, null,
                     null, null, null, null, null, null, null);
 
             new Populator().lookupTable(sheet, Arrays.asList(pending, active));
@@ -66,7 +67,7 @@ public class ClientAndGroupDateLookupTableTest {
             assertEquals("Pending group", sheet.getRow(1).getCell(NAME_COL).getStringCellValue());
             assertNull(sheet.getRow(1).getCell(ACTIVATION_DATE_COL));
             assertEquals("Active group", sheet.getRow(2).getCell(NAME_COL).getStringCellValue());
-            assertEquals(new LocalDate(2017, 5, 13).toDate(), sheet.getRow(2).getCell(ACTIVATION_DATE_COL).getDateCellValue());
+            assertEquals(DateUtils.toDateAtStartOfDay(LocalDate.of(2017, 5, 13)), sheet.getRow(2).getCell(ACTIVATION_DATE_COL).getDateCellValue());
         }
     }
 }

@@ -18,6 +18,7 @@
  */
 package org.apache.fineract.infrastructure.bulkimport.importhandler.group;
 
+import org.apache.fineract.infrastructure.core.service.DateUtils;
 import com.google.common.reflect.TypeToken;
 import com.google.gson.GsonBuilder;
 import org.apache.fineract.commands.domain.CommandWrapper;
@@ -137,7 +138,8 @@ public class GroupImportHandler implements ImportHandler {
             }
         }
             statuses.add(status);
-            return GroupGeneralData.importInstance(groupName, clientMembers, activationDate, submittedOnDate,active, externalId,
+            return GroupGeneralData.importInstance(groupName, clientMembers, DateUtils.toJavaLocalDate(activationDate),
+                    DateUtils.toJavaLocalDate(submittedOnDate), active, externalId,
                     officeId, staffId, centerId, row.getRowNum(),locale,dateFormat);
         }
 

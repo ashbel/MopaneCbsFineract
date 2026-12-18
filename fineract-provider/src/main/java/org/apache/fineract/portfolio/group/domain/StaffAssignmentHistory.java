@@ -18,6 +18,7 @@
  */
 package org.apache.fineract.portfolio.group.domain;
 
+import java.time.LocalDate;
 import java.util.Date;
 
 import jakarta.persistence.Column;
@@ -29,9 +30,9 @@ import jakarta.persistence.Temporal;
 import jakarta.persistence.TemporalType;
 
 import org.apache.fineract.infrastructure.core.domain.AbstractAuditableCustom;
+import org.apache.fineract.infrastructure.core.service.DateUtils;
 import org.apache.fineract.organisation.staff.domain.Staff;
 import org.apache.fineract.useradministration.domain.AppUser;
-import org.joda.time.LocalDate;
 
 @Entity
 @Table(name = "m_staff_assignment_history")
@@ -54,7 +55,7 @@ public class StaffAssignmentHistory extends AbstractAuditableCustom<AppUser, Lon
     private Date endDate;
 
     public static StaffAssignmentHistory createNew(final Group center, final Staff staff, final LocalDate startDate) {
-        return new StaffAssignmentHistory(center, staff, startDate.toDate(), null);
+        return new StaffAssignmentHistory(center, staff, DateUtils.toDateAtStartOfDay(startDate), null);
     }
 
     protected StaffAssignmentHistory() {
@@ -73,11 +74,11 @@ public class StaffAssignmentHistory extends AbstractAuditableCustom<AppUser, Lon
     }
 
     public void updateStartDate(final LocalDate startDate) {
-        this.startDate = startDate.toDate();
+        this.startDate = DateUtils.toDateAtStartOfDay(startDate);
     }
 
     public void updateEndDate(final LocalDate endDate) {
-        this.endDate = endDate.toDate();
+        this.endDate = DateUtils.toDateAtStartOfDay(endDate);
     }
 
     public boolean matchesStartDateOf(final LocalDate matchingDate) {
@@ -85,7 +86,7 @@ public class StaffAssignmentHistory extends AbstractAuditableCustom<AppUser, Lon
     }
 
     public LocalDate getStartDate() {
-        return new LocalDate(this.startDate);
+        return DateUtils.toJavaLocalDate(this.startDate);
     }
 
     public boolean isCurrentRecord() {

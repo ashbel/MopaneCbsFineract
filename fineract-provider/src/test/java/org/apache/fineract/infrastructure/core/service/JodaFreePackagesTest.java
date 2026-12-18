@@ -48,7 +48,7 @@ public class JodaFreePackagesTest {
             "portfolio/tax", "portfolio/floatingrates", "portfolio/search", "accounting/journalentry",
             "portfolio/charge", "portfolio/meeting", "infrastructure/gcm", "infrastructure/entityaccess",
             "infrastructure/creditbureau", "infrastructure/configuration", "portfolio/address", "portfolio/common",
-            "portfolio/self/registration", "mopane/mobiledevice", "mopane/whatsapp");
+            "portfolio/self/registration", "mopane/mobiledevice", "mopane/whatsapp", "portfolio/group");
 
     /**
      * Calls that hand back a Joda value without the caller importing Joda. A migrated package may still make one where

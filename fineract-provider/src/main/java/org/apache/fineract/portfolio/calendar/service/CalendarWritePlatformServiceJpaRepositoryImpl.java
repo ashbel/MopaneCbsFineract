@@ -18,6 +18,7 @@
  */
 package org.apache.fineract.portfolio.calendar.service;
 
+import org.apache.fineract.infrastructure.core.service.DateUtils;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -100,7 +101,7 @@ public class CalendarWritePlatformServiceJpaRepositoryImpl implements CalendarWr
         Group centerOrGroup = null;
         if (command.getGroupId() != null) {
             centerOrGroup = this.groupRepository.findOneWithNotFoundDetection(command.getGroupId());
-            entityActivationDate = centerOrGroup.getActivationLocalDate();
+            entityActivationDate = DateUtils.toJodaLocalDate(centerOrGroup.getActivationLocalDate());
             entityType = centerOrGroup.isCenter() ? CalendarEntityType.CENTERS : CalendarEntityType.GROUPS;
             entityId = command.getGroupId();
         } else if (command.getLoanId() != null) {

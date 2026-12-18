@@ -21,6 +21,7 @@ package org.apache.fineract.portfolio.group.service;
 import java.math.BigDecimal;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -70,10 +71,6 @@ import org.apache.fineract.portfolio.group.domain.GroupTypes;
 import org.apache.fineract.portfolio.group.domain.GroupingTypeEnumerations;
 import org.apache.fineract.portfolio.group.exception.CenterNotFoundException;
 import org.apache.fineract.useradministration.domain.AppUser;
-import org.joda.time.LocalDate;
-import org.joda.time.LocalTime;
-import org.joda.time.format.DateTimeFormat;
-import org.joda.time.format.DateTimeFormatter;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -92,7 +89,6 @@ public class CenterReadPlatformServiceImpl implements CenterReadPlatformService 
     private final CodeValueReadPlatformService codeValueReadPlatformService;
     private final ConfigurationDomainService configurationDomainService;
     private final CalendarReadPlatformService calendarReadPlatformService;
-    private final DateTimeFormatter formatter = DateTimeFormat.forPattern("yyyy-MM-dd");
     private final ColumnValidator columnValidator;
 
     // data mappers
@@ -212,7 +208,7 @@ public class CenterReadPlatformServiceImpl implements CenterReadPlatformService 
             final String name = rs.getString("name");
             final Integer statusEnum = JdbcSupport.getInteger(rs, "statusEnum");
             final EnumOptionData status = GroupingTypeEnumerations.status(statusEnum);
-            final LocalDate activationDate = JdbcSupport.getLocalDate(rs, "activationDate");
+            final LocalDate activationDate = JdbcSupport.getJavaLocalDate(rs, "activationDate");
             final String externalId = rs.getString("externalId");
             final Long officeId = rs.getLong("officeId");
             final String officeName = rs.getString("officeName");
@@ -220,12 +216,12 @@ public class CenterReadPlatformServiceImpl implements CenterReadPlatformService 
             final String staffName = rs.getString("staffName");
             final String hierarchy = rs.getString("hierarchy");
 
-            final LocalDate closedOnDate = JdbcSupport.getLocalDate(rs, "closedOnDate");
+            final LocalDate closedOnDate = JdbcSupport.getJavaLocalDate(rs, "closedOnDate");
             final String closedByUsername = rs.getString("closedByUsername");
             final String closedByFirstname = rs.getString("closedByFirstname");
             final String closedByLastname = rs.getString("closedByLastname");
 
-            final LocalDate submittedOnDate = JdbcSupport.getLocalDate(rs, "submittedOnDate");
+            final LocalDate submittedOnDate = JdbcSupport.getJavaLocalDate(rs, "submittedOnDate");
             final String submittedByUsername = rs.getString("submittedByUsername");
             final String submittedByFirstname = rs.getString("submittedByFirstname");
             final String submittedByLastname = rs.getString("submittedByLastname");
@@ -283,7 +279,7 @@ public class CenterReadPlatformServiceImpl implements CenterReadPlatformService 
             final String name = rs.getString("name");
             final Integer statusEnum = JdbcSupport.getInteger(rs, "statusEnum");
             final EnumOptionData status = GroupingTypeEnumerations.status(statusEnum);
-            final LocalDate activationDate = JdbcSupport.getLocalDate(rs, "activationDate");
+            final LocalDate activationDate = JdbcSupport.getJavaLocalDate(rs, "activationDate");
             final String externalId = rs.getString("externalId");
             final Long officeId = rs.getLong("officeId");
             final Long staffId = JdbcSupport.getLong(rs, "staffId");
@@ -298,10 +294,9 @@ public class CenterReadPlatformServiceImpl implements CenterReadPlatformService 
             final String title = rs.getString("title");
             final String description = rs.getString("description");
             final String location = rs.getString("location");
-            final LocalDate startDate = JdbcSupport.getLocalDate(rs, "startDate");
-            final LocalDate endDate = JdbcSupport.getLocalDate(rs, "endDate");
+            final LocalDate startDate = JdbcSupport.getJavaLocalDate(rs, "startDate");
+            final LocalDate endDate = JdbcSupport.getJavaLocalDate(rs, "endDate");
             final String recurrence = rs.getString("recurrence");
-            final LocalTime meetingTime = JdbcSupport.getLocalTime(rs,"meetingTime");
             final BigDecimal totalCollected = JdbcSupport.getBigDecimalDefaultToZeroIfNull(rs, "totalCollected");
             final BigDecimal totalOverdue = JdbcSupport.getBigDecimalDefaultToZeroIfNull(rs, "totalOverdue");
             final BigDecimal totaldue = JdbcSupport.getBigDecimalDefaultToZeroIfNull(rs, "totaldue");
@@ -309,8 +304,10 @@ public class CenterReadPlatformServiceImpl implements CenterReadPlatformService 
             Integer monthOnDay = CalendarUtils.getMonthOnDay(recurrence);
 
             CalendarData calendarData = CalendarData.instance(calendarId, calendarInstanceId, entityId, entityType, title, description,
-                    location, startDate, endDate, null, null, false, recurrence, null, null, null, null, null, null, null, null, null,
-                    null, null, null, null, null, meetingTime, monthOnDay);
+                    location, DateUtils.toJodaLocalDate(startDate), DateUtils.toJodaLocalDate(endDate), null, null, false, recurrence,
+                    null, null, null, null, null, null, null, null, null, null, null, null, null, null,
+                    JdbcSupport.getLocalTime(rs, "meetingTime"), // Joda boundary: calendars
+                    monthOnDay);
 
             return CenterData.instance(id, accountNo, name, externalId, status, activationDate, officeId, null, staffId, staffName,
                     hierarchy, null, calendarData, totalCollected, totalOverdue, totaldue, installmentDue);
@@ -340,7 +337,7 @@ public class CenterReadPlatformServiceImpl implements CenterReadPlatformService 
 
             final Integer statusEnum = JdbcSupport.getInteger(rs, "statusEnum");
             final EnumOptionData status = ClientEnumerations.status(statusEnum);
-            final LocalDate activationDate = JdbcSupport.getLocalDate(rs, "activationDate");
+            final LocalDate activationDate = JdbcSupport.getJavaLocalDate(rs, "activationDate");
 
             final Long officeId = rs.getLong("officeId");
             final String officeName = rs.getString("officeName");
@@ -349,12 +346,12 @@ public class CenterReadPlatformServiceImpl implements CenterReadPlatformService 
             final String hierarchy = rs.getString("hierarchy");
             final String groupLevel = rs.getString("groupLevel");
 
-            final LocalDate closedOnDate = JdbcSupport.getLocalDate(rs, "closedOnDate");
+            final LocalDate closedOnDate = JdbcSupport.getJavaLocalDate(rs, "closedOnDate");
             final String closedByUsername = rs.getString("closedByUsername");
             final String closedByFirstname = rs.getString("closedByFirstname");
             final String closedByLastname = rs.getString("closedByLastname");
 
-            final LocalDate submittedOnDate = JdbcSupport.getLocalDate(rs, "submittedOnDate");
+            final LocalDate submittedOnDate = JdbcSupport.getJavaLocalDate(rs, "submittedOnDate");
             final String submittedByUsername = rs.getString("submittedByUsername");
             final String submittedByFirstname = rs.getString("submittedByFirstname");
             final String submittedByLastname = rs.getString("submittedByLastname");
@@ -491,7 +488,7 @@ public class CenterReadPlatformServiceImpl implements CenterReadPlatformService 
         // final boolean clientPendingApprovalAllowed =
         // this.configurationDomainService.isClientPendingApprovalAllowedEnabled();
 
-        return CenterData.template(officeIdDefaulted, accountNo, DateUtils.getLocalDateOfTenant(), officeOptions, staffOptions, groupMembersOptions,
+        return CenterData.template(officeIdDefaulted, accountNo, DateUtils.getJavaLocalDateOfTenant(), officeOptions, staffOptions, groupMembersOptions,
                 totalCollected, totalOverdue, totaldue, installmentDue);
     }
 
@@ -568,9 +565,9 @@ public class CenterReadPlatformServiceImpl implements CenterReadPlatformService 
     @Override
     public Collection<StaffCenterData> retriveAllCentersByMeetingDate(final Long officeId, final Date meetingDate, final Long staffId) {
         validateForGenerateCollectionSheet(staffId);
-        LocalDate localDate = new LocalDate(meetingDate);
+        final LocalDate localDate = DateUtils.toJavaLocalDate(meetingDate);
         final CenterCalendarDataMapper centerCalendarMapper = new CenterCalendarDataMapper();
-        String passeddate = formatter.print(localDate);
+        String passeddate = localDate.toString();
         String sql = centerCalendarMapper.schema();
         Collection<CenterData> centerDataArray = null;
         if (staffId != null) {
@@ -592,7 +589,7 @@ public class CenterReadPlatformServiceImpl implements CenterReadPlatformService 
             numberOfDays = this.configurationDomainService.retreivePeroidInNumberOfDaysForSkipMeetingDate().intValue();
         }
         for (CenterData centerData : centerDataArray) {
-            if (centerData.getCollectionMeetingCalendar().isValidRecurringDate(new LocalDate(meetingDate), isSkipRepaymentOnFirstMonthEnabled, numberOfDays)) {
+            if (centerData.getCollectionMeetingCalendar().isValidRecurringDate(DateUtils.toJodaLocalDate(localDate), isSkipRepaymentOnFirstMonthEnabled, numberOfDays)) {
                 if (staffCenterDataArray.size() <= 0) {
                     Collection<CenterData> meetingFallCenter = new ArrayList<>();
                     meetingFallCenter.add(centerData);

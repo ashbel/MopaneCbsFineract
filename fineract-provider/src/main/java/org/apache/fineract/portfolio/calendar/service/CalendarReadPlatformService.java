@@ -50,6 +50,12 @@ public interface CalendarReadPlatformService {
 
     LocalDate generateNextEligibleMeetingDateForCollection(CalendarData calendarData, MeetingData lastMeetingData);
 
+    /**
+     * The collection calendar with its meeting dates filled in: all of them, the next ten, and the next one a collection can
+     * be made on after the given last meeting.
+     */
+    CalendarData withCollectionMeetingDates(CalendarData calendarData, MeetingData lastMeetingData);
+
     Boolean isCalendarAssociatedWithEntity(final Long entityId, final Long calendarId, Long entityTypeId);
 
 }

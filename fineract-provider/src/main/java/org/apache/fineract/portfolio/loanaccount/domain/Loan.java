@@ -1634,7 +1634,7 @@ public class Loan extends AbstractPersistableCustom<Long> {
                         getSubmittedOnDate());
             }
         } else if (!(this.loanGroup == null)) {
-            if (getSubmittedOnDate().isBefore(this.loanGroup.getActivationLocalDate())) {
+            if (getSubmittedOnDate().isBefore(DateUtils.toJodaLocalDate(this.loanGroup.getActivationLocalDate()))) {
                 final String errorMessage = "The date on which a loan is submitted cannot be earlier than groups's activation date.";
                 throw new InvalidLoanStateTransitionException("submittal", "cannot.be.before.group.activation.date", errorMessage,
                         getSubmittedOnDate());
@@ -2109,7 +2109,7 @@ public class Loan extends AbstractPersistableCustom<Long> {
 
         validateActivityNotBeforeClientOrGroupTransferDate(LoanEvent.LOAN_CREATED, submittedOn);
 
-        if (this.loanGroup != null && this.loanGroup.isActivatedAfter(submittedOn)) {
+        if (this.loanGroup != null && this.loanGroup.isActivatedAfter(DateUtils.toJavaLocalDate(submittedOn))) {
             final String errorMessage = "The date on which a loan is submitted cannot be earlier than groups's activation date.";
             throw new InvalidLoanStateTransitionException("submittal", "cannot.be.before.group.activation.date", errorMessage, submittedOn);
         }

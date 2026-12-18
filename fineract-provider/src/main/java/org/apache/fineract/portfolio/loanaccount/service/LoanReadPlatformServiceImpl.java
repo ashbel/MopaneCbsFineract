@@ -1076,7 +1076,7 @@ public class LoanReadPlatformServiceImpl implements LoanReadPlatformService {
             if (groupId != null) {
                 final Integer groupStatusEnum = JdbcSupport.getInteger(rs, "statusEnum");
                 final EnumOptionData groupStatus = ClientEnumerations.status(groupStatusEnum);
-                final LocalDate activationDate = JdbcSupport.getLocalDate(rs, "activationDate");
+                final java.time.LocalDate activationDate = JdbcSupport.getJavaLocalDate(rs, "activationDate");
                 groupData = GroupGeneralData.instance(groupId, groupAccountNo, groupName, groupExternalId, groupStatus, activationDate,
                         groupOfficeId, null, groupParentId, centerName, groupStaffId, null, groupHierarchy, groupLevel, null);
             }
