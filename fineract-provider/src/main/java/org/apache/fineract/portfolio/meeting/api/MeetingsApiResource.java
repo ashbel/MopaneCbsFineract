@@ -62,7 +62,6 @@ import org.apache.fineract.portfolio.meeting.attendance.service.ClientAttendance
 import org.apache.fineract.portfolio.meeting.data.MeetingData;
 import org.apache.fineract.portfolio.meeting.exception.MeetingNotSupportedResourceException;
 import org.apache.fineract.portfolio.meeting.service.MeetingReadPlatformService;
-import org.joda.time.LocalDate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
@@ -130,12 +129,10 @@ public class MeetingsApiResource {
         if (calendarId != null) {
             calendarData = this.calendarReadPlatformService.retrieveCalendar(calendarId, entityId, entityTypeId);
             final boolean withHistory = true;
-            final Collection<LocalDate> recurringDates = this.calendarReadPlatformService.generateRecurringDates(calendarData, withHistory,
-                    DateUtils.getLocalDateOfTenant());
-            final Collection<LocalDate> nextTenRecurringDates = this.calendarReadPlatformService
-                    .generateNextTenRecurringDates(calendarData);
-            final LocalDate recentEligibleMeetingDate = null;
-            calendarData = CalendarData.withRecurringDates(calendarData, recurringDates, nextTenRecurringDates, recentEligibleMeetingDate);
+            // the calendar's own dates, passed on as the calendar service gives them; no recent eligible meeting date
+            calendarData = CalendarData.withRecurringDates(calendarData,
+                    this.calendarReadPlatformService.generateRecurringDates(calendarData, withHistory, DateUtils.getLocalDateOfTenant()),
+                    this.calendarReadPlatformService.generateNextTenRecurringDates(calendarData), null);
         }
 
         final MeetingData meetingData = MeetingData.template(clients, calendarData,

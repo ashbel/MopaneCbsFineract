@@ -372,6 +372,10 @@ public final class JsonCommand {
         return isChanged;
     }
 
+    public boolean isChangeInJavaLocalDateParameterNamed(final String parameterName, final java.time.LocalDate existingValue) {
+        return isChangeInLocalDateParameterNamed(parameterName, DateUtils.toJodaLocalDate(existingValue));
+    }
+
     public LocalDate localDateValueOfParameterNamed(final String parameterName) {
         return this.fromApiJsonHelper.extractLocalDateNamed(parameterName, this.parsedCommand);
     }
