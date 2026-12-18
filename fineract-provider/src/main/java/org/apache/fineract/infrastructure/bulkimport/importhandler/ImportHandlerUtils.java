@@ -18,6 +18,7 @@
  */
 package org.apache.fineract.infrastructure.bulkimport.importhandler;
 
+import org.apache.fineract.infrastructure.core.service.DateUtils;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -26,7 +27,7 @@ import org.apache.fineract.infrastructure.bulkimport.constants.TemplatePopulateI
 import org.apache.fineract.infrastructure.core.data.ApiParameterError;
 import org.apache.fineract.infrastructure.core.exception.*;
 import org.apache.poi.ss.usermodel.*;
-import org.joda.time.LocalDate;
+import java.time.LocalDate;
 
 import java.text.DateFormat;
 import java.text.ParseException;
@@ -125,8 +126,8 @@ public class ImportHandlerUtils {
         if(c == null || c.getCellType() == CellType.BLANK)
             return null;
 
-        LocalDate localDate=new LocalDate(c.getDateCellValue());
-        return localDate;
+        // a sheet date has no time zone: read it in the server's zone, as Joda's LocalDate(Date) did
+        return DateUtils.toJavaLocalDate(c.getDateCellValue());
     }
 
     public static Boolean readAsBoolean(int colIndex, Row row) {

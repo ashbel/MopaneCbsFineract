@@ -43,7 +43,7 @@ import org.apache.poi.hssf.usermodel.HSSFWorkbook;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.tika.Tika;
 import org.apache.tika.io.TikaInputStream;
-import org.joda.time.LocalDate;
+import java.time.LocalDate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -193,7 +193,7 @@ public class BulkImportWorkbookServiceImpl implements BulkImportWorkbookService 
         final Document document = this.documentRepository.findById(documentId).orElse(null);
 
         final ImportDocument importDocument = ImportDocument.instance(document,
-                DateUtils.getLocalDateTimeOfTenant(), entityType.getValue(),
+                DateUtils.getJavaLocalDateTimeOfTenant(), entityType.getValue(),
                 this.securityContext.authenticatedUser(),
                 ImportHandlerUtils.getNumberOfRows(workbook.getSheetAt(0),
                         primaryColumn));
@@ -236,8 +236,8 @@ public class BulkImportWorkbookServiceImpl implements BulkImportWorkbookService 
             final Long id = rs.getLong("id");
             final Long documentId = rs.getLong("documentId");
             final String name = rs.getString("name");
-            final LocalDate importTime = JdbcSupport.getLocalDate(rs, "importTime");
-            final LocalDate endTime = JdbcSupport.getLocalDate(rs, "endTime");
+            final LocalDate importTime = JdbcSupport.getJavaLocalDate(rs, "importTime");
+            final LocalDate endTime = JdbcSupport.getJavaLocalDate(rs, "endTime");
             final Boolean completed = rs.getBoolean("completed");
             final Integer totalRecords = JdbcSupport.getInteger(rs, "totalRecords");
             final Integer successCount = JdbcSupport.getInteger(rs, "successCount");

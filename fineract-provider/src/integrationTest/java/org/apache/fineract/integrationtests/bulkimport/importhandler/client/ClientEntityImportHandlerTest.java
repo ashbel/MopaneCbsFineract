@@ -28,6 +28,7 @@ import org.apache.fineract.infrastructure.bulkimport.constants.TemplatePopulateI
 import org.apache.fineract.infrastructure.bulkimport.data.GlobalEntityType;
 import org.apache.fineract.integrationtests.common.ClientHelper;
 import org.apache.fineract.integrationtests.common.OfficeHelper;
+import org.apache.fineract.integrationtests.bulkimport.importhandler.ImportTestSheets;
 import org.apache.fineract.integrationtests.common.Utils;
 import org.apache.fineract.integrationtests.common.organisation.StaffHelper;
 import org.apache.fineract.integrationtests.common.system.CodeHelper;
@@ -95,7 +96,8 @@ public class ClientEntityImportHandlerTest {
         //insert dummy data into client entity sheet
         Sheet clientEntitySheet = workbook.getSheet(TemplatePopulateImportConstants.CLIENT_ENTITY_SHEET_NAME);
         Row firstClientRow=clientEntitySheet.getRow(1);
-        firstClientRow.createCell(ClientEntityConstants.NAME_COL).setCellValue(Utils.randomNameGenerator("C_E_",6));
+        final String entityName = Utils.randomNameGenerator("C_E_",6);
+        firstClientRow.createCell(ClientEntityConstants.NAME_COL).setCellValue(entityName);
         Sheet staffSheet=workbook.getSheet(TemplatePopulateImportConstants.STAFF_SHEET_NAME);
         firstClientRow.createCell(ClientEntityConstants.OFFICE_NAME_COL).setCellValue(staffSheet.getRow(1).getCell(0).getStringCellValue());
         firstClientRow.createCell(ClientEntityConstants.STAFF_NAME_COL).setCellValue(staffSheet.getRow(1).getCell(1).getStringCellValue());
@@ -133,6 +135,17 @@ public class ClientEntityImportHandlerTest {
         Sheet outputClientEntitySheet = outputWorkbook.getSheet(TemplatePopulateImportConstants.CLIENT_ENTITY_SHEET_NAME);
         Row row= outputClientEntitySheet.getRow(1);
         Assert.assertEquals("Imported",row.getCell(ClientEntityConstants.STATUS_COL).getStringCellValue());
+
+        // the sheet's dates reach the client, and the import history is dated today
+        ImportTestSheets.assertImportedToday(responseSpec, "clients.entity", importDocumentId);
+        final Integer clientId = Utils.performServerGet(ImportTestSheets.jsonSpec(), responseSpec, "/fineract-provider/api/v1/clients?displayName="
+                + entityName + "&" + Utils.TENANT_IDENTIFIER, "pageItems[0].id");
+        final java.util.Map client = Utils.performServerGet(ImportTestSheets.jsonSpec(), responseSpec, "/fineract-provider/api/v1/clients/" + clientId
+                + "?" + Utils.TENANT_IDENTIFIER, "");
+        Assert.assertEquals(ImportTestSheets.date(2017, 9, 28), ((java.util.Map) client.get("timeline")).get("submittedOnDate"));
+        Assert.assertEquals(ImportTestSheets.date(2001, 5, 14), client.get("dateOfBirth"));
+        Assert.assertEquals(ImportTestSheets.date(2019, 5, 14),
+                ((java.util.Map) client.get("clientNonPersonDetails")).get("incorpValidityTillDate"));
 
     }
 }

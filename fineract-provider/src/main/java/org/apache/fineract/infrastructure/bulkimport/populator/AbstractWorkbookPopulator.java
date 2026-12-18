@@ -23,7 +23,6 @@ import org.apache.fineract.portfolio.client.data.ClientData;
 import org.apache.fineract.portfolio.group.data.GroupGeneralData;
 import org.apache.fineract.portfolio.loanaccount.data.LoanAccountData;
 import org.apache.poi.ss.usermodel.*;
-import org.joda.time.LocalDate;
 
 import java.math.BigDecimal;
 import java.text.DateFormat;

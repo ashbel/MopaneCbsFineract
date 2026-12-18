@@ -18,7 +18,7 @@
  */
 package org.apache.fineract.infrastructure.bulkimport.importhandler.client;
 
-import org.apache.fineract.infrastructure.core.service.DateUtils;
+import java.time.LocalDate;
 import com.google.gson.GsonBuilder;
 import org.apache.fineract.commands.domain.CommandWrapper;
 import org.apache.fineract.commands.service.CommandWrapperBuilder;
@@ -35,7 +35,6 @@ import org.apache.fineract.portfolio.address.data.AddressData;
 import org.apache.fineract.portfolio.client.data.ClientData;
 import org.apache.fineract.portfolio.client.data.ClientNonPersonData;
 import org.apache.poi.ss.usermodel.*;
-import org.joda.time.LocalDate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -121,7 +120,7 @@ public class ClientEntityImportHandler implements ImportHandler {
         }
         String remarks = ImportHandlerUtils.readAsString(ClientEntityConstants.REMARKS_COL, row);
 
-        ClientNonPersonData clientNonPersonData= ClientNonPersonData.importInstance(incorporationNo,DateUtils.toJavaLocalDate(incorporationTill),remarks,
+        ClientNonPersonData clientNonPersonData= ClientNonPersonData.importInstance(incorporationNo,incorporationTill,remarks,
                 mainBusinessId,constitutionId,locale,dateFormat);
 
         String externalId= ImportHandlerUtils.readAsString(ClientEntityConstants.EXTERNAL_ID_COL, row);
@@ -170,8 +169,8 @@ public class ClientEntityImportHandler implements ImportHandler {
                     city, postalCode, isActiveAddress, stateProvinceId, countryId);
         }
         return ClientData.importClientEntityInstance(legalFormId,row.getRowNum(),name,officeId,clientTypeId,clientClassicationId,
-                staffId,active,DateUtils.toJavaLocalDate(activationDate),DateUtils.toJavaLocalDate(submittedOn), externalId,
-                DateUtils.toJavaLocalDate(incorportionDate),mobileNo,clientNonPersonData,addressDataObj,locale,dateFormat);
+                staffId,active,activationDate,submittedOn, externalId,
+                incorportionDate,mobileNo,clientNonPersonData,addressDataObj,locale,dateFormat);
     }
 
     public Count importEntity(String dateFormat) {

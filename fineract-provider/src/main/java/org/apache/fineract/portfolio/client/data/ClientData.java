@@ -200,7 +200,8 @@ final public class ClientData implements Comparable<ClientData> {
         this.clientNonPersonConstitutionOptions = null;
         this.clientNonPersonMainBusinessLineOptions = null;
         this.clientLegalFormOptions = null;
-        this.clientNonPersonDetails = null;
+        // an imported entity's incorporation details; this was set to null, so imports dropped them
+        this.clientNonPersonDetails = clientNonPersonDetails;
         this.isAddressEnabled =null;
         this.datatables = null;
         this.familyMemberOptions=null;
