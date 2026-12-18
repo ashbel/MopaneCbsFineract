@@ -20,6 +20,7 @@ package org.apache.fineract.organisation.holiday.service;
 
 import static org.apache.fineract.organisation.holiday.api.HolidayApiConstants.officesParamName;
 
+import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
@@ -43,7 +44,6 @@ import org.apache.fineract.organisation.office.domain.OfficeRepositoryWrapper;
 import org.apache.fineract.organisation.workingdays.domain.WorkingDays;
 import org.apache.fineract.organisation.workingdays.domain.WorkingDaysRepositoryWrapper;
 import org.apache.fineract.organisation.workingdays.service.WorkingDaysUtil;
-import org.joda.time.LocalDate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -192,8 +192,8 @@ public class HolidayWritePlatformServiceJpaRepositoryImpl implements HolidayWrit
     }
 
     private void validateInputDates(final JsonCommand command) {
-        final LocalDate fromDate = command.localDateValueOfParameterNamed(HolidayApiConstants.fromDateParamName);
-        final LocalDate toDate = command.localDateValueOfParameterNamed(HolidayApiConstants.toDateParamName);
+        final LocalDate fromDate = command.javaLocalDateValueOfParameterNamed(HolidayApiConstants.fromDateParamName);
+        final LocalDate toDate = command.javaLocalDateValueOfParameterNamed(HolidayApiConstants.toDateParamName);
         Integer reshedulingType = null;
         if(command.parameterExists(HolidayApiConstants.reschedulingType)){
             reshedulingType = command.integerValueOfParameterNamed(HolidayApiConstants.reschedulingType);
@@ -201,7 +201,7 @@ public class HolidayWritePlatformServiceJpaRepositoryImpl implements HolidayWrit
         LocalDate repaymentsRescheduledTo = null;
         if(reshedulingType != null && reshedulingType.equals(2)){
             repaymentsRescheduledTo = command
-                    .localDateValueOfParameterNamed(HolidayApiConstants.repaymentsRescheduledToParamName);
+                    .javaLocalDateValueOfParameterNamed(HolidayApiConstants.repaymentsRescheduledToParamName);
         }
         if(repaymentsRescheduledTo != null){
             this.validateInputDates(fromDate, toDate, repaymentsRescheduledTo);

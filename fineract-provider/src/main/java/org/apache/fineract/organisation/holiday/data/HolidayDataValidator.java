@@ -18,6 +18,7 @@
  */
 package org.apache.fineract.organisation.holiday.data;
 
+import java.time.LocalDate;
 import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -35,7 +36,6 @@ import org.apache.fineract.infrastructure.core.exception.PlatformApiDataValidati
 import org.apache.fineract.infrastructure.core.serialization.FromJsonHelper;
 import org.apache.fineract.organisation.holiday.api.HolidayApiConstants;
 import org.apache.fineract.organisation.holiday.domain.RescheduleType;
-import org.joda.time.LocalDate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -77,10 +77,10 @@ public class HolidayDataValidator {
         final String name = this.fromApiJsonHelper.extractStringNamed(HolidayApiConstants.nameParamName, element);
         baseDataValidator.reset().parameter(HolidayApiConstants.nameParamName).value(name).notNull().notExceedingLengthOf(100);
 
-        final LocalDate fromDate = this.fromApiJsonHelper.extractLocalDateNamed(HolidayApiConstants.fromDateParamName, element);
+        final LocalDate fromDate = this.fromApiJsonHelper.extractJavaLocalDateNamed(HolidayApiConstants.fromDateParamName, element);
         baseDataValidator.reset().parameter(HolidayApiConstants.fromDateParamName).value(fromDate).notNull();
 
-        final LocalDate toDate = this.fromApiJsonHelper.extractLocalDateNamed(HolidayApiConstants.toDateParamName, element);
+        final LocalDate toDate = this.fromApiJsonHelper.extractJavaLocalDateNamed(HolidayApiConstants.toDateParamName, element);
         baseDataValidator.reset().parameter(HolidayApiConstants.toDateParamName).value(toDate).notNull();
         
         Integer reschedulingType = null;
@@ -90,7 +90,7 @@ public class HolidayDataValidator {
        
         LocalDate repaymentsRescheduledTo = null;
         if(reschedulingType == null || reschedulingType.equals(RescheduleType.RESCHEDULETOSPECIFICDATE.getValue())){
-            repaymentsRescheduledTo = this.fromApiJsonHelper.extractLocalDateNamed(
+            repaymentsRescheduledTo = this.fromApiJsonHelper.extractJavaLocalDateNamed(
                     HolidayApiConstants.repaymentsRescheduledToParamName, element);
             baseDataValidator.reset().parameter(HolidayApiConstants.repaymentsRescheduledToParamName).value(repaymentsRescheduledTo).notNull();
         }
@@ -135,17 +135,17 @@ public class HolidayDataValidator {
         }
 
         if (this.fromApiJsonHelper.parameterExists(HolidayApiConstants.fromDateParamName, element)) {
-            final LocalDate fromDate = this.fromApiJsonHelper.extractLocalDateNamed(HolidayApiConstants.fromDateParamName, element);
+            final LocalDate fromDate = this.fromApiJsonHelper.extractJavaLocalDateNamed(HolidayApiConstants.fromDateParamName, element);
             baseDataValidator.reset().parameter(HolidayApiConstants.fromDateParamName).value(fromDate).notNull();
         }
 
         if (this.fromApiJsonHelper.parameterExists(HolidayApiConstants.toDateParamName, element)) {
-            final LocalDate toDate = this.fromApiJsonHelper.extractLocalDateNamed(HolidayApiConstants.toDateParamName, element);
+            final LocalDate toDate = this.fromApiJsonHelper.extractJavaLocalDateNamed(HolidayApiConstants.toDateParamName, element);
             baseDataValidator.reset().parameter(HolidayApiConstants.toDateParamName).value(toDate).notNull();
         }
 
         if (this.fromApiJsonHelper.parameterExists(HolidayApiConstants.repaymentsRescheduledToParamName, element)) {
-            final LocalDate repaymentsRescheduledTo = this.fromApiJsonHelper.extractLocalDateNamed(
+            final LocalDate repaymentsRescheduledTo = this.fromApiJsonHelper.extractJavaLocalDateNamed(
                     HolidayApiConstants.repaymentsRescheduledToParamName, element);
             baseDataValidator.reset().parameter(HolidayApiConstants.repaymentsRescheduledToParamName).value(repaymentsRescheduledTo)
                     .notNull();

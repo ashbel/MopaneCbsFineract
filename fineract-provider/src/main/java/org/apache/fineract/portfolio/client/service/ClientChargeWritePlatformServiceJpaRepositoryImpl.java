@@ -405,14 +405,14 @@ public class ClientChargeWritePlatformServiceJpaRepositoryImpl implements Client
                 .resource(ClientApiConstants.CLIENT_CHARGES_RESOURCE_NAME);
         if (date != null) {
             // transaction date should not be on a holiday or non working day
-            if (!this.configurationDomainService.allowTransactionsOnHolidayEnabled() && this.holidayRepository.isHoliday(officeId, DateUtils.toJodaLocalDate(date))) { // Joda boundary: holidays still on Joda-Time
+            if (!this.configurationDomainService.allowTransactionsOnHolidayEnabled() && this.holidayRepository.isHoliday(officeId, date)) {
                 baseDataValidator.reset().parameter(jsonPropertyName).value(fmt.format(date))
                         .failWithCodeNoParameterAddedToErrorCode(errorMessageFragmentForActivityOnHoliday);
                 if (!dataValidationErrors.isEmpty()) { throw new PlatformApiDataValidationException(dataValidationErrors); }
             }
 
             if (!this.configurationDomainService.allowTransactionsOnNonWorkingDayEnabled()
-                    && !this.workingDaysRepository.isWorkingDay(DateUtils.toJodaLocalDate(date))) { // Joda boundary: working days still on Joda-Time
+                    && !this.workingDaysRepository.isWorkingDay(date)) {
                 baseDataValidator.reset().parameter(jsonPropertyName).value(fmt.format(date))
                         .failWithCodeNoParameterAddedToErrorCode(errorMessageFragmentForActivityOnNonWorkingDay);
                 if (!dataValidationErrors.isEmpty()) { throw new PlatformApiDataValidationException(dataValidationErrors); }

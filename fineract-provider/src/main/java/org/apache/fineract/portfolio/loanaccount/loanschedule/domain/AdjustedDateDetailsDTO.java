@@ -16,7 +16,7 @@
  * specific language governing permissions and limitations
  * under the License.
  */
-package org.apache.fineract.organisation.workingdays.data;
+package org.apache.fineract.portfolio.loanaccount.loanschedule.domain;
 
 import org.joda.time.LocalDate;
 

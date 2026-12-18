@@ -18,11 +18,10 @@
  */
 package org.apache.fineract.organisation.holiday.service;
 
+import java.time.LocalDate;
 import java.util.List;
 
 import org.apache.fineract.organisation.holiday.domain.Holiday;
-import org.apache.fineract.organisation.workingdays.data.AdjustedDateDetailsDTO;
-import org.joda.time.LocalDate;
 
 public class HolidayUtil {
 
@@ -66,11 +65,5 @@ public class HolidayUtil {
             }
         }
         return referedHoliday;
-    }
-    public static void updateRepaymentRescheduleDateToWorkingDayIfItIsHoliday(final AdjustedDateDetailsDTO adjustedDateDetailsDTO,
-            final Holiday holiday) {
-        if (holiday.getReScheduleType().isRescheduleToSpecificDate()) {
-            adjustedDateDetailsDTO.setChangedScheduleDate(holiday.getRepaymentsRescheduledToLocalDate());
-        }
     }
 }
