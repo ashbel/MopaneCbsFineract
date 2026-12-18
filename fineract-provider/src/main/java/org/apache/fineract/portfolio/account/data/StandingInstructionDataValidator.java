@@ -22,8 +22,11 @@ import static org.apache.fineract.portfolio.account.AccountDetailConstants.fromA
 import static org.apache.fineract.portfolio.account.AccountDetailConstants.toAccountTypeParamName;
 import static org.apache.fineract.portfolio.account.AccountDetailConstants.transferTypeParamName;
 
+import org.apache.fineract.infrastructure.core.service.DateUtils;
+import java.time.MonthDay;
 import java.lang.reflect.Type;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
@@ -46,8 +49,6 @@ import org.apache.fineract.portfolio.account.domain.AccountTransferRecurrenceTyp
 import org.apache.fineract.portfolio.account.domain.AccountTransferType;
 import org.apache.fineract.portfolio.account.domain.StandingInstructionType;
 import org.apache.fineract.portfolio.common.domain.PeriodFrequencyType;
-import org.joda.time.LocalDate;
-import org.joda.time.MonthDay;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -114,12 +115,12 @@ import com.google.gson.reflect.TypeToken;
                 .inMinMaxRange(1, 2);
 
 		final LocalDate validFrom = this.fromApiJsonHelper
-				.extractLocalDateNamed(StandingInstructionApiConstants.validFromParamName, element);
+				.extractJavaLocalDateNamed(StandingInstructionApiConstants.validFromParamName, element);
 		baseDataValidator.reset().parameter(StandingInstructionApiConstants.validFromParamName).value(validFrom)
 				.notNull();
 
 		final LocalDate validTill = this.fromApiJsonHelper
-				.extractLocalDateNamed(StandingInstructionApiConstants.validTillParamName, element);
+				.extractJavaLocalDateNamed(StandingInstructionApiConstants.validTillParamName, element);
         baseDataValidator.reset().parameter(StandingInstructionApiConstants.validTillParamName).value(validTill)
                 .validateDateAfter(validFrom);
 
@@ -152,8 +153,8 @@ import com.google.gson.reflect.TypeToken;
         if (recurrenceFrequency != null) {
             PeriodFrequencyType frequencyType = PeriodFrequencyType.fromInt(recurrenceFrequency);
             if (frequencyType.isMonthly() || frequencyType.isYearly()) {
-				final MonthDay monthDay = this.fromApiJsonHelper
-						.extractMonthDayNamed(StandingInstructionApiConstants.recurrenceOnMonthDayParamName, element);
+				final MonthDay monthDay = DateUtils.toJavaMonthDay(this.fromApiJsonHelper.extractMonthDayNamed(
+						StandingInstructionApiConstants.recurrenceOnMonthDayParamName, element));
 				baseDataValidator.reset().parameter(StandingInstructionApiConstants.recurrenceOnMonthDayParamName)
 						.value(monthDay).notNull();
             }
@@ -217,14 +218,14 @@ import com.google.gson.reflect.TypeToken;
         final JsonElement element = command.parsedJson();
         if (this.fromApiJsonHelper.parameterExists(StandingInstructionApiConstants.validFromParamName, element)) {
 			final LocalDate validFrom = this.fromApiJsonHelper
-					.extractLocalDateNamed(StandingInstructionApiConstants.validFromParamName, element);
+					.extractJavaLocalDateNamed(StandingInstructionApiConstants.validFromParamName, element);
 			baseDataValidator.reset().parameter(StandingInstructionApiConstants.validFromParamName).value(validFrom)
 					.notNull();
         }
 
         if (this.fromApiJsonHelper.parameterExists(StandingInstructionApiConstants.validTillParamName, element)) {
 			final LocalDate validTill = this.fromApiJsonHelper
-					.extractLocalDateNamed(StandingInstructionApiConstants.validTillParamName, element);
+					.extractJavaLocalDateNamed(StandingInstructionApiConstants.validTillParamName, element);
 			baseDataValidator.reset().parameter(StandingInstructionApiConstants.validTillParamName).value(validTill)
 					.notNull();
         }

@@ -35,7 +35,8 @@ import org.junit.Test;
 
 /**
  * Joda-Time is being replaced with java.time one package at a time (assessment section 14.3). Once a package has moved,
- * it must not use Joda again. Add a package (or a single file, for a package that is only partly moved) here when it moves.
+ * it must not use Joda again. Add a package (or a single file, for a package that is only partly moved) here when it moves;
+ * list files of a moved package that must wait for another module in {@link #NOT_YET}.
  */
 public class JodaFreePackagesTest {
 
@@ -50,7 +51,15 @@ public class JodaFreePackagesTest {
             "infrastructure/creditbureau", "infrastructure/configuration", "portfolio/address", "portfolio/common",
             "portfolio/self/registration", "mopane/mobiledevice", "mopane/whatsapp", "portfolio/group",
             "portfolio/client", "portfolio/collectionsheet",
-            "portfolio/loanproduct", "portfolio/accountdetails", "scheduledjobs");
+            "portfolio/loanproduct", "portfolio/accountdetails", "scheduledjobs", "portfolio/account", "portfolio/self");
+
+    /**
+     * Files inside a migrated package that stay on Joda until the module they serve moves. Each must still exist; take it
+     * off this list when it moves.
+     */
+    private static final List<String> NOT_YET = Arrays.asList(
+            // what loans and savings hand to a transfer, and the service that passes it back to them (Joda dates and formatter)
+            "portfolio/account/data/AccountTransferDTO.java", "portfolio/account/service/AccountTransfersWritePlatformServiceImpl.java");
 
     /**
      * Calls that hand back a Joda value without the caller importing Joda. A migrated package may still make one where
@@ -73,11 +82,15 @@ public class JodaFreePackagesTest {
         assertTrue("run from the fineract-provider directory", Files.isDirectory(root));
 
         final List<String> offenders = new ArrayList<>();
+        for (final String file : NOT_YET) {
+            assertTrue("no such file: " + file, Files.isRegularFile(root.resolve(file)));
+        }
         for (final String pkg : MIGRATED) {
             final Path dir = root.resolve(pkg);
             assertTrue("no such package or file: " + pkg, Files.exists(dir));
             try (Stream<Path> files = Files.walk(dir)) {
-                files.filter(p -> p.toString().endsWith(".java")).forEach(p -> {
+                files.filter(p -> p.toString().endsWith(".java"))
+                        .filter(p -> !NOT_YET.contains(root.relativize(p).toString().replace('\\', '/'))).forEach(p -> {
                     try {
                         final String source = new String(Files.readAllBytes(p), StandardCharsets.UTF_8);
                         if (source.contains("org.joda.time")) {

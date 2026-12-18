@@ -30,12 +30,13 @@ import static org.apache.fineract.portfolio.account.api.StandingInstructionApiCo
 import static org.apache.fineract.portfolio.account.api.StandingInstructionApiConstants.validFromParamName;
 import static org.apache.fineract.portfolio.account.api.StandingInstructionApiConstants.validTillParamName;
 
+import org.apache.fineract.infrastructure.core.service.DateUtils;
+import java.time.MonthDay;
 import java.math.BigDecimal;
 
+import java.time.LocalDate;
 import org.apache.fineract.infrastructure.core.api.JsonCommand;
 import org.apache.fineract.organisation.monetary.domain.Money;
-import org.joda.time.LocalDate;
-import org.joda.time.MonthDay;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -57,8 +58,8 @@ public class StandingInstructionAssembler {
     }
 
     public void assembleStandingInstruction(final JsonCommand command, final AccountTransferDetails accountTransferDetails) {
-        final LocalDate validFrom = command.localDateValueOfParameterNamed(validFromParamName);
-        final LocalDate validTill = command.localDateValueOfParameterNamed(validTillParamName);
+        final LocalDate validFrom = command.javaLocalDateValueOfParameterNamed(validFromParamName);
+        final LocalDate validTill = command.javaLocalDateValueOfParameterNamed(validTillParamName);
         BigDecimal amount = null;
         final BigDecimal transferAmount = command.bigDecimalValueOfParameterNamed(amountParamName);
         if (transferAmount != null) {
@@ -70,7 +71,7 @@ public class StandingInstructionAssembler {
         final Integer standingInstructionType = command.integerValueOfParameterNamed(instructionTypeParamName);
         final Integer recurrenceType = command.integerValueOfParameterNamed(recurrenceTypeParamName);
         final Integer recurrenceFrequency = command.integerValueOfParameterNamed(recurrenceFrequencyParamName);
-        final MonthDay recurrenceOnMonthDay = command.extractMonthDayNamed(recurrenceOnMonthDayParamName);
+        final MonthDay recurrenceOnMonthDay = DateUtils.toJavaMonthDay(command.extractMonthDayNamed(recurrenceOnMonthDayParamName));
         final Integer recurrenceInterval = command.integerValueOfParameterNamed(recurrenceIntervalParamName);
         final String name = command.stringValueOfParameterNamed(nameParamName);
         AccountTransferStandingInstruction accountTransferStandingInstruction = AccountTransferStandingInstruction.create(

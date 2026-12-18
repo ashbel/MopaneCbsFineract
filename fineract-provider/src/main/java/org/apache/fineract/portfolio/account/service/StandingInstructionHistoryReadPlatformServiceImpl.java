@@ -25,6 +25,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -41,7 +42,6 @@ import org.apache.fineract.portfolio.account.data.PortfolioAccountData;
 import org.apache.fineract.portfolio.account.data.StandingInstructionDTO;
 import org.apache.fineract.portfolio.account.data.StandingInstructionHistoryData;
 import org.apache.fineract.portfolio.client.data.ClientData;
-import org.joda.time.LocalDate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
@@ -214,7 +214,7 @@ public class StandingInstructionHistoryReadPlatformServiceImpl implements Standi
             final String name = rs.getString("name");
 
             final String status = rs.getString("status");
-            final LocalDate executionTime = JdbcSupport.getLocalDate(rs, "executionTime");
+            final LocalDate executionTime = JdbcSupport.getJavaLocalDate(rs, "executionTime");
             final BigDecimal transferAmount = JdbcSupport.getBigDecimalDefaultToNullIfZero(rs, "amount");
             final String errorLog = rs.getString("errorLog");
 

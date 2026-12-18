@@ -873,7 +873,7 @@ public class SavingsAccountReadPlatformServiceImpl implements SavingsAccountRead
                 final boolean fromTransferReversed = rs.getBoolean("fromTransferReversed");
                 final String fromTransferDescription = rs.getString("fromTransferDescription");
 
-                transfer = AccountTransferData.transferBasicDetails(fromTransferId, currency, fromTransferAmount, fromTransferDate,
+                transfer = AccountTransferData.transferBasicDetails(fromTransferId, currency, fromTransferAmount, DateUtils.toJavaLocalDate(fromTransferDate),
                         fromTransferDescription, fromTransferReversed);
             } else if (toTransferId != null) {
                 final LocalDate toTransferDate = JdbcSupport.getLocalDate(rs, "toTransferDate");
@@ -883,7 +883,7 @@ public class SavingsAccountReadPlatformServiceImpl implements SavingsAccountRead
 
                 
 
-                transfer = AccountTransferData.transferBasicDetails(toTransferId, currency, toTransferAmount, toTransferDate,
+                transfer = AccountTransferData.transferBasicDetails(toTransferId, currency, toTransferAmount, DateUtils.toJavaLocalDate(toTransferDate),
                         toTransferDescription, toTransferReversed);
             }
             final String submittedByUsername = rs.getString("submittedByUsername");

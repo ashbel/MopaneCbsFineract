@@ -24,6 +24,7 @@ import static org.apache.fineract.portfolio.account.AccountDetailConstants.toAcc
 import static org.apache.fineract.portfolio.account.api.StandingInstructionApiConstants.statusParamName;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
@@ -59,7 +60,6 @@ import org.apache.fineract.portfolio.loanaccount.loanschedule.domain.ScheduledDa
 import org.apache.fineract.portfolio.savings.domain.SavingsAccount;
 import org.apache.fineract.portfolio.savings.exception.InsufficientAccountBalanceException;
 import org.apache.fineract.infrastructure.core.service.DateUtils;
-import org.joda.time.LocalDate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -201,7 +201,7 @@ public class StandingInstructionWritePlatformServiceImpl implements StandingInst
             AccountTransferRecurrenceType recurrenceType = data.recurrenceType();
             StandingInstructionType instructionType = data.instructionType();
             // the tenant's today, not the server JVM's (they differ for part of every day)
-            LocalDate transactionDate = DateUtils.getLocalDateOfTenant();
+            LocalDate transactionDate = DateUtils.getJavaLocalDateOfTenant();
             if (recurrenceType.isPeriodicRecurrence()) {
                 final ScheduledDateGenerator scheduledDateGenerator = new DefaultScheduledDateGenerator();
                 PeriodFrequencyType frequencyType = data.recurrenceFrequency();
@@ -212,13 +212,14 @@ public class StandingInstructionWritePlatformServiceImpl implements StandingInst
                         startDate = startDate.plusMonths(1);
                     }
                 } else if (frequencyType.isYearly()) {
-                    startDate = startDate.withDayOfMonth(data.recurrenceOnDay()).withMonthOfYear(data.recurrenceOnMonth());
+                    startDate = startDate.withDayOfMonth(data.recurrenceOnDay()).withMonth(data.recurrenceOnMonth());
                     if (startDate.isBefore(data.validFrom())) {
                         startDate = startDate.plusYears(1);
                     }
                 }
-                isDueForTransfer = scheduledDateGenerator.isDateFallsInSchedule(frequencyType, data.recurrenceInterval(), startDate,
-                        transactionDate);
+                // loan scheduling is still on Joda-Time
+                isDueForTransfer = scheduledDateGenerator.isDateFallsInSchedule(frequencyType, data.recurrenceInterval(),
+                        DateUtils.toJodaLocalDate(startDate), DateUtils.toJodaLocalDate(transactionDate));
 
             }
             BigDecimal transactionAmount = data.amount();
@@ -238,7 +239,7 @@ public class StandingInstructionWritePlatformServiceImpl implements StandingInst
                 final SavingsAccount fromSavingsAccount = null;
                 final boolean isRegularTransaction = true;
                 final boolean isExceptionForBalanceCheck = false;
-                AccountTransferDTO accountTransferDTO = new AccountTransferDTO(transactionDate, transactionAmount, data.fromAccountType(),
+                AccountTransferDTO accountTransferDTO = new AccountTransferDTO(DateUtils.toJodaLocalDate(transactionDate), transactionAmount, data.fromAccountType(),
                         data.toAccountType(), data.fromAccount().accountId(), data.toAccount().accountId(), data.name()
                                 + " Standing instruction trasfer ", null, null, null, null, data.toTransferType(), null, null, data
                                 .transferType().getValue(), null, null, null, null, null, fromSavingsAccount,
@@ -247,7 +248,7 @@ public class StandingInstructionWritePlatformServiceImpl implements StandingInst
 
                 if(transferCompleted){
                     final String updateQuery = "UPDATE m_account_transfer_standing_instructions SET last_run_date = ? where id = ?";
-                    this.jdbcTemplate.update(updateQuery, transactionDate.toDate(), data.getId());
+                    this.jdbcTemplate.update(updateQuery, DateUtils.toDateAtStartOfDay(transactionDate), data.getId());
                 }
 
             }
