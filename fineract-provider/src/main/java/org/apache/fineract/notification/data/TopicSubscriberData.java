@@ -18,8 +18,9 @@
  */
 package org.apache.fineract.notification.data;
 
+import java.time.LocalDate;
+
 import org.apache.fineract.infrastructure.core.service.DateUtils;
-import org.joda.time.LocalDate;
 
 public class TopicSubscriberData {
 	
@@ -39,7 +40,7 @@ public class TopicSubscriberData {
 		this.id = id;
 		this.topicId = topicId;
 		this.userId = userId;
-		this.subscriptionDate = DateUtils.getLocalDateOfTenant();
+		this.subscriptionDate = DateUtils.getJavaLocalDateOfTenant();
 	}
 
 	public Long getId() {

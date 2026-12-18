@@ -18,16 +18,17 @@
  */
 package org.apache.fineract.infrastructure.security.data;
 
-import org.joda.time.DateTime;
+import java.time.Instant;
+
 
 public class AccessTokenData {
 
     private final String token;
 
-    private final DateTime validFrom;
-    private final DateTime validTo;
+    private final Instant validFrom;
+    private final Instant validTo;
 
-    public AccessTokenData(String token, DateTime validFrom, DateTime validTo) {
+    public AccessTokenData(String token, Instant validFrom, Instant validTo) {
         this.token = token;
         this.validFrom = validFrom;
         this.validTo = validTo;
@@ -37,11 +38,11 @@ public class AccessTokenData {
         return token;
     }
 
-    public DateTime getValidFrom() {
+    public Instant getValidFrom() {
         return validFrom;
     }
 
-    public DateTime getValidTo() {
+    public Instant getValidTo() {
         return validTo;
     }
 }

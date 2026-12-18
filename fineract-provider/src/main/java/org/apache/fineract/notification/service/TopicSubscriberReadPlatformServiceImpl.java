@@ -20,11 +20,11 @@ package org.apache.fineract.notification.service;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.LocalDate;
 import java.util.Collection;
 import org.apache.fineract.infrastructure.core.domain.JdbcSupport;
 import org.apache.fineract.infrastructure.core.service.RoutingDataSource;
 import org.apache.fineract.notification.data.TopicSubscriberData;
-import org.joda.time.LocalDate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
@@ -62,7 +62,7 @@ public class TopicSubscriberReadPlatformServiceImpl implements TopicSubscriberRe
 			final Long id = rs.getLong("id");
 			final Long topicId = rs.getLong("topicId");
 			final Long userId = rs.getLong("userId");
-			final LocalDate subscriptionDate = JdbcSupport.getLocalDate(rs, "subscriptionDate");
+			final LocalDate subscriptionDate = JdbcSupport.getJavaLocalDate(rs, "subscriptionDate");
 
 			return new TopicSubscriberData(id, topicId, userId, subscriptionDate);
 		}

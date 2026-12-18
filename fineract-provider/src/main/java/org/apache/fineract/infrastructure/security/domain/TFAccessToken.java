@@ -18,6 +18,9 @@
  */
 package org.apache.fineract.infrastructure.security.domain;
 
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.Date;
 
 import jakarta.persistence.Column;
@@ -33,8 +36,6 @@ import org.apache.fineract.infrastructure.core.domain.AbstractPersistableCustom;
 import org.apache.fineract.infrastructure.core.service.DateUtils;
 import org.apache.fineract.infrastructure.security.data.AccessTokenData;
 import org.apache.fineract.useradministration.domain.AppUser;
-import org.joda.time.DateTime;
-import org.joda.time.LocalDateTime;
 
 @Entity
 @Table(name = "twofactor_access_token",
@@ -63,10 +64,11 @@ public class TFAccessToken extends AbstractPersistableCustom<Long> {
     }
 
     public static TFAccessToken create(String token, AppUser user, int tokenLiveTimeInSec) {
-        DateTime validFrom = DateUtils.getLocalDateTimeOfTenant().toDateTime();
-        DateTime validTo = validFrom.plusSeconds(tokenLiveTimeInSec);
+        // the tenant's wall-clock time, stored as a server-zone timestamp, as before
+        final Instant validFrom = DateUtils.getJavaLocalDateTimeOfTenant().atZone(ZoneId.systemDefault()).toInstant();
+        final Instant validTo = validFrom.plusSeconds(tokenLiveTimeInSec);
 
-        return new TFAccessToken(token, user, validFrom.toDate(), validTo.toDate(), true);
+        return new TFAccessToken(token, user, Date.from(validFrom), Date.from(validTo), true);
     }
 
     public TFAccessToken(String token, AppUser user, Date validFrom, Date validTo, boolean enabled) {
@@ -83,8 +85,7 @@ public class TFAccessToken extends AbstractPersistableCustom<Long> {
     }
 
     public AccessTokenData toTokenData() {
-        return new AccessTokenData(this.token, getValidFromDate().toDateTime(),
-                getValidToDate().toDateTime());
+        return new AccessTokenData(this.token, this.validFrom.toInstant(), this.validTo.toInstant());
     }
 
     public String getToken() {
@@ -100,11 +101,11 @@ public class TFAccessToken extends AbstractPersistableCustom<Long> {
     }
 
     public LocalDateTime getValidFromDate() {
-        return new LocalDateTime(validFrom);
+        return DateUtils.toJavaLocalDateTime(validFrom);
     }
 
     public LocalDateTime getValidToDate() {
-        return new LocalDateTime(validTo);
+        return DateUtils.toJavaLocalDateTime(validTo);
     }
 
     public void setToken(String token) {
@@ -128,10 +129,10 @@ public class TFAccessToken extends AbstractPersistableCustom<Long> {
     }
 
     private boolean isDateInTheFuture(LocalDateTime dateTime) {
-        return dateTime.isAfter(DateUtils.getLocalDateTimeOfTenant());
+        return dateTime.isAfter(DateUtils.getJavaLocalDateTimeOfTenant());
     }
 
     private boolean isDateInThePast(LocalDateTime dateTime) {
-        return dateTime.isBefore(DateUtils.getLocalDateTimeOfTenant());
+        return dateTime.isBefore(DateUtils.getJavaLocalDateTimeOfTenant());
     }
 }

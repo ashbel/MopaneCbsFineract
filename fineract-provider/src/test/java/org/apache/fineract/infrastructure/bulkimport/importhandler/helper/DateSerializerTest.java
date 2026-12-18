@@ -33,6 +33,8 @@ import java.util.List;
 import java.util.stream.Stream;
 
 import org.apache.fineract.organisation.staff.data.StaffData;
+import org.apache.fineract.portfolio.loanaccount.data.LoanAccountData;
+import org.apache.fineract.portfolio.note.data.NoteData;
 import org.apache.fineract.useradministration.data.AppUserData;
 import org.junit.Test;
 
@@ -105,6 +107,24 @@ public class DateSerializerTest {
             fail("expected a bare Gson to refuse AppUserData");
         } catch (JsonIOException expected) {
             assertTrue(expected.getMessage(), expected.getMessage().contains("java.time.LocalDate"));
+        }
+    }
+
+    @Test
+    public void loanImportGsonHandlesNoteTimestamps() {
+        // LoanAccountData holds NoteData, whose timestamps are java.time Instants
+        DateSerializer.registerOn(new GsonBuilder(), "dd MMMM yyyy").create().getAdapter(LoanAccountData.class);
+        final NoteData note = new NoteData(1L, null, null, 2L, null, null, null, null, "n", java.time.Instant.ofEpochMilli(1456704000000L),
+                1L, "mifos", null, null, null);
+        final String json = DateSerializer.registerOn(new GsonBuilder(), "dd MMMM yyyy").create().toJson(note);
+        assertTrue(json, json.contains("\"createdOn\":1456704000000"));
+        try {
+            new GsonBuilder().registerTypeAdapter(java.time.LocalDate.class, new JavaTimeDateSerializer("dd MMMM yyyy"))
+                    .registerTypeAdapter(org.joda.time.LocalDate.class, new DateSerializer("dd MMMM yyyy")).create()
+                    .getAdapter(LoanAccountData.class);
+            fail("expected a Gson without an Instant adapter to refuse LoanAccountData");
+        } catch (JsonIOException expected) {
+            assertTrue(expected.getMessage(), expected.getMessage().contains("java.time.Instant"));
         }
     }
 
