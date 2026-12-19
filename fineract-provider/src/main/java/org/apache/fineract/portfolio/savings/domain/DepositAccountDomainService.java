@@ -18,27 +18,27 @@
  */
 package org.apache.fineract.portfolio.savings.domain;
 
+import org.apache.fineract.infrastructure.core.service.UserDateFormat;
 import java.math.BigDecimal;
 import java.util.Map;
 
 import org.apache.fineract.infrastructure.core.api.JsonCommand;
 import org.apache.fineract.portfolio.paymentdetail.domain.PaymentDetail;
 import org.apache.fineract.useradministration.domain.AppUser;
-import org.joda.time.LocalDate;
-import org.joda.time.format.DateTimeFormatter;
+import java.time.LocalDate;
 
 public interface DepositAccountDomainService {
 
-    SavingsAccountTransaction handleWithdrawal(SavingsAccount account, DateTimeFormatter fmt, LocalDate transactionDate,
+    SavingsAccountTransaction handleWithdrawal(SavingsAccount account, UserDateFormat fmt, LocalDate transactionDate,
             BigDecimal transactionAmount, PaymentDetail paymentDetail, boolean applyWithdrawFee, boolean isRegularTransaction);
 
-    SavingsAccountTransaction handleFDDeposit(FixedDepositAccount account, DateTimeFormatter fmt, LocalDate transactionDate,
+    SavingsAccountTransaction handleFDDeposit(FixedDepositAccount account, UserDateFormat fmt, LocalDate transactionDate,
             BigDecimal transactionAmount, PaymentDetail paymentDetail);
 
-    SavingsAccountTransaction handleRDDeposit(RecurringDepositAccount account, DateTimeFormatter fmt, LocalDate transactionDate,
+    SavingsAccountTransaction handleRDDeposit(RecurringDepositAccount account, UserDateFormat fmt, LocalDate transactionDate,
             BigDecimal transactionAmount, PaymentDetail paymentDetail, boolean isRegularTransaction);
     
-    SavingsAccountTransaction handleSavingDeposit(SavingsAccount account, DateTimeFormatter fmt, LocalDate transactionDate,
+    SavingsAccountTransaction handleSavingDeposit(SavingsAccount account, UserDateFormat fmt, LocalDate transactionDate,
             BigDecimal transactionAmount, PaymentDetail paymentDetail, boolean isRegularTransaction);
 
     Long handleFDAccountClosure(FixedDepositAccount account, PaymentDetail paymentDetail, AppUser user, JsonCommand command,

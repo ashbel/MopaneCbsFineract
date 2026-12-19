@@ -32,7 +32,7 @@ import org.apache.fineract.infrastructure.core.service.DateUtils;
 import org.apache.fineract.organisation.monetary.domain.MonetaryCurrency;
 import org.apache.fineract.organisation.monetary.domain.Money;
 import org.apache.fineract.portfolio.savings.domain.interest.PostingPeriod;
-import org.joda.time.LocalDate;
+import java.time.LocalDate;
 
 /**
  * {@link SavingsAccountSummary} encapsulates all the summary details of a
@@ -113,13 +113,13 @@ public final class SavingsAccountSummary {
     public void updateFromInterestPeriodSummaries(final MonetaryCurrency currency, final List<PostingPeriod> allPostingPeriods) {
 
         Money totalEarned = Money.zero(currency);
-        LocalDate interestCalculationDate = DateUtils.getLocalDateOfTenant();
+        LocalDate interestCalculationDate = DateUtils.getJavaLocalDateOfTenant();
         for (final PostingPeriod period : allPostingPeriods) {
             Money interestEarned = period.interest();
             interestEarned = interestEarned == null ? Money.zero(currency) : interestEarned;
             totalEarned = totalEarned.plus(interestEarned);
         }
-        this.lastInterestCalculationDate = interestCalculationDate.toDate();
+        this.lastInterestCalculationDate = DateUtils.toDateAtStartOfDay(interestCalculationDate);
         this.totalInterestEarned = totalEarned.getAmount();
     }
 

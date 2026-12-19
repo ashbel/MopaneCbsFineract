@@ -35,7 +35,7 @@ import java.util.List;
 import java.util.Random;
 import org.apache.fineract.infrastructure.core.domain.AbstractPersistableCustom;
 import org.apache.fineract.organisation.monetary.domain.Money;
-import org.joda.time.LocalDate;
+import java.time.LocalDate;
 import org.junit.Test;
 
 /**
@@ -53,7 +53,7 @@ public class SavingsAccountTransactionComparatorTest {
         when(TEN.getAmount()).thenReturn(BigDecimal.TEN);
     }
 
-    private static final LocalDate DAY = new LocalDate(2026, 3, 31);
+    private static final LocalDate DAY = LocalDate.of(2026, 3, 31);
 
     private final Comparator<SavingsAccountTransaction> comparator = new SavingsAccountTransactionComparator();
 

@@ -18,6 +18,7 @@
  */
 package org.apache.fineract.portfolio.savings.domain;
 
+import org.apache.fineract.infrastructure.core.service.DateUtils;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Date;
@@ -52,7 +53,7 @@ import org.apache.fineract.portfolio.savings.domain.interest.EndOfDayBalance;
 import org.apache.fineract.portfolio.savings.service.SavingsEnumerations;
 import org.apache.fineract.portfolio.tax.domain.TaxComponent;
 import org.apache.fineract.useradministration.domain.AppUser;
-import org.joda.time.LocalDate;
+import java.time.LocalDate;
 import org.springframework.util.CollectionUtils;
 
 /**
@@ -284,7 +285,7 @@ public final class SavingsAccountTransaction extends AbstractPersistableCustom<L
         this.savingsAccount = savingsAccount;
         this.office = office;
         this.typeOf = typeOf;
-        this.dateOf = transactionLocalDate.toDate();
+        this.dateOf = DateUtils.toDateAtStartOfDay(transactionLocalDate);
         this.amount = amount;
         this.reversed = isReversed;
         this.paymentDetail = paymentDetail;
@@ -309,7 +310,7 @@ public final class SavingsAccountTransaction extends AbstractPersistableCustom<L
     }
 
     public LocalDate transactionLocalDate() {
-        return new LocalDate(this.dateOf);
+        return DateUtils.toJavaLocalDate(this.dateOf);
     }
 
     public void reverse() {
@@ -418,9 +419,9 @@ public final class SavingsAccountTransaction extends AbstractPersistableCustom<L
     public void updateCumulativeBalanceAndDates(final MonetaryCurrency currency, final LocalDate endOfBalanceDate) {
         // balance end date should not be before transaction date
         if (endOfBalanceDate != null && endOfBalanceDate.isBefore(this.transactionLocalDate())) {
-            this.balanceEndDate = this.transactionLocalDate().toDate();
+            this.balanceEndDate = DateUtils.toDateAtStartOfDay(this.transactionLocalDate());
         } else if (endOfBalanceDate != null) {
-            this.balanceEndDate = endOfBalanceDate.toDate();
+            this.balanceEndDate = DateUtils.toDateAtStartOfDay(endOfBalanceDate);
         } else {
             this.balanceEndDate = null;
         }
@@ -429,13 +430,13 @@ public final class SavingsAccountTransaction extends AbstractPersistableCustom<L
     }
 
     public LocalDate getTransactionLocalDate() {
-        return new LocalDate(this.dateOf);
+        return DateUtils.toJavaLocalDate(this.dateOf);
     }
 
     private LocalDate getEndOfBalanceLocalDate() {
         LocalDate endDate = null;
         if (this.balanceEndDate != null) {
-            endDate = new LocalDate(this.balanceEndDate);
+            endDate = DateUtils.toJavaLocalDate(this.balanceEndDate);
         }
         return endDate;
     }

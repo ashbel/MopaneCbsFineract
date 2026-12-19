@@ -18,11 +18,12 @@
  */
 package org.apache.fineract.portfolio.savings.domain;
 
+import org.apache.fineract.infrastructure.core.service.DateUtils;
 import org.apache.fineract.organisation.monetary.domain.MonetaryCurrency;
 import org.apache.fineract.organisation.monetary.domain.Money;
 import org.apache.fineract.portfolio.loanaccount.guarantor.domain.GuarantorFundingTransaction;
 import org.apache.fineract.portfolio.savings.DepositAccountOnHoldTransactionType;
-import org.joda.time.LocalDate;
+import java.time.LocalDate;
 import org.apache.fineract.infrastructure.core.domain.AbstractPersistableCustom;
 
 import jakarta.persistence.CascadeType;
@@ -72,7 +73,7 @@ public class DepositAccountOnHoldTransaction extends AbstractPersistableCustom<L
         this.savingsAccount = savingsAccount;
         this.amount = amount;
         this.transactionType = transactionType.getValue();
-        this.transactionDate = transactionDate.toDate();
+        this.transactionDate = DateUtils.toDateAtStartOfDay(transactionDate);
         this.createdDate = new Date();
         this.reversed = reversed;
     }
@@ -115,7 +116,7 @@ public class DepositAccountOnHoldTransaction extends AbstractPersistableCustom<L
     public LocalDate getTransactionDate() {
         LocalDate transactionDate = null;
         if(this.transactionDate !=null){
-            transactionDate = LocalDate.fromDateFields(this.transactionDate);
+            transactionDate = DateUtils.toJavaLocalDate(this.transactionDate);
         }
         return transactionDate;
     }

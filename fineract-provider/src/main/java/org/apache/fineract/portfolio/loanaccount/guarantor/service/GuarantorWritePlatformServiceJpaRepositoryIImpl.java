@@ -182,7 +182,7 @@ public class GuarantorWritePlatformServiceJpaRepositoryIImpl implements Guaranto
     }
 
     private void validateGuarantorSavingsAccountActivationDateWithLoanSubmittedOnDate(final Loan loan, final SavingsAccount savingsAccount) {
-        if (loan.getSubmittedOnDate().isBefore(savingsAccount.getActivationLocalDate())) { throw new GeneralPlatformDomainRuleException(
+        if (loan.getSubmittedOnDate().isBefore(DateUtils.toJodaLocalDate(savingsAccount.getActivationLocalDate()))) { throw new GeneralPlatformDomainRuleException(
                 "error.msg.guarantor.saving.account.activation.date.is.on.or.before.loan.submitted.on.date",
                 "Guarantor saving account activation date [" + savingsAccount.getActivationLocalDate()
                         + "] is on or before the loan submitted on date [" + loan.getSubmittedOnDate() + "]",

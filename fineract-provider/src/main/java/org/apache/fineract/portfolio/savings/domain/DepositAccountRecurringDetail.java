@@ -41,7 +41,7 @@ import org.apache.fineract.infrastructure.core.exception.PlatformApiDataValidati
 import org.apache.fineract.infrastructure.core.service.DateUtils;
 import org.apache.fineract.organisation.monetary.domain.Money;
 import org.apache.fineract.portfolio.savings.DepositsApiConstants;
-import org.joda.time.LocalDate;
+import java.time.LocalDate;
 
 @Entity
 @Table(name = "m_deposit_account_recurring_detail")
@@ -128,7 +128,7 @@ public class DepositAccountRecurringDetail extends AbstractPersistableCustom<Lon
             throw new PlatformApiDataValidationException(dataValidationErrors);
         }
         depositAccount.updateScheduleInstallmentsWithNewRecommendedDepositAmount(newMandatoryRecommendedDepositAmount, effectiveDate);
-        depositAccount.updateOverduePayments(DateUtils.getLocalDateOfTenant());
+        depositAccount.updateOverduePayments(DateUtils.getJavaLocalDateOfTenant());
         MathContext mc = MathContext.DECIMAL64;
         Boolean isPreMatureClosure = false;
         depositAccount.updateMaturityDateAndAmount(mc, isPreMatureClosure, isSavingsInterestPostingAtCurrentPeriodEnd,

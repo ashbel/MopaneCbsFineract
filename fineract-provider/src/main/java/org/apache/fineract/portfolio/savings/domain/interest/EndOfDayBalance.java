@@ -18,13 +18,14 @@
  */
 package org.apache.fineract.portfolio.savings.domain.interest;
 
+import org.apache.fineract.infrastructure.core.service.DateUtils;
 import java.math.BigDecimal;
 import java.math.MathContext;
 
 import org.apache.fineract.infrastructure.core.domain.LocalDateInterval;
 import org.apache.fineract.organisation.monetary.domain.Money;
 import org.apache.fineract.organisation.monetary.domain.MoneyHelper;
-import org.joda.time.LocalDate;
+import java.time.LocalDate;
 
 public class EndOfDayBalance {
 
@@ -133,7 +134,7 @@ public class EndOfDayBalance {
      * @param upToInterestCalculationDate
      *            : For calculating maturity details in advance
      *            upToInterestCalculationDate will be maturity date else it will
-     *            be DateUtils.getLocalDateOfTenant().
+     *            be DateUtils.getJavaLocalDateOfTenant().
      * @return
      */
     public EndOfDayBalance upTo(final LocalDateInterval compoundingPeriodInterval, final LocalDate upToInterestCalculationDate) {

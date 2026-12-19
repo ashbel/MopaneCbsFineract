@@ -411,18 +411,18 @@ public class TransferWritePlatformServiceJpaRepositoryImpl implements TransferWr
                     switch (transferEventType) {
                         case ACCEPTANCE:
                             this.savingsAccountWritePlatformService.acceptSavingsTransfer(savingsAccount,
-                                    DateUtils.getLocalDateOfTenant(), destinationOffice, staff);
+                                    DateUtils.toJavaLocalDate(DateUtils.getLocalDateOfTenant()), destinationOffice, staff);
                         break;
                         case PROPOSAL:
                             this.savingsAccountWritePlatformService.initiateSavingsTransfer(savingsAccount,
-                                    DateUtils.getLocalDateOfTenant());
+                                    DateUtils.toJavaLocalDate(DateUtils.getLocalDateOfTenant()));
                         break;
                         case REJECTION:
                             this.savingsAccountWritePlatformService.rejectSavingsTransfer(savingsAccount);
                         break;
                         case WITHDRAWAL:
                             this.savingsAccountWritePlatformService.withdrawSavingsTransfer(savingsAccount,
-                                    DateUtils.getLocalDateOfTenant());
+                                    DateUtils.toJavaLocalDate(DateUtils.getLocalDateOfTenant()));
                     }
                 }
             }

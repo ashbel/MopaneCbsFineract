@@ -23,7 +23,7 @@ import java.util.List;
 
 import org.apache.fineract.organisation.monetary.domain.MonetaryCurrency;
 import org.apache.fineract.organisation.monetary.domain.Money;
-import org.joda.time.LocalDate;
+import java.time.LocalDate;
 
 public class CompoundInterestHelper {
 

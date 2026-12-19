@@ -18,6 +18,7 @@
  */
 package org.apache.fineract.portfolio.savings.domain;
 
+import org.apache.fineract.infrastructure.core.service.UserDateFormat;
 import static org.apache.fineract.portfolio.savings.SavingsApiConstants.SAVINGS_ACCOUNT_RESOURCE_NAME;
 import static org.apache.fineract.portfolio.savings.SavingsApiConstants.allowOverdraftParamName;
 import static org.apache.fineract.portfolio.savings.SavingsApiConstants.dueAsOfDateParamName;
@@ -68,7 +69,6 @@ import jakarta.persistence.Transient;
 import jakarta.persistence.UniqueConstraint;
 import jakarta.persistence.Version;
 
-import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.fineract.infrastructure.core.api.JsonCommand;
 import org.apache.fineract.infrastructure.core.data.ApiParameterError;
@@ -113,9 +113,7 @@ import org.apache.fineract.portfolio.tax.domain.TaxComponent;
 import org.apache.fineract.portfolio.tax.domain.TaxGroup;
 import org.apache.fineract.portfolio.tax.service.TaxUtils;
 import org.apache.fineract.useradministration.domain.AppUser;
-import org.joda.time.LocalDate;
-import org.joda.time.format.DateTimeFormat;
-import org.joda.time.format.DateTimeFormatter;
+import java.time.LocalDate;
 import org.springframework.util.CollectionUtils;
 
 import com.google.gson.JsonArray;
@@ -393,7 +391,7 @@ public class SavingsAccount extends AbstractPersistableCustom<Long> {
         this.externalId = externalId;
         this.status = status.getValue();
         this.accountType = accountType.getValue();
-        this.submittedOnDate = submittedOnDate.toDate();
+        this.submittedOnDate = DateUtils.toDateAtStartOfDay(submittedOnDate);
         this.submittedBy = submittedBy;
         this.nominalAnnualInterestRate = nominalAnnualInterestRate;
         this.interestCompoundingPeriodType = interestCompoundingPeriodType.getValue();
@@ -595,7 +593,7 @@ public class SavingsAccount extends AbstractPersistableCustom<Long> {
     protected boolean createWithHoldTransaction(final BigDecimal amount, final LocalDate date) {
         boolean isTaxAdded = false;
         if (this.taxGroup != null && amount.compareTo(BigDecimal.ZERO) == 1) {
-            Map<TaxComponent, BigDecimal> taxSplit = TaxUtils.splitTax(amount, DateUtils.toJavaLocalDate(date), this.taxGroup.getTaxGroupMappings(), amount.scale());
+            Map<TaxComponent, BigDecimal> taxSplit = TaxUtils.splitTax(amount, date, this.taxGroup.getTaxGroupMappings(), amount.scale());
             BigDecimal totalTax = TaxUtils.totalTaxAmount(taxSplit);
             if (totalTax.compareTo(BigDecimal.ZERO) == 1) {
                 SavingsAccountTransaction withholdTransaction = SavingsAccountTransaction.withHoldTax(this, office(), date,
@@ -610,7 +608,7 @@ public class SavingsAccount extends AbstractPersistableCustom<Long> {
     protected boolean updateWithHoldTransaction(final BigDecimal amount, final SavingsAccountTransaction withholdTransaction) {
         boolean isTaxAdded = false;
         if (this.taxGroup != null && amount.compareTo(BigDecimal.ZERO) == 1) {
-            Map<TaxComponent, BigDecimal> taxSplit = TaxUtils.splitTax(amount, DateUtils.toJavaLocalDate(withholdTransaction.transactionLocalDate()),
+            Map<TaxComponent, BigDecimal> taxSplit = TaxUtils.splitTax(amount, withholdTransaction.transactionLocalDate(),
                     this.taxGroup.getTaxGroupMappings(), amount.scale());
             BigDecimal totalTax = TaxUtils.totalTaxAmount(taxSplit);
             if (totalTax.compareTo(BigDecimal.ZERO) == 1) {
@@ -709,7 +707,7 @@ public class SavingsAccount extends AbstractPersistableCustom<Long> {
 
         Money periodStartingBalance;
         if (this.startInterestCalculationDate != null) {
-            LocalDate startInterestCalculationDate = new LocalDate(this.startInterestCalculationDate);
+            LocalDate startInterestCalculationDate = DateUtils.toJavaLocalDate(this.startInterestCalculationDate);
             final SavingsAccountTransaction transaction = findLastTransaction(startInterestCalculationDate);
 
             if (transaction == null) {
@@ -884,8 +882,8 @@ public class SavingsAccount extends AbstractPersistableCustom<Long> {
         if (isNotActive()) {
             final String defaultUserMessage = "Transaction is not allowed. Account is not active.";
             final ApiParameterError error = ApiParameterError.parameterError("error.msg." + resourceTypeName
-                    + ".transaction.account.is.not.active", defaultUserMessage, "transactionDate", transactionDTO.getTransactionDate()
-                    .toString(transactionDTO.getFormatter()));
+                    + ".transaction.account.is.not.active", defaultUserMessage, "transactionDate", 
+                    transactionDTO.getFormatter().format(transactionDTO.getTransactionDate()));
 
             final List<ApiParameterError> dataValidationErrors = new ArrayList<>();
             dataValidationErrors.add(error);
@@ -896,8 +894,8 @@ public class SavingsAccount extends AbstractPersistableCustom<Long> {
         if (isDateInTheFuture(transactionDTO.getTransactionDate())) {
             final String defaultUserMessage = "Transaction date cannot be in the future.";
             final ApiParameterError error = ApiParameterError.parameterError(
-                    "error.msg." + resourceTypeName + ".transaction.in.the.future", defaultUserMessage, "transactionDate", transactionDTO
-                            .getTransactionDate().toString(transactionDTO.getFormatter()));
+                    "error.msg." + resourceTypeName + ".transaction.in.the.future", defaultUserMessage, "transactionDate", 
+                            transactionDTO.getFormatter().format(transactionDTO.getTransactionDate()));
 
             final List<ApiParameterError> dataValidationErrors = new ArrayList<>();
             dataValidationErrors.add(error);
@@ -906,8 +904,8 @@ public class SavingsAccount extends AbstractPersistableCustom<Long> {
         }
 
         if (transactionDTO.getTransactionDate().isBefore(getActivationLocalDate())) {
-            final Object[] defaultUserArgs = Arrays.asList(transactionDTO.getTransactionDate().toString(transactionDTO.getFormatter()),
-                    getActivationLocalDate().toString(transactionDTO.getFormatter())).toArray();
+            final Object[] defaultUserArgs = Arrays.asList(transactionDTO.getFormatter().format(transactionDTO.getTransactionDate()),
+                    transactionDTO.getFormatter().format(getActivationLocalDate())).toArray();
             final String defaultUserMessage = "Transaction date cannot be before accounts activation date.";
             final ApiParameterError error = ApiParameterError.parameterError("error.msg." + resourceTypeName
                     + ".transaction.before.activation.date", defaultUserMessage, "transactionDate", defaultUserArgs);
@@ -938,7 +936,7 @@ public class SavingsAccount extends AbstractPersistableCustom<Long> {
     public LocalDate getActivationLocalDate() {
         LocalDate activationLocalDate = null;
         if (this.activatedOnDate != null) {
-            activationLocalDate = new LocalDate(this.activatedOnDate);
+            activationLocalDate = DateUtils.toJavaLocalDate(this.activatedOnDate);
         }
         return activationLocalDate;
     }
@@ -948,7 +946,7 @@ public class SavingsAccount extends AbstractPersistableCustom<Long> {
     public LocalDate getStartInterestCalculationDate() {
         LocalDate startInterestCalculationLocalDate = null;
         if (this.startInterestCalculationDate != null) {
-            startInterestCalculationLocalDate = new LocalDate(this.startInterestCalculationDate);
+            startInterestCalculationLocalDate = DateUtils.toJavaLocalDate(this.startInterestCalculationDate);
         } else
             startInterestCalculationLocalDate = getActivationLocalDate();
         return startInterestCalculationLocalDate;
@@ -960,7 +958,7 @@ public class SavingsAccount extends AbstractPersistableCustom<Long> {
 
             final String defaultUserMessage = "Transaction is not allowed. Account is not active.";
             final ApiParameterError error = ApiParameterError.parameterError("error.msg.savingsaccount.transaction.account.is.not.active",
-                    defaultUserMessage, "transactionDate", transactionDTO.getTransactionDate().toString(transactionDTO.getFormatter()));
+                    defaultUserMessage, "transactionDate", transactionDTO.getFormatter().format(transactionDTO.getTransactionDate()));
 
             final List<ApiParameterError> dataValidationErrors = new ArrayList<>();
             dataValidationErrors.add(error);
@@ -971,7 +969,7 @@ public class SavingsAccount extends AbstractPersistableCustom<Long> {
         if (isDateInTheFuture(transactionDTO.getTransactionDate())) {
             final String defaultUserMessage = "Transaction date cannot be in the future.";
             final ApiParameterError error = ApiParameterError.parameterError("error.msg.savingsaccount.transaction.in.the.future",
-                    defaultUserMessage, "transactionDate", transactionDTO.getTransactionDate().toString(transactionDTO.getFormatter()));
+                    defaultUserMessage, "transactionDate", transactionDTO.getFormatter().format(transactionDTO.getTransactionDate()));
 
             final List<ApiParameterError> dataValidationErrors = new ArrayList<>();
             dataValidationErrors.add(error);
@@ -980,8 +978,8 @@ public class SavingsAccount extends AbstractPersistableCustom<Long> {
         }
 
         if (transactionDTO.getTransactionDate().isBefore(getActivationLocalDate())) {
-            final Object[] defaultUserArgs = Arrays.asList(transactionDTO.getTransactionDate().toString(transactionDTO.getFormatter()),
-                    getActivationLocalDate().toString(transactionDTO.getFormatter())).toArray();
+            final Object[] defaultUserArgs = Arrays.asList(transactionDTO.getFormatter().format(transactionDTO.getTransactionDate()),
+                    transactionDTO.getFormatter().format(getActivationLocalDate())).toArray();
             final String defaultUserMessage = "Transaction date cannot be before accounts activation date.";
             final ApiParameterError error = ApiParameterError.parameterError("error.msg.savingsaccount.transaction.before.activation.date",
                     defaultUserMessage, "transactionDate", defaultUserArgs);
@@ -994,11 +992,11 @@ public class SavingsAccount extends AbstractPersistableCustom<Long> {
 
         if (isAccountLocked(transactionDTO.getTransactionDate())) {
             final String defaultUserMessage = "Withdrawal is not allowed. No withdrawals are allowed until after "
-                    + getLockedInUntilLocalDate().toString(transactionDTO.getFormatter());
+                    + transactionDTO.getFormatter().format(getLockedInUntilLocalDate());
             final ApiParameterError error = ApiParameterError.parameterError(
                     "error.msg.savingsaccount.transaction.withdrawals.blocked.during.lockin.period", defaultUserMessage, "transactionDate",
-                    transactionDTO.getTransactionDate().toString(transactionDTO.getFormatter()),
-                    getLockedInUntilLocalDate().toString(transactionDTO.getFormatter()));
+                    transactionDTO.getFormatter().format(transactionDTO.getTransactionDate()),
+                    transactionDTO.getFormatter().format(getLockedInUntilLocalDate()));
 
             final List<ApiParameterError> dataValidationErrors = new ArrayList<>();
             dataValidationErrors.add(error);
@@ -1179,13 +1177,13 @@ public class SavingsAccount extends AbstractPersistableCustom<Long> {
     protected LocalDate getLockedInUntilLocalDate() {
         LocalDate lockedInUntilLocalDate = null;
         if (this.lockedInUntilDate != null) {
-            lockedInUntilLocalDate = new LocalDate(this.lockedInUntilDate);
+            lockedInUntilLocalDate = DateUtils.toJavaLocalDate(this.lockedInUntilDate);
         }
         return lockedInUntilLocalDate;
     }
 
     private boolean isDateInTheFuture(final LocalDate transactionDate) {
-        return transactionDate.isAfter(DateUtils.getLocalDateOfTenant());
+        return transactionDate.isAfter(DateUtils.getJavaLocalDateOfTenant());
     }
 
     protected BigDecimal getAccountBalance() {
@@ -1213,13 +1211,13 @@ public class SavingsAccount extends AbstractPersistableCustom<Long> {
         final String localeAsInput = command.locale();
         final String dateFormat = command.dateFormat();
 
-        if (command.isChangeInLocalDateParameterNamed(SavingsApiConstants.submittedOnDateParamName, getSubmittedOnLocalDate())) {
-            final LocalDate newValue = command.localDateValueOfParameterNamed(SavingsApiConstants.submittedOnDateParamName);
+        if (command.isChangeInJavaLocalDateParameterNamed(SavingsApiConstants.submittedOnDateParamName, getSubmittedOnLocalDate())) {
+            final LocalDate newValue = command.javaLocalDateValueOfParameterNamed(SavingsApiConstants.submittedOnDateParamName);
             final String newValueAsString = command.stringValueOfParameterNamed(SavingsApiConstants.submittedOnDateParamName);
             actualChanges.put(SavingsApiConstants.submittedOnDateParamName, newValueAsString);
             actualChanges.put(SavingsApiConstants.localeParamName, localeAsInput);
             actualChanges.put(SavingsApiConstants.dateFormatParamName, dateFormat);
-            this.submittedOnDate = newValue.toDate();
+            this.submittedOnDate = DateUtils.toDateAtStartOfDay(newValue);
         }
 
         if (command.isChangeInStringParameterNamed(SavingsApiConstants.accountNoParamName, this.accountNumber)) {
@@ -1616,7 +1614,7 @@ public class SavingsAccount extends AbstractPersistableCustom<Long> {
             throw new SavingsOfficerAssignmentDateException("cannot.be.before.previous.unassignement.date", errorMessage, assignmentDate,
                     lastAssignmentRecord.getEndDate());
 
-        } else if (DateUtils.getLocalDateOfTenant().isBefore(assignmentDate)) {
+        } else if (DateUtils.getJavaLocalDateOfTenant().isBefore(assignmentDate)) {
 
             final String errorMessage = "The Savings Officer assignment date (" + assignmentDate + ") cannot be in the future.";
 
@@ -1668,11 +1666,11 @@ public class SavingsAccount extends AbstractPersistableCustom<Long> {
     }
 
     public boolean isSubmittedOnDateAfter(final LocalDate compareDate) {
-        return this.submittedOnDate == null ? false : new LocalDate(this.submittedOnDate).isAfter(compareDate);
+        return this.submittedOnDate == null ? false : DateUtils.toJavaLocalDate(this.submittedOnDate).isAfter(compareDate);
     }
 
     public LocalDate getSubmittedOnDate() {
-        return (LocalDate) ObjectUtils.defaultIfNull(new LocalDate(this.submittedOnDate), null);
+        return this.submittedOnDate == null ? DateUtils.getJavaLocalDateOfTenant() : DateUtils.toJavaLocalDate(this.submittedOnDate); // with no date stored this is today, as Joda's new LocalDate(null) was (now the tenant's today)
     }
 
     public void removeSavingsOfficer(final LocalDate unassignDate) {
@@ -1700,7 +1698,7 @@ public class SavingsAccount extends AbstractPersistableCustom<Long> {
 
     private void validateUnassignDate(final SavingsOfficerAssignmentHistory latestHistoryRecord, final LocalDate unassignDate) {
 
-        final LocalDate today = DateUtils.getLocalDateOfTenant();
+        final LocalDate today = DateUtils.getJavaLocalDateOfTenant();
 
         if (latestHistoryRecord.getStartDate().isAfter(unassignDate)) {
 
@@ -1741,10 +1739,10 @@ public class SavingsAccount extends AbstractPersistableCustom<Long> {
                     .failWithCodeNoParameterAddedToErrorCode("cannot.be.a.future.date");
         }
 
-        if (this.client != null && this.client.isActivatedAfter(DateUtils.toJavaLocalDate(submittedOn))) {
+        if (this.client != null && this.client.isActivatedAfter(submittedOn)) {
             baseDataValidator.reset().parameter(SavingsApiConstants.submittedOnDateParamName).value(this.client.getActivationLocalDate())
                     .failWithCodeNoParameterAddedToErrorCode("cannot.be.before.client.activation.date");
-        } else if (this.savingsGroup != null && this.savingsGroup.isActivatedAfter(DateUtils.toJavaLocalDate(submittedOn))) {
+        } else if (this.savingsGroup != null && this.savingsGroup.isActivatedAfter(submittedOn)) {
 
             baseDataValidator.reset().parameter(SavingsApiConstants.submittedOnDateParamName).value(this.savingsGroup.getActivationLocalDate())
                     .failWithCodeNoParameterAddedToErrorCode("cannot.be.before.client.activation.date");
@@ -1756,7 +1754,7 @@ public class SavingsAccount extends AbstractPersistableCustom<Long> {
     protected LocalDate getSubmittedOnLocalDate() {
         LocalDate submittedOn = null;
         if (this.submittedOnDate != null) {
-            submittedOn = new LocalDate(this.submittedOnDate);
+            submittedOn = DateUtils.toJavaLocalDate(this.submittedOnDate);
         }
         return submittedOn;
     }
@@ -1764,7 +1762,7 @@ public class SavingsAccount extends AbstractPersistableCustom<Long> {
     private LocalDate getApprovedOnLocalDate() {
         LocalDate approvedOnLocalDate = null;
         if (this.approvedOnDate != null) {
-            approvedOnLocalDate = new LocalDate(this.approvedOnDate);
+            approvedOnLocalDate = DateUtils.toJavaLocalDate(this.approvedOnDate);
         }
         return approvedOnLocalDate;
     }
@@ -1801,10 +1799,10 @@ public class SavingsAccount extends AbstractPersistableCustom<Long> {
         actualChanges.put(SavingsApiConstants.statusParamName, SavingsEnumerations.status(this.status));
 
         // only do below if status has changed in the 'approval' case
-        final LocalDate approvedOn = command.localDateValueOfParameterNamed(SavingsApiConstants.approvedOnDateParamName);
+        final LocalDate approvedOn = command.javaLocalDateValueOfParameterNamed(SavingsApiConstants.approvedOnDateParamName);
         final String approvedOnDateChange = command.stringValueOfParameterNamed(SavingsApiConstants.approvedOnDateParamName);
 
-        this.approvedOnDate = approvedOn.toDate();
+        this.approvedOnDate = DateUtils.toDateAtStartOfDay(approvedOn);
         this.approvedBy = currentUser;
         actualChanges.put(SavingsApiConstants.localeParamName, command.locale());
         actualChanges.put(SavingsApiConstants.dateFormatParamName, command.dateFormat());
@@ -1813,8 +1811,8 @@ public class SavingsAccount extends AbstractPersistableCustom<Long> {
         final LocalDate submittalDate = getSubmittedOnLocalDate();
         if (approvedOn.isBefore(submittalDate)) {
 
-            final DateTimeFormatter formatter = DateTimeFormat.forPattern(command.dateFormat()).withLocale(command.extractLocale());
-            final String submittalDateAsString = formatter.print(submittalDate);
+            final UserDateFormat formatter = UserDateFormat.of(command.dateFormat(), command.extractLocale());
+            final String submittalDateAsString = formatter.format(submittalDate);
 
             baseDataValidator.reset().parameter(SavingsApiConstants.approvedOnDateParamName).value(submittalDateAsString)
                     .failWithCodeNoParameterAddedToErrorCode("cannot.be.before.submittal.date");
@@ -1918,12 +1916,12 @@ public class SavingsAccount extends AbstractPersistableCustom<Long> {
             if (transaction.isAnnualFeeAndNotReversed()) {
                 if (lastAnnualFeeTransactionDate == null) {
                     lastAnnualFeeTransactionDate = transaction.transactionLocalDate();
-                    nextDueDate = lastAnnualFeeTransactionDate.toDate();
+                    nextDueDate = DateUtils.toDateAtStartOfDay(lastAnnualFeeTransactionDate);
                 }
 
                 if (transaction.transactionLocalDate().isAfter(lastAnnualFeeTransactionDate)) {
                     lastAnnualFeeTransactionDate = transaction.transactionLocalDate();
-                    nextDueDate = lastAnnualFeeTransactionDate.toDate();
+                    nextDueDate = DateUtils.toDateAtStartOfDay(lastAnnualFeeTransactionDate);
                 }
             }
         }
@@ -1951,14 +1949,14 @@ public class SavingsAccount extends AbstractPersistableCustom<Long> {
         this.status = SavingsAccountStatusType.REJECTED.getValue();
         actualChanges.put(SavingsApiConstants.statusParamName, SavingsEnumerations.status(this.status));
 
-        final LocalDate rejectedOn = command.localDateValueOfParameterNamed(SavingsApiConstants.rejectedOnDateParamName);
+        final LocalDate rejectedOn = command.javaLocalDateValueOfParameterNamed(SavingsApiConstants.rejectedOnDateParamName);
         final String rejectedOnAsString = command.stringValueOfParameterNamed(SavingsApiConstants.rejectedOnDateParamName);
 
-        this.rejectedOnDate = rejectedOn.toDate();
+        this.rejectedOnDate = DateUtils.toDateAtStartOfDay(rejectedOn);
         this.rejectedBy = currentUser;
         this.withdrawnOnDate = null;
         this.withdrawnBy = null;
-        this.closedOnDate = rejectedOn.toDate();
+        this.closedOnDate = DateUtils.toDateAtStartOfDay(rejectedOn);
         this.closedBy = currentUser;
 
         actualChanges.put(SavingsApiConstants.localeParamName, command.locale());
@@ -1970,8 +1968,8 @@ public class SavingsAccount extends AbstractPersistableCustom<Long> {
 
         if (rejectedOn.isBefore(submittalDate)) {
 
-            final DateTimeFormatter formatter = DateTimeFormat.forPattern(command.dateFormat()).withLocale(command.extractLocale());
-            final String submittalDateAsString = formatter.print(submittalDate);
+            final UserDateFormat formatter = UserDateFormat.of(command.dateFormat(), command.extractLocale());
+            final String submittalDateAsString = formatter.format(submittalDate);
 
             baseDataValidator.reset().parameter(SavingsApiConstants.rejectedOnDateParamName).value(submittalDateAsString)
                     .failWithCodeNoParameterAddedToErrorCode("cannot.be.before.submittal.date");
@@ -2011,14 +2009,14 @@ public class SavingsAccount extends AbstractPersistableCustom<Long> {
         this.status = SavingsAccountStatusType.WITHDRAWN_BY_APPLICANT.getValue();
         actualChanges.put(SavingsApiConstants.statusParamName, SavingsEnumerations.status(this.status));
 
-        final LocalDate withdrawnOn = command.localDateValueOfParameterNamed(SavingsApiConstants.withdrawnOnDateParamName);
+        final LocalDate withdrawnOn = command.javaLocalDateValueOfParameterNamed(SavingsApiConstants.withdrawnOnDateParamName);
         final String withdrawnOnAsString = command.stringValueOfParameterNamed(SavingsApiConstants.withdrawnOnDateParamName);
 
         this.rejectedOnDate = null;
         this.rejectedBy = null;
-        this.withdrawnOnDate = withdrawnOn.toDate();
+        this.withdrawnOnDate = DateUtils.toDateAtStartOfDay(withdrawnOn);
         this.withdrawnBy = currentUser;
-        this.closedOnDate = withdrawnOn.toDate();
+        this.closedOnDate = DateUtils.toDateAtStartOfDay(withdrawnOn);
         this.closedBy = currentUser;
 
         actualChanges.put(SavingsApiConstants.localeParamName, command.locale());
@@ -2029,8 +2027,8 @@ public class SavingsAccount extends AbstractPersistableCustom<Long> {
         final LocalDate submittalDate = getSubmittedOnLocalDate();
         if (withdrawnOn.isBefore(submittalDate)) {
 
-            final DateTimeFormatter formatter = DateTimeFormat.forPattern(command.dateFormat()).withLocale(command.extractLocale());
-            final String submittalDateAsString = formatter.print(submittalDate);
+            final UserDateFormat formatter = UserDateFormat.of(command.dateFormat(), command.extractLocale());
+            final String submittalDateAsString = formatter.format(submittalDate);
 
             baseDataValidator.reset().parameter(SavingsApiConstants.withdrawnOnDateParamName).value(submittalDateAsString)
                     .failWithCodeNoParameterAddedToErrorCode("cannot.be.before.submittal.date");
@@ -2068,14 +2066,14 @@ public class SavingsAccount extends AbstractPersistableCustom<Long> {
         }
 
         final Locale locale = command.extractLocale();
-        final DateTimeFormatter fmt = DateTimeFormat.forPattern(command.dateFormat()).withLocale(locale);
-        final LocalDate activationDate = command.localDateValueOfParameterNamed(SavingsApiConstants.activatedOnDateParamName);
+        final UserDateFormat fmt = UserDateFormat.of(command.dateFormat(), locale);
+        final LocalDate activationDate = command.javaLocalDateValueOfParameterNamed(SavingsApiConstants.activatedOnDateParamName);
 
         this.status = SavingsAccountStatusType.ACTIVE.getValue();
         actualChanges.put(SavingsApiConstants.statusParamName, SavingsEnumerations.status(this.status));
         actualChanges.put(SavingsApiConstants.localeParamName, command.locale());
         actualChanges.put(SavingsApiConstants.dateFormatParamName, command.dateFormat());
-        actualChanges.put(SavingsApiConstants.activatedOnDateParamName, activationDate.toString(fmt));
+        actualChanges.put(SavingsApiConstants.activatedOnDateParamName, fmt.format(activationDate));
 
         this.rejectedOnDate = null;
         this.rejectedBy = null;
@@ -2083,7 +2081,7 @@ public class SavingsAccount extends AbstractPersistableCustom<Long> {
         this.withdrawnBy = null;
         this.closedOnDate = null;
         this.closedBy = null;
-        this.activatedOnDate = activationDate.toDate();
+        this.activatedOnDate = DateUtils.toDateAtStartOfDay(activationDate);
         this.activatedBy = currentUser;
         this.lockedInUntilDate = calculateDateAccountIsLockedUntil(getActivationLocalDate());
 
@@ -2091,18 +2089,18 @@ public class SavingsAccount extends AbstractPersistableCustom<Long> {
          * if (annualFeeSettingsSet()) {
          * updateToNextAnnualFeeDueDateFrom(getActivationLocalDate()); }
          */
-        if (this.client != null && this.client.isActivatedAfter(DateUtils.toJavaLocalDate(activationDate))) {
-            final DateTimeFormatter formatter = DateTimeFormat.forPattern(command.dateFormat()).withLocale(command.extractLocale());
-            final String dateAsString = formatter.print(DateUtils.toJodaLocalDate(this.client.getActivationLocalDate()));
+        if (this.client != null && this.client.isActivatedAfter(activationDate)) {
+            final UserDateFormat formatter = UserDateFormat.of(command.dateFormat(), command.extractLocale());
+            final String dateAsString = formatter.format(this.client.getActivationLocalDate());
             baseDataValidator.reset().parameter(SavingsApiConstants.activatedOnDateParamName).value(dateAsString)
                     .failWithCodeNoParameterAddedToErrorCode("cannot.be.before.client.activation.date");
             if (!dataValidationErrors.isEmpty()) { throw new PlatformApiDataValidationException(dataValidationErrors); }
         }
 
-        if (this.savingsGroup != null && this.savingsGroup.isActivatedAfter(DateUtils.toJavaLocalDate(activationDate))) {
-            final DateTimeFormatter formatter = DateTimeFormat.forPattern(command.dateFormat()).withLocale(command.extractLocale());
+        if (this.savingsGroup != null && this.savingsGroup.isActivatedAfter(activationDate)) {
+            final UserDateFormat formatter = UserDateFormat.of(command.dateFormat(), command.extractLocale());
             // The group's activation date: a group savings account has no client.
-            final String dateAsString = formatter.print(DateUtils.toJodaLocalDate(this.savingsGroup.getActivationLocalDate()));
+            final String dateAsString = formatter.format(this.savingsGroup.getActivationLocalDate());
             baseDataValidator.reset().parameter(SavingsApiConstants.activatedOnDateParamName).value(dateAsString)
                     .failWithCodeNoParameterAddedToErrorCode("cannot.be.before.group.activation.date");
             if (!dataValidationErrors.isEmpty()) { throw new PlatformApiDataValidationException(dataValidationErrors); }
@@ -2111,8 +2109,8 @@ public class SavingsAccount extends AbstractPersistableCustom<Long> {
         final LocalDate approvalDate = getApprovedOnLocalDate();
         if (activationDate.isBefore(approvalDate)) {
 
-            final DateTimeFormatter formatter = DateTimeFormat.forPattern(command.dateFormat()).withLocale(command.extractLocale());
-            final String dateAsString = formatter.print(approvalDate);
+            final UserDateFormat formatter = UserDateFormat.of(command.dateFormat(), command.extractLocale());
+            final String dateAsString = formatter.format(approvalDate);
 
             baseDataValidator.reset().parameter(SavingsApiConstants.activatedOnDateParamName).value(dateAsString)
                     .failWithCodeNoParameterAddedToErrorCode("cannot.be.before.approval.date");
@@ -2179,11 +2177,11 @@ public class SavingsAccount extends AbstractPersistableCustom<Long> {
             boolean isInterestTransfer = false;
             LocalDate  postInterestAsOnDate = null;
             if (this.isBeforeLastPostingPeriod(getActivationLocalDate())) {
-                final LocalDate today = DateUtils.getLocalDateOfTenant();
+                final LocalDate today = DateUtils.getJavaLocalDateOfTenant();
                 this.postInterest(mc, today, isInterestTransfer, isSavingsInterestPostingAtCurrentPeriodEnd, financialYearBeginningMonth,
                         postInterestAsOnDate);
             } else {
-                final LocalDate today = DateUtils.getLocalDateOfTenant();
+                final LocalDate today = DateUtils.getJavaLocalDateOfTenant();
                 this.calculateInterestUsing(mc, today, isInterestTransfer, isSavingsInterestPostingAtCurrentPeriodEnd,
                         financialYearBeginningMonth, postInterestAsOnDate);
             }
@@ -2205,8 +2203,8 @@ public class SavingsAccount extends AbstractPersistableCustom<Long> {
         }
 
         final Locale locale = command.extractLocale();
-        final DateTimeFormatter fmt = DateTimeFormat.forPattern(command.dateFormat()).withLocale(locale);
-        final LocalDate closedDate = command.localDateValueOfParameterNamed(SavingsApiConstants.closedOnDateParamName);
+        final UserDateFormat fmt = UserDateFormat.of(command.dateFormat(), locale);
+        final LocalDate closedDate = command.javaLocalDateValueOfParameterNamed(SavingsApiConstants.closedOnDateParamName);
 
         if (closedDate.isBefore(getActivationLocalDate())) {
             baseDataValidator.reset().parameter(SavingsApiConstants.closedOnDateParamName).value(closedDate)
@@ -2236,13 +2234,13 @@ public class SavingsAccount extends AbstractPersistableCustom<Long> {
         actualChanges.put(SavingsApiConstants.statusParamName, SavingsEnumerations.status(this.status));
         actualChanges.put(SavingsApiConstants.localeParamName, command.locale());
         actualChanges.put(SavingsApiConstants.dateFormatParamName, command.dateFormat());
-        actualChanges.put(SavingsApiConstants.closedOnDateParamName, closedDate.toString(fmt));
+        actualChanges.put(SavingsApiConstants.closedOnDateParamName, fmt.format(closedDate));
 
         this.rejectedOnDate = null;
         this.rejectedBy = null;
         this.withdrawnOnDate = null;
         this.withdrawnBy = null;
-        this.closedOnDate = closedDate.toDate();
+        this.closedOnDate = DateUtils.toDateAtStartOfDay(closedDate);
         this.closedBy = currentUser;
 
         return actualChanges;
@@ -2250,7 +2248,7 @@ public class SavingsAccount extends AbstractPersistableCustom<Long> {
 
     protected void validateActivityNotBeforeClientOrGroupTransferDate(final SavingsEvent event, final LocalDate activityDate) {
         if (this.client != null && this.client.getOfficeJoiningLocalDate() != null) {
-            final LocalDate clientOfficeJoiningDate = DateUtils.toJodaLocalDate(this.client.getOfficeJoiningLocalDate());
+            final LocalDate clientOfficeJoiningDate = this.client.getOfficeJoiningLocalDate();
             if (activityDate.isBefore(clientOfficeJoiningDate)) { throw new SavingsActivityPriorToClientTransferException(event.toString(),
                     clientOfficeJoiningDate); }
         }
@@ -2269,16 +2267,16 @@ public class SavingsAccount extends AbstractPersistableCustom<Long> {
             case INVALID:
             break;
             case DAYS:
-                lockedInUntilLocalDate = activationLocalDate.plusDays(this.lockinPeriodFrequency).toDate();
+                lockedInUntilLocalDate = DateUtils.toDateAtStartOfDay(activationLocalDate.plusDays(this.lockinPeriodFrequency));
             break;
             case WEEKS:
-                lockedInUntilLocalDate = activationLocalDate.plusWeeks(this.lockinPeriodFrequency).toDate();
+                lockedInUntilLocalDate = DateUtils.toDateAtStartOfDay(activationLocalDate.plusWeeks(this.lockinPeriodFrequency));
             break;
             case MONTHS:
-                lockedInUntilLocalDate = activationLocalDate.plusMonths(this.lockinPeriodFrequency).toDate();
+                lockedInUntilLocalDate = DateUtils.toDateAtStartOfDay(activationLocalDate.plusMonths(this.lockinPeriodFrequency));
             break;
             case YEARS:
-                lockedInUntilLocalDate = activationLocalDate.plusYears(this.lockinPeriodFrequency).toDate();
+                lockedInUntilLocalDate = DateUtils.toDateAtStartOfDay(activationLocalDate.plusYears(this.lockinPeriodFrequency));
             break;
         }
 
@@ -2300,7 +2298,7 @@ public class SavingsAccount extends AbstractPersistableCustom<Long> {
     }
 
     public LocalDate getClosedOnDate() {
-        return (LocalDate) ObjectUtils.defaultIfNull(new LocalDate(this.closedOnDate), null);
+        return this.closedOnDate == null ? DateUtils.getJavaLocalDateOfTenant() : DateUtils.toJavaLocalDate(this.closedOnDate); // with no date stored this is today, as Joda's new LocalDate(null) was (now the tenant's today)
     }
 
     public SavingsAccountSummary getSummary() {
@@ -2403,7 +2401,7 @@ public class SavingsAccount extends AbstractPersistableCustom<Long> {
 
     }
 
-    public void addCharge(final DateTimeFormatter formatter, final SavingsAccountCharge savingsAccountCharge, final Charge chargeDefinition) {
+    public void addCharge(final UserDateFormat formatter, final SavingsAccountCharge savingsAccountCharge, final Charge chargeDefinition) {
 
         final List<ApiParameterError> dataValidationErrors = new ArrayList<>();
         final DataValidatorBuilder baseDataValidator = new DataValidatorBuilder(dataValidationErrors)
@@ -2424,11 +2422,11 @@ public class SavingsAccount extends AbstractPersistableCustom<Long> {
 
         if (savingsAccountCharge.isOnSpecifiedDueDate()) {
             if (getActivationLocalDate() != null && chargeDueDate.isBefore(getActivationLocalDate())) {
-                baseDataValidator.reset().parameter(dueAsOfDateParamName).value(getActivationLocalDate().toString(formatter))
+                baseDataValidator.reset().parameter(dueAsOfDateParamName).value(formatter.format(getActivationLocalDate()))
                         .failWithCodeNoParameterAddedToErrorCode("before.activationDate");
                 throw new PlatformApiDataValidationException(dataValidationErrors);
             } else if (getSubmittedOnLocalDate() != null && chargeDueDate.isBefore(getSubmittedOnLocalDate())) {
-                baseDataValidator.reset().parameter(dueAsOfDateParamName).value(getSubmittedOnLocalDate().toString(formatter))
+                baseDataValidator.reset().parameter(dueAsOfDateParamName).value(formatter.format(getSubmittedOnLocalDate()))
                         .failWithCodeNoParameterAddedToErrorCode("before.submittedOnDate");
                 throw new PlatformApiDataValidationException(dataValidationErrors);
             }
@@ -2490,7 +2488,7 @@ public class SavingsAccount extends AbstractPersistableCustom<Long> {
     }
 
     public void payCharge(final SavingsAccountCharge savingsAccountCharge, final BigDecimal amountPaid, final LocalDate transactionDate,
-            final DateTimeFormatter formatter, final AppUser user) {
+            final UserDateFormat formatter, final AppUser user) {
 
         final List<ApiParameterError> dataValidationErrors = new ArrayList<>();
         final DataValidatorBuilder baseDataValidator = new DataValidatorBuilder(dataValidationErrors)
@@ -2512,13 +2510,13 @@ public class SavingsAccount extends AbstractPersistableCustom<Long> {
         }
 
         if (getActivationLocalDate() != null && transactionDate.isBefore(getActivationLocalDate())) {
-            baseDataValidator.reset().parameter(dueAsOfDateParamName).value(getActivationLocalDate().toString(formatter))
+            baseDataValidator.reset().parameter(dueAsOfDateParamName).value(formatter.format(getActivationLocalDate()))
                     .failWithCodeNoParameterAddedToErrorCode("transaction.before.activationDate");
             throw new PlatformApiDataValidationException(dataValidationErrors);
         }
 
         if (DateUtils.isDateInTheFuture(transactionDate)) {
-            baseDataValidator.reset().parameter(dueAsOfDateParamName).value(transactionDate.toString(formatter))
+            baseDataValidator.reset().parameter(dueAsOfDateParamName).value(formatter.format(transactionDate))
                     .failWithCodeNoParameterAddedToErrorCode("transaction.is.futureDate");
             throw new PlatformApiDataValidationException(dataValidationErrors);
         }
@@ -2542,8 +2540,8 @@ public class SavingsAccount extends AbstractPersistableCustom<Long> {
             }
 
             Date currentAnnualFeeNextDueDate = findLatestAnnualFeeTransactionDueDate();
-            if (currentAnnualFeeNextDueDate != null && new LocalDate(currentAnnualFeeNextDueDate).isEqual(transactionDate)) {
-                baseDataValidator.reset().parameter("dueDate").value(transactionDate.toString(formatter))
+            if (currentAnnualFeeNextDueDate != null && DateUtils.toJavaLocalDate(currentAnnualFeeNextDueDate).isEqual(transactionDate)) {
+                baseDataValidator.reset().parameter("dueDate").value(formatter.format(transactionDate))
                         .failWithCodeNoParameterAddedToErrorCode("transaction.exists.on.date");
 
                 throw new PlatformApiDataValidationException(dataValidationErrors);
@@ -2591,7 +2589,7 @@ public class SavingsAccount extends AbstractPersistableCustom<Long> {
 
     private void handleWaiverChargeTransactions(SavingsAccountCharge savingsAccountCharge, Money transactionAmount, AppUser user) {
         final SavingsAccountTransaction chargeTransaction = SavingsAccountTransaction.waiver(this, office(),
-                DateUtils.getLocalDateOfTenant(), transactionAmount, user);
+                DateUtils.getJavaLocalDateOfTenant(), transactionAmount, user);
         handleChargeTransactions(savingsAccountCharge, chargeTransaction);
     }
 
@@ -2805,7 +2803,7 @@ public class SavingsAccount extends AbstractPersistableCustom<Long> {
 
 	public void setSubStatusInactive(AppUser appUser) {
 		this.sub_status = SavingsAccountSubStatusEnum.INACTIVE.getValue();
-    	LocalDate transactionDate = DateUtils.getLocalDateOfTenant();
+    	LocalDate transactionDate = DateUtils.getJavaLocalDateOfTenant();
         for (SavingsAccountCharge charge : this.charges()) {
             if (charge.isSavingsNoActivity() && charge.isActive()) {
                 charge.updateWithdralFeeAmount(this.getAccountBalance());
@@ -2827,7 +2825,7 @@ public class SavingsAccount extends AbstractPersistableCustom<Long> {
 		this.closedOnDate = DateUtils.getDateOfTenant();
 		this.closedBy = appUser;
                 boolean postInterestAsOnDate = false;
-    	LocalDate transactionDate = DateUtils.getLocalDateOfTenant();
+    	LocalDate transactionDate = DateUtils.getJavaLocalDateOfTenant();
 		if(this.getSummary().getAccountBalance(this.getCurrency()).isGreaterThanZero()){
             SavingsAccountTransaction transaction = SavingsAccountTransaction.escheat(this, transactionDate, appUser, postInterestAsOnDate);
 			this.transactions.add(transaction);

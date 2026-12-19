@@ -183,7 +183,7 @@ public class GuarantorDomainServiceImpl implements GuarantorDomainService {
                         dataValidationErrors);
             }
             DepositAccountOnHoldTransaction onHoldTransaction = DepositAccountOnHoldTransaction.hold(savingsAccount,
-                    guarantorFundingDetails.getAmount(), transactionDate);
+                    guarantorFundingDetails.getAmount(), DateUtils.toJavaLocalDate(transactionDate));
             GuarantorFundingTransaction guarantorFundingTransaction = new GuarantorFundingTransaction(guarantorFundingDetails, null,
                     onHoldTransaction);
             guarantorFundingDetails.addGuarantorFundingTransactions(guarantorFundingTransaction);
@@ -202,7 +202,7 @@ public class GuarantorDomainServiceImpl implements GuarantorDomainService {
             SavingsAccount savingsAccount = guarantorFundingDetails.getLinkedSavingsAccount();
             savingsAccount.releaseFunds(amoutForWithdraw);
             DepositAccountOnHoldTransaction onHoldTransaction = DepositAccountOnHoldTransaction.release(savingsAccount, amoutForWithdraw,
-                    transactionDate);
+                    DateUtils.toJavaLocalDate(transactionDate));
             GuarantorFundingTransaction guarantorFundingTransaction = new GuarantorFundingTransaction(guarantorFundingDetails, null,
                     onHoldTransaction);
             guarantorFundingDetails.addGuarantorFundingTransactions(guarantorFundingTransaction);
@@ -336,7 +336,7 @@ public class GuarantorDomainServiceImpl implements GuarantorDomainService {
                         if (loan.isApproved() && !loan.isDisbursed()) {
                             final List<SavingsAccountTransaction> transactions = new ArrayList<>();
                             for (final SavingsAccountTransaction transaction : savingsAccount.getTransactions()) {
-                                if (!transaction.getTransactionLocalDate().isAfter(loan.getApprovedOnDate())) {
+                                if (!transaction.getTransactionLocalDate().isAfter(DateUtils.toJavaLocalDate(loan.getApprovedOnDate()))) {
                                     transactions.add(transaction);
                                 }
                             }
@@ -346,7 +346,7 @@ public class GuarantorDomainServiceImpl implements GuarantorDomainService {
                         savingsAccount.holdFunds(guarantorFundingDetails.getAmount());
                         totalGuarantee = totalGuarantee.add(guarantorFundingDetails.getAmount());
                         DepositAccountOnHoldTransaction onHoldTransaction = DepositAccountOnHoldTransaction.hold(savingsAccount,
-                                guarantorFundingDetails.getAmount(), loan.getApprovedOnDate());
+                                guarantorFundingDetails.getAmount(), DateUtils.toJavaLocalDate(loan.getApprovedOnDate()));
                         onHoldTransactions.add(onHoldTransaction);
                         GuarantorFundingTransaction guarantorFundingTransaction = new GuarantorFundingTransaction(guarantorFundingDetails,
                                 null, onHoldTransaction);
@@ -450,7 +450,7 @@ public class GuarantorDomainServiceImpl implements GuarantorDomainService {
                         SavingsAccount savingsAccount = guarantorFundingDetails.getLinkedSavingsAccount();
                         savingsAccount.releaseFunds(amoutForRelease);
                         DepositAccountOnHoldTransaction onHoldTransaction = DepositAccountOnHoldTransaction.release(savingsAccount,
-                                amoutForRelease, loanTransaction.getTransactionDate());
+                                amoutForRelease, DateUtils.toJavaLocalDate(loanTransaction.getTransactionDate()));
                         onHoldTransactions.add(onHoldTransaction);
                         GuarantorFundingTransaction guarantorFundingTransaction = new GuarantorFundingTransaction(guarantorFundingDetails,
                                 loanTransaction, onHoldTransaction);
@@ -504,7 +504,7 @@ public class GuarantorDomainServiceImpl implements GuarantorDomainService {
             SavingsAccount savingsAccount = fundingDetails.getLinkedSavingsAccount();
             savingsAccount.releaseFunds(guarantorAmount);
             DepositAccountOnHoldTransaction onHoldTransaction = DepositAccountOnHoldTransaction.release(savingsAccount, guarantorAmount,
-                    loanTransaction.getTransactionDate());
+                    DateUtils.toJavaLocalDate(loanTransaction.getTransactionDate()));
             accountOnHoldTransactions.add(onHoldTransaction);
             GuarantorFundingTransaction guarantorFundingTransaction = new GuarantorFundingTransaction(fundingDetails, loanTransaction,
                     onHoldTransaction);

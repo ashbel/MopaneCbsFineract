@@ -266,4 +266,8 @@ public class DateUtils {
     public static boolean isDateInTheFuture(final LocalDate localDate) {
         return localDate.isAfter(getLocalDateOfTenant());
     }
+
+    public static boolean isDateInTheFuture(final java.time.LocalDate localDate) {
+        return localDate.isAfter(getJavaLocalDateOfTenant());
+    }
 }

@@ -18,13 +18,11 @@
  */
 package org.apache.fineract.portfolio.savings.data;
 
-import org.apache.fineract.infrastructure.core.service.DateUtils;
 import org.apache.fineract.infrastructure.core.service.UserDateFormat;
 import org.apache.fineract.portfolio.client.domain.Client;
 import org.apache.fineract.portfolio.group.domain.Group;
 import org.apache.fineract.useradministration.domain.AppUser;
-import org.joda.time.LocalDate;
-import org.joda.time.format.DateTimeFormatter;
+import java.time.LocalDate;
 
 public class SavingsAccountDataDTO {
 
@@ -33,7 +31,7 @@ public class SavingsAccountDataDTO {
     private final Long savingsProductId;
     private final LocalDate applicationDate;
     private final AppUser appliedBy;
-    private final DateTimeFormatter fmt;
+    private final UserDateFormat fmt;
 
     /** Clients are on java.time and savings on Joda-Time: the date and format are converted here. */
     public SavingsAccountDataDTO(final Client client, final Group group, final Long savingsProductId,
@@ -41,9 +39,9 @@ public class SavingsAccountDataDTO {
         this.client = client;
         this.group = group;
         this.savingsProductId = savingsProductId;
-        this.applicationDate = DateUtils.toJodaLocalDate(applicationDate);
+        this.applicationDate = applicationDate;
         this.appliedBy = appliedBy;
-        this.fmt = format.toJodaFormatter();
+        this.fmt = format;
     }
 
     public Client getClient() {
@@ -66,7 +64,7 @@ public class SavingsAccountDataDTO {
         return this.appliedBy;
     }
 
-    public DateTimeFormatter getFmt() {
+    public UserDateFormat getFmt() {
         return this.fmt;
     }
 }

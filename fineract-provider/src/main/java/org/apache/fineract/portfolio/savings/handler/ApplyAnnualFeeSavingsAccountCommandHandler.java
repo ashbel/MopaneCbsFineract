@@ -23,7 +23,7 @@ import org.apache.fineract.commands.handler.NewCommandSourceHandler;
 import org.apache.fineract.infrastructure.core.api.JsonCommand;
 import org.apache.fineract.infrastructure.core.data.CommandProcessingResult;
 import org.apache.fineract.portfolio.savings.service.SavingsAccountWritePlatformService;
-import org.joda.time.LocalDate;
+import java.time.LocalDate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -45,7 +45,7 @@ public class ApplyAnnualFeeSavingsAccountCommandHandler implements NewCommandSou
     public CommandProcessingResult processCommand(final JsonCommand command) {
 
         @SuppressWarnings("unused")
-        final LocalDate annualFeeTransactionDate = command.localDateValueOfParameterNamed("annualFeeTransactionDate");
+        final LocalDate annualFeeTransactionDate = command.javaLocalDateValueOfParameterNamed("annualFeeTransactionDate");
 
         // return
         // this.writePlatformService.applyAnnualFee(command.getSavingsId(),

@@ -18,6 +18,8 @@
  */
 package org.apache.fineract.portfolio.savings.domain;
 
+import org.apache.fineract.infrastructure.core.service.DateUtils;
+import java.time.temporal.ChronoUnit;
 import static org.apache.fineract.portfolio.savings.DepositsApiConstants.dateFormatParamName;
 import static org.apache.fineract.portfolio.savings.DepositsApiConstants.depositAmountParamName;
 import static org.apache.fineract.portfolio.savings.DepositsApiConstants.depositPeriodFrequencyIdParamName;
@@ -46,11 +48,7 @@ import org.apache.fineract.infrastructure.core.domain.AbstractPersistableCustom;
 import org.apache.fineract.portfolio.savings.DepositAccountOnClosureType;
 import org.apache.fineract.portfolio.savings.SavingsPeriodFrequencyType;
 import org.apache.fineract.portfolio.savings.service.SavingsEnumerations;
-import org.joda.time.Days;
-import org.joda.time.LocalDate;
-import org.joda.time.Months;
-import org.joda.time.Weeks;
-import org.joda.time.Years;
+import java.time.LocalDate;
 
 @Entity
 @Table(name = "m_deposit_account_term_and_preclosure")
@@ -111,13 +109,13 @@ public class DepositAccountTermAndPreClosure extends AbstractPersistableCustom<L
             final DepositAccountOnClosureType accountOnClosureType, Boolean transferInterest) {
         this.depositAmount = depositAmount;
         this.maturityAmount = maturityAmount;
-        this.maturityDate = (maturityDate == null) ? null : maturityDate.toDate();
+        this.maturityDate = (maturityDate == null) ? null : DateUtils.toDateAtStartOfDay(maturityDate);
         this.depositPeriod = depositPeriod;
         this.depositPeriodFrequency = (depositPeriodFrequency == null) ? null : depositPeriodFrequency.getValue();
         this.preClosureDetail = preClosureDetail;
         this.depositTermDetail = depositTermDetail;
         this.account = account;
-        this.expectedFirstDepositOnDate = expectedFirstDepositOnDate == null ? null : expectedFirstDepositOnDate.toDate();
+        this.expectedFirstDepositOnDate = expectedFirstDepositOnDate == null ? null : DateUtils.toDateAtStartOfDay(expectedFirstDepositOnDate);
         this.onAccountClosureType = (accountOnClosureType == null) ? null : accountOnClosureType.getValue();
         this.transferInterestToLinkedAccount = transferInterest;
     }
@@ -145,13 +143,13 @@ public class DepositAccountTermAndPreClosure extends AbstractPersistableCustom<L
 
         final String localeAsInput = command.locale();
         final String dateFormat = command.dateFormat();
-        if (command.isChangeInLocalDateParameterNamed(expectedFirstDepositOnDateParamName, this.getExpectedFirstDepositOnDate())) {
-            final LocalDate newValue = command.localDateValueOfParameterNamed(expectedFirstDepositOnDateParamName);
+        if (command.isChangeInJavaLocalDateParameterNamed(expectedFirstDepositOnDateParamName, this.getExpectedFirstDepositOnDate())) {
+            final LocalDate newValue = command.javaLocalDateValueOfParameterNamed(expectedFirstDepositOnDateParamName);
             final String newValueAsString = command.stringValueOfParameterNamed(expectedFirstDepositOnDateParamName);
             actualChanges.put(expectedFirstDepositOnDateParamName, newValueAsString);
             actualChanges.put(localeParamName, localeAsInput);
             actualChanges.put(dateFormatParamName, dateFormat);
-            this.expectedFirstDepositOnDate = newValue.toDate();
+            this.expectedFirstDepositOnDate = DateUtils.toDateAtStartOfDay(newValue);
         }
 
         if (command.isChangeInBooleanParameterNamed(transferInterestToSavingsParamName, this.transferInterestToLinkedAccount)) {
@@ -200,13 +198,13 @@ public class DepositAccountTermAndPreClosure extends AbstractPersistableCustom<L
 
     public void updateMaturityDetails(final BigDecimal maturityAmount, final LocalDate maturityDate) {
         this.maturityAmount = maturityAmount;
-        this.maturityDate = maturityDate.toDate();
+        this.maturityDate = DateUtils.toDateAtStartOfDay(maturityDate);
     }
 
     public void updateMaturityDetails(final BigDecimal depositAmount, final BigDecimal interestPayable, final LocalDate maturityDate) {
         this.depositAmount = depositAmount;
         this.maturityAmount = this.depositAmount.add(interestPayable);
-        this.maturityDate = maturityDate.toDate();
+        this.maturityDate = DateUtils.toDateAtStartOfDay(maturityDate);
     }
     
     public void updateDepositAmount(final BigDecimal depositAmount) {
@@ -217,7 +215,7 @@ public class DepositAccountTermAndPreClosure extends AbstractPersistableCustom<L
     public LocalDate getMaturityLocalDate() {
         LocalDate maturityLocalDate = null;
         if (this.maturityDate != null) {
-            maturityLocalDate = new LocalDate(this.maturityDate);
+            maturityLocalDate = DateUtils.toJavaLocalDate(this.maturityDate);
         }
         return maturityLocalDate;
     }
@@ -225,7 +223,7 @@ public class DepositAccountTermAndPreClosure extends AbstractPersistableCustom<L
     public LocalDate getExpectedFirstDepositOnDate() {
         LocalDate expectedFirstDepositOnLocalDate = null;
         if (this.expectedFirstDepositOnDate != null) {
-            expectedFirstDepositOnLocalDate = new LocalDate(this.expectedFirstDepositOnDate);
+            expectedFirstDepositOnLocalDate = DateUtils.toJavaLocalDate(this.expectedFirstDepositOnDate);
         }
         return expectedFirstDepositOnLocalDate;
     }
@@ -246,16 +244,16 @@ public class DepositAccountTermAndPreClosure extends AbstractPersistableCustom<L
         final SavingsPeriodFrequencyType depositPeriodFrequencyType = periodFrequencyType;
         switch (depositPeriodFrequencyType) {
             case DAYS:
-                actualDepositPeriod = Days.daysBetween(depositFromDate, interestPostingUpToDate).getDays();
+                actualDepositPeriod = (int) ChronoUnit.DAYS.between(depositFromDate, interestPostingUpToDate);
             break;
             case WEEKS:
-                actualDepositPeriod = Weeks.weeksBetween(depositFromDate, interestPostingUpToDate).getWeeks();
+                actualDepositPeriod = (int) ChronoUnit.WEEKS.between(depositFromDate, interestPostingUpToDate);
             break;
             case MONTHS:
-                actualDepositPeriod = Months.monthsBetween(depositFromDate, interestPostingUpToDate).getMonths();
+                actualDepositPeriod = DateUtils.monthsBetween(depositFromDate, interestPostingUpToDate);
             break;
             case YEARS:
-                actualDepositPeriod = Years.yearsBetween(depositFromDate, interestPostingUpToDate).getYears();
+                actualDepositPeriod = DateUtils.yearsBetween(depositFromDate, interestPostingUpToDate);
             break;
             case INVALID:
                 actualDepositPeriod = this.depositPeriod;// default value
@@ -299,7 +297,7 @@ public class DepositAccountTermAndPreClosure extends AbstractPersistableCustom<L
     }
 
     public void updateExpectedFirstDepositDate(final LocalDate expectedFirstDepositOnDate) {
-        this.expectedFirstDepositOnDate = expectedFirstDepositOnDate.toDate();
+        this.expectedFirstDepositOnDate = DateUtils.toDateAtStartOfDay(expectedFirstDepositOnDate);
     }
 
     public boolean isTransferInterestToLinkedAccount() {

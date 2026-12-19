@@ -18,6 +18,8 @@
  */
 package org.apache.fineract.portfolio.savings.domain;
 
+import java.time.temporal.ChronoField;
+import java.time.temporal.TemporalAdjusters;
 import static org.apache.fineract.portfolio.savings.SavingsApiConstants.amountParamName;
 import static org.apache.fineract.portfolio.savings.SavingsApiConstants.dateFormatParamName;
 import static org.apache.fineract.portfolio.savings.SavingsApiConstants.dueAsOfDateParamName;
@@ -51,8 +53,8 @@ import org.apache.fineract.portfolio.charge.domain.Charge;
 import org.apache.fineract.portfolio.charge.domain.ChargeCalculationType;
 import org.apache.fineract.portfolio.charge.domain.ChargeTimeType;
 import org.apache.fineract.portfolio.charge.exception.SavingsAccountChargeWithoutMandatoryFieldException;
-import org.joda.time.LocalDate;
-import org.joda.time.MonthDay;
+import java.time.LocalDate;
+import java.time.MonthDay;
 
 /**
  * @author dv6
@@ -131,8 +133,8 @@ public class SavingsAccountCharge extends AbstractPersistableCustom<Long> {
             final JsonCommand command) {
 
         BigDecimal amount = command.bigDecimalValueOfParameterNamed(amountParamName);
-        final LocalDate dueDate = command.localDateValueOfParameterNamed(dueAsOfDateParamName);
-        MonthDay feeOnMonthDay = command.extractMonthDayNamed(feeOnMonthDayParamName);
+        final LocalDate dueDate = command.javaLocalDateValueOfParameterNamed(dueAsOfDateParamName);
+        MonthDay feeOnMonthDay = command.extractJavaMonthDayNamed(feeOnMonthDayParamName);
         Integer feeInterval = command.integerValueOfParameterNamed(feeIntervalParamName);
         final ChargeTimeType chargeTime = null;
         final ChargeCalculationType chargeCalculation = null;
@@ -141,7 +143,7 @@ public class SavingsAccountCharge extends AbstractPersistableCustom<Long> {
         // If these values is not sent as parameter, then derive from Charge
         // definition
         amount = (amount == null) ? chargeDefinition.getAmount() : amount;
-        feeOnMonthDay = (feeOnMonthDay == null) ? DateUtils.toJodaMonthDay(chargeDefinition.getFeeOnMonthDay()) : feeOnMonthDay;
+        feeOnMonthDay = (feeOnMonthDay == null) ? chargeDefinition.getFeeOnMonthDay() : feeOnMonthDay;
         feeInterval = (feeInterval == null) ? chargeDefinition.getFeeInterval() : feeInterval;
 
         return new SavingsAccountCharge(savingsAccount, chargeDefinition, amount, chargeTime, chargeCalculation, dueDate, status,
@@ -178,14 +180,14 @@ public class SavingsAccountCharge extends AbstractPersistableCustom<Long> {
         }
 
         if (isAnnualFee() || isMonthlyFee()) {
-            feeOnMonthDay = (feeOnMonthDay == null) ? DateUtils.toJodaMonthDay(chargeDefinition.getFeeOnMonthDay()) : feeOnMonthDay;
+            feeOnMonthDay = (feeOnMonthDay == null) ? chargeDefinition.getFeeOnMonthDay() : feeOnMonthDay;
             if (feeOnMonthDay == null) {
                 final String defaultUserMessage = "Savings Account charge is missing due date.";
                 throw new SavingsAccountChargeWithoutMandatoryFieldException("savingsaccount.charge", dueAsOfDateParamName,
                         defaultUserMessage, chargeDefinition.getId(), chargeDefinition.getName());
             }
 
-            this.feeOnMonth = feeOnMonthDay.getMonthOfYear();
+            this.feeOnMonth = feeOnMonthDay.getMonthValue();
             this.feeOnDay = feeOnMonthDay.getDayOfMonth();
 
         } else if (isWeeklyFee()) {
@@ -198,7 +200,7 @@ public class SavingsAccountCharge extends AbstractPersistableCustom<Long> {
              * For Weekly fee feeOnDay is ISO standard day of the week.
              * Monday=1, Tuesday=2
              */
-            this.feeOnDay = dueDate.getDayOfWeek();
+            this.feeOnDay = dueDate.getDayOfWeek().getValue();
         } else {
             this.feeOnDay = null;
             this.feeOnMonth = null;
@@ -209,7 +211,7 @@ public class SavingsAccountCharge extends AbstractPersistableCustom<Long> {
             this.feeInterval = (feeInterval == null) ? chargeDefinition.feeInterval() : feeInterval;
         }
 
-        this.dueDate = (dueDate == null) ? null : dueDate.toDate();
+        this.dueDate = (dueDate == null) ? null : DateUtils.toDateAtStartOfDay(dueDate);
 
         this.chargeCalculation = chargeDefinition.getChargeCalculation();
         if (chargeCalculation != null) {
@@ -382,14 +384,14 @@ public class SavingsAccountCharge extends AbstractPersistableCustom<Long> {
     public void update(final BigDecimal amount, final LocalDate dueDate, final MonthDay feeOnMonthDay, final Integer feeInterval) {
         final BigDecimal transactionAmount = BigDecimal.ZERO;
         if (dueDate != null) {
-            this.dueDate = dueDate.toDate();
+            this.dueDate = DateUtils.toDateAtStartOfDay(dueDate);
             if (isWeeklyFee()) {
-                this.feeOnDay = dueDate.getDayOfWeek();
+                this.feeOnDay = dueDate.getDayOfWeek().getValue();
             }
         }
 
         if (feeOnMonthDay != null) {
-            this.feeOnMonth = feeOnMonthDay.getMonthOfYear();
+            this.feeOnMonth = feeOnMonthDay.getMonthValue();
             this.feeOnDay = feeOnMonthDay.getDayOfMonth();
         }
 
@@ -433,21 +435,21 @@ public class SavingsAccountCharge extends AbstractPersistableCustom<Long> {
         final String dateFormatAsInput = command.dateFormat();
         final String localeAsInput = command.locale();
 
-        if (command.isChangeInLocalDateParameterNamed(dueAsOfDateParamName, getDueLocalDate())) {
+        if (command.isChangeInJavaLocalDateParameterNamed(dueAsOfDateParamName, getDueLocalDate())) {
             final String valueAsInput = command.stringValueOfParameterNamed(dueAsOfDateParamName);
             actualChanges.put(dueAsOfDateParamName, valueAsInput);
             actualChanges.put(dateFormatParamName, dateFormatAsInput);
             actualChanges.put(localeParamName, localeAsInput);
 
-            final LocalDate newValue = command.localDateValueOfParameterNamed(dueAsOfDateParamName);
-            this.dueDate = newValue.toDate();
+            final LocalDate newValue = command.javaLocalDateValueOfParameterNamed(dueAsOfDateParamName);
+            this.dueDate = DateUtils.toDateAtStartOfDay(newValue);
             if (this.isWeeklyFee()) {
-                this.feeOnDay = newValue.getDayOfWeek();
+                this.feeOnDay = newValue.getDayOfWeek().getValue();
             }
         }
 
         if (command.hasParameter(feeOnMonthDayParamName)) {
-            final MonthDay monthDay = command.extractMonthDayNamed(feeOnMonthDayParamName);
+            final MonthDay monthDay = command.extractJavaMonthDayNamed(feeOnMonthDayParamName);
             final String actualValueEntered = command.stringValueOfParameterNamed(feeOnMonthDayParamName);
             final Integer dayOfMonthValue = monthDay.getDayOfMonth();
             if (this.feeOnDay != dayOfMonthValue) {
@@ -456,7 +458,7 @@ public class SavingsAccountCharge extends AbstractPersistableCustom<Long> {
                 this.feeOnDay = dayOfMonthValue;
             }
 
-            final Integer monthOfYear = monthDay.getMonthOfYear();
+            final Integer monthOfYear = monthDay.getMonthValue();
             if (this.feeOnMonth != monthOfYear) {
                 actualChanges.put(feeOnMonthDayParamName, actualValueEntered);
                 actualChanges.put(localeParamName, localeAsInput);
@@ -506,7 +508,7 @@ public class SavingsAccountCharge extends AbstractPersistableCustom<Long> {
     public LocalDate getDueLocalDate() {
         LocalDate dueDate = null;
         if (this.dueDate != null) {
-            dueDate = new LocalDate(this.dueDate);
+            dueDate = DateUtils.toJavaLocalDate(this.dueDate);
         }
         return dueDate;
     }
@@ -718,14 +720,14 @@ public class SavingsAccountCharge extends AbstractPersistableCustom<Long> {
 
     public void updateToNextDueDateFrom(final LocalDate startingDate) {
         if (isAnnualFee() || isMonthlyFee() || isWeeklyFee()) {
-            this.dueDate = getNextDueDateFrom(startingDate).toDate();
+            this.dueDate = DateUtils.toDateAtStartOfDay(getNextDueDateFrom(startingDate));
         }
     }
 
     public LocalDate getNextDueDateFrom(final LocalDate startingDate) {
         LocalDate nextDueLocalDate = null;
         if (isAnnualFee() || isMonthlyFee()) {
-            nextDueLocalDate = startingDate.withMonthOfYear(this.feeOnMonth);
+            nextDueLocalDate = startingDate.withMonth(this.feeOnMonth);
             nextDueLocalDate = setDayOfMonth(nextDueLocalDate);
             while (startingDate.isAfter(nextDueLocalDate)) {
                 nextDueLocalDate = calculateNextDueDate(nextDueLocalDate);
@@ -744,7 +746,7 @@ public class SavingsAccountCharge extends AbstractPersistableCustom<Long> {
     private LocalDate calculateNextDueDate(final LocalDate date) {
         LocalDate nextDueLocalDate = null;
         if (isAnnualFee()) {
-            nextDueLocalDate = date.withMonthOfYear(this.feeOnMonth).plusYears(1);
+            nextDueLocalDate = date.withMonth(this.feeOnMonth).plusYears(1);
             nextDueLocalDate = setDayOfMonth(nextDueLocalDate);
         } else if (isMonthlyFee()) {
             nextDueLocalDate = date.plusMonths(this.feeInterval);
@@ -757,32 +759,32 @@ public class SavingsAccountCharge extends AbstractPersistableCustom<Long> {
     }
 
     private LocalDate setDayOfMonth(LocalDate nextDueLocalDate) {
-        int maxDayOfMonth = nextDueLocalDate.dayOfMonth().withMaximumValue().getDayOfMonth();
+        int maxDayOfMonth = nextDueLocalDate.with(TemporalAdjusters.lastDayOfMonth()).getDayOfMonth();
         int newDayOfMonth = (this.feeOnDay.intValue() < maxDayOfMonth) ? this.feeOnDay.intValue() : maxDayOfMonth;
         nextDueLocalDate = nextDueLocalDate.withDayOfMonth(newDayOfMonth);
         return nextDueLocalDate;
     }
 
     private LocalDate setDayOfWeek(LocalDate nextDueLocalDate) {
-        if (this.feeOnDay != nextDueLocalDate.getDayOfWeek()) {
-            nextDueLocalDate = nextDueLocalDate.withDayOfWeek(this.feeOnDay);
+        if (this.feeOnDay != nextDueLocalDate.getDayOfWeek().getValue()) {
+            nextDueLocalDate = nextDueLocalDate.with(ChronoField.DAY_OF_WEEK, this.feeOnDay);
         }
         return nextDueLocalDate;
     }
 
     public void updateNextDueDateForRecurringFees() {
         if (isAnnualFee() || isMonthlyFee() || isWeeklyFee()) {
-            LocalDate nextDueLocalDate = new LocalDate(dueDate);
+            LocalDate nextDueLocalDate = DateUtils.toJavaLocalDate(dueDate);
             nextDueLocalDate = calculateNextDueDate(nextDueLocalDate);
-            this.dueDate = nextDueLocalDate.toDate();
+            this.dueDate = DateUtils.toDateAtStartOfDay(nextDueLocalDate);
         }
     }
 
     public void updateToPreviousDueDate() {
         if (isAnnualFee() || isMonthlyFee() || isWeeklyFee()) {
-            LocalDate nextDueLocalDate = new LocalDate(dueDate);
+            LocalDate nextDueLocalDate = DateUtils.toJavaLocalDate(dueDate);
             if (isAnnualFee()) {
-                nextDueLocalDate = nextDueLocalDate.withMonthOfYear(this.feeOnMonth).minusYears(1);
+                nextDueLocalDate = nextDueLocalDate.withMonth(this.feeOnMonth).minusYears(1);
                 nextDueLocalDate = setDayOfMonth(nextDueLocalDate);
             } else if (isMonthlyFee()) {
                 nextDueLocalDate = nextDueLocalDate.minusMonths(this.feeInterval);
@@ -792,7 +794,7 @@ public class SavingsAccountCharge extends AbstractPersistableCustom<Long> {
                 nextDueLocalDate = setDayOfWeek(nextDueLocalDate);
             }
 
-            this.dueDate = nextDueLocalDate.toDate();
+            this.dueDate = DateUtils.toDateAtStartOfDay(nextDueLocalDate);
         }
     }
 
@@ -822,7 +824,7 @@ public class SavingsAccountCharge extends AbstractPersistableCustom<Long> {
     }
 
     public void inactiavateCharge(final LocalDate inactivationOnDate) {
-        this.inactivationDate = inactivationOnDate.toDate();
+        this.inactivationDate = DateUtils.toDateAtStartOfDay(inactivationOnDate);
         this.status = false;
         this.amountOutstanding = BigDecimal.ZERO;
         this.paid = true;
