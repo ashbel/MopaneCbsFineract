@@ -18,6 +18,8 @@
  */
 package org.apache.fineract.portfolio.calendar.service;
 
+import java.time.format.DateTimeFormatter;
+import java.time.LocalDate;
 import java.text.DateFormat;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
@@ -49,9 +51,6 @@ import org.apache.fineract.portfolio.calendar.domain.CalendarFrequencyType;
 import org.apache.fineract.portfolio.calendar.domain.CalendarWeekDaysType;
 import org.apache.fineract.portfolio.common.domain.NthDayType;
 import org.apache.fineract.portfolio.common.domain.PeriodFrequencyType;
-import org.joda.time.LocalDate;
-import org.joda.time.format.DateTimeFormat;
-import org.joda.time.format.DateTimeFormatter;
 
 import com.google.gson.JsonElement;
 
@@ -69,23 +68,13 @@ public class CalendarUtils {
         return nextDate;
     }
 
-    /**
-     * {@link #getNextRecurringDate(String, LocalDate, LocalDate)} for callers moved to java.time. Remove once this
-     * class is on java.time.
-     */
-    public static java.time.LocalDate getNextRecurringDate(final String recurringRule, final java.time.LocalDate seedDate,
-            final java.time.LocalDate startDate) {
-        return DateUtils.toJavaLocalDate(
-                getNextRecurringDate(recurringRule, DateUtils.toJodaLocalDate(seedDate), DateUtils.toJodaLocalDate(startDate)));
-    }
-
     public static LocalDate adjustDate(final LocalDate date, final LocalDate seedDate, final PeriodFrequencyType frequencyType) {
         LocalDate adjustedVal = date;
         if (frequencyType.isMonthly() && seedDate.getDayOfMonth() > 28) {
-            switch (date.getMonthOfYear()) {
+            switch (date.getMonthValue()) {
                 case 2:
-                    if (date.year().isLeap()) {
-                        adjustedVal = date.dayOfMonth().setCopy(29);
+                    if (date.isLeapYear()) {
+                        adjustedVal = date.withDayOfMonth(29);
                     }
                 break;
                 case 4:
@@ -93,9 +82,9 @@ public class CalendarUtils {
                 case 9:
                 case 11:
                     if (seedDate.getDayOfMonth() > 30) {
-                        adjustedVal = date.dayOfMonth().setCopy(30);
+                        adjustedVal = date.withDayOfMonth(30);
                     } else {
-                        adjustedVal = date.dayOfMonth().setCopy(seedDate.getDayOfMonth());
+                        adjustedVal = date.withDayOfMonth(seedDate.getDayOfMonth());
                     }
                 break;
                 case 1:
@@ -105,7 +94,7 @@ public class CalendarUtils {
                 case 8:
                 case 10:
                 case 12:
-                    adjustedVal = date.dayOfMonth().setCopy(seedDate.getDayOfMonth());
+                    adjustedVal = date.withDayOfMonth(seedDate.getDayOfMonth());
                 break;
             }
         }
@@ -113,17 +102,17 @@ public class CalendarUtils {
     }
 
     private static LocalDate getNextRecurringDate(final Recur recur, final LocalDate seedDate, final LocalDate startDate) {
-        final DateTime periodStart = new DateTime(startDate.toDate());
+        final DateTime periodStart = new DateTime(DateUtils.toDateAtStartOfDay(startDate));
         final Date seed = convertToiCal4JCompatibleDate(seedDate);
         final Date nextRecDate = recur.getNextDate(seed, periodStart);
-        return nextRecDate == null ? null : new LocalDate(nextRecDate);
+        return nextRecDate == null ? null : DateUtils.toJavaLocalDate(nextRecDate);
     }
 
     private static Date convertToiCal4JCompatibleDate(final LocalDate inputDate) {
         // Date format in iCal4J is hard coded
         Date formattedDate = null;
         final DateFormat df = new SimpleDateFormat("yyyy-MM-dd");
-        final String seedDateStr = df.format(inputDate.toDateTimeAtStartOfDay().toDate());
+        final String seedDateStr = df.format(DateUtils.toDateAtStartOfDay(inputDate));
         try {
             formattedDate = new Date(seedDateStr, "yyyy-MM-dd");
         } catch (final ParseException e) {
@@ -134,15 +123,15 @@ public class CalendarUtils {
 
     public static Collection<LocalDate> getRecurringDates(final String recurringRule, final LocalDate seedDate, final LocalDate endDate) {
 
-        final LocalDate periodStartDate = DateUtils.getLocalDateOfTenant();
-        final LocalDate periodEndDate = (endDate == null) ? DateUtils.getLocalDateOfTenant().plusYears(5) : endDate;
+        final LocalDate periodStartDate = DateUtils.getJavaLocalDateOfTenant();
+        final LocalDate periodEndDate = (endDate == null) ? DateUtils.getJavaLocalDateOfTenant().plusYears(5) : endDate;
         return getRecurringDates(recurringRule, seedDate, periodStartDate, periodEndDate);
     }
 
     public static Collection<LocalDate> getRecurringDatesFrom(final String recurringRule, final LocalDate seedDate,
             final LocalDate startDate) {
-        final LocalDate periodStartDate = (startDate == null) ? DateUtils.getLocalDateOfTenant() : startDate;
-        final LocalDate periodEndDate = DateUtils.getLocalDateOfTenant().plusYears(5);
+        final LocalDate periodStartDate = (startDate == null) ? DateUtils.getJavaLocalDateOfTenant() : startDate;
+        final LocalDate periodEndDate = DateUtils.getJavaLocalDateOfTenant().plusYears(5);
         return getRecurringDates(recurringRule, seedDate, periodStartDate, periodEndDate);
     }
 
@@ -168,8 +157,8 @@ public class CalendarUtils {
             final LocalDate periodEndDate, final int maxCount, boolean isSkippMeetingOnFirstDay, final Integer numberOfDays) {
         if (recur == null) { return null; }
         final Date seed = convertToiCal4JCompatibleDate(seedDate);
-        final DateTime periodStart = new DateTime(periodStartDate.toDate());
-        final DateTime periodEnd = new DateTime(periodEndDate.toDate());
+        final DateTime periodStart = new DateTime(DateUtils.toDateAtStartOfDay(periodStartDate));
+        final DateTime periodEnd = new DateTime(DateUtils.toDateAtStartOfDay(periodEndDate));
 
         final Value value = new Value(Value.DATE.getValue());
         final DateList recurringDates = recur.getDates(seed, periodStart, periodEnd, value, maxCount);
@@ -185,7 +174,7 @@ public class CalendarUtils {
         for (@SuppressWarnings("rawtypes")
         final Iterator iterator = dates.iterator(); iterator.hasNext();) {
             final Date date = (Date) iterator.next();
-            recurringDates.add(adjustDate(new LocalDate(date), seedDate, frequencyType));
+            recurringDates.add(adjustDate(DateUtils.toJavaLocalDate(date), seedDate, frequencyType));
         }
 
         if (isSkippMeetingOnFirstDay) { return skipMeetingOnFirstdayOfMonth(recurringDates, numberOfDays); }
@@ -321,9 +310,9 @@ public class CalendarUtils {
             }
         } else if (recur.getFrequency().equals(Recur.YEARLY)) {
             if (recur.getInterval() == 1) {
-                humanReadable = "Annually on " + startDate.toString("MMM") + " " + startDate.getDayOfMonth();
+                humanReadable = "Annually on " + startDate.format(DateTimeFormatter.ofPattern("MMM")) + " " + startDate.getDayOfMonth();
             } else {
-                humanReadable = "Every " + recur.getInterval() + " years on " + startDate.toString("MMM") + " " + startDate.getDayOfMonth();
+                humanReadable = "Every " + recur.getInterval() + " years on " + startDate.format(DateTimeFormatter.ofPattern("MMM")) + " " + startDate.getDayOfMonth();
             }
         }
 
@@ -335,11 +324,9 @@ public class CalendarUtils {
         }
 
         final Date endDate = recur.getUntil();
-        final LocalDate date = new LocalDate(endDate);
-        final DateTimeFormatter fmt = DateTimeFormat.forPattern("dd MMMM YY");
-        final String formattedDate = date.toString(fmt);
         if (endDate != null) {
-            humanReadable += ", until " + formattedDate;
+            // two-digit year, as Joda's "YY" (year of era) wrote it
+            humanReadable += ", until " + DateUtils.toJavaLocalDate(endDate).format(DateTimeFormatter.ofPattern("dd MMMM yy"));
         }
 
         return humanReadable;
@@ -567,12 +554,10 @@ public class CalendarUtils {
         LocalDate newRepaymentDate = getNextRecurringDate(recur, seedDate, tmpDate);
         final LocalDate nextRepaymentDate = getNextRecurringDate(recur, seedDate, newRepaymentDate);
 
-        newRepaymentDate = DateUtils.toJodaLocalDate(WorkingDaysUtil.getOffSetDateIfNonWorkingDay(
-                DateUtils.toJavaLocalDate(newRepaymentDate), DateUtils.toJavaLocalDate(nextRepaymentDate), workingDays));
+        newRepaymentDate = WorkingDaysUtil.getOffSetDateIfNonWorkingDay(newRepaymentDate, nextRepaymentDate, workingDays);
         if (isSkipRepaymentOnFirstDayOfMonth) {
             LocalDate newRepaymentDateTemp = adjustRecurringDate(newRepaymentDate, numberOfDays);
-            return DateUtils.toJodaLocalDate(WorkingDaysUtil.getOffSetDateIfNonWorkingDay(
-                    DateUtils.toJavaLocalDate(newRepaymentDateTemp), DateUtils.toJavaLocalDate(nextRepaymentDate), workingDays));
+            return WorkingDaysUtil.getOffSetDateIfNonWorkingDay(newRepaymentDateTemp, nextRepaymentDate, workingDays);
         }
 
         return newRepaymentDate;
@@ -646,7 +631,7 @@ public class CalendarUtils {
 
     public static LocalDate getRecentEligibleMeetingDate(final String recurringRule, final LocalDate seedDate,
             final boolean isSkipMeetingOnFirstDay, final Integer numberOfDays) {
-        LocalDate currentDate = DateUtils.getLocalDateOfTenant();
+        LocalDate currentDate = DateUtils.getJavaLocalDateOfTenant();
         final Recur recur = CalendarUtils.getICalRecur(recurringRule);
         if (recur == null) { return null; }
 
@@ -775,15 +760,13 @@ public class CalendarUtils {
 
         LocalDate nextRepaymentDate = null;
         if (applyWorkingDays) {
-            if (WorkingDaysUtil.isNonWorkingDay(workingDays, DateUtils.toJavaLocalDate(newRepaymentDate))
-                    && WorkingDaysUtil.getRepaymentRescheduleType(workingDays,
-                            DateUtils.toJavaLocalDate(newRepaymentDate)).isMoveToNextRepaymentDay()) {
+            if (WorkingDaysUtil.isNonWorkingDay(workingDays, newRepaymentDate)
+                    && WorkingDaysUtil.getRepaymentRescheduleType(workingDays, newRepaymentDate).isMoveToNextRepaymentDay()) {
                 newRepaymentDate = getNextRepaymentMeetingDate(recurringRule, seedDate, newRepaymentDate.plusDays(1),
                         loanRepaymentInterval, frequency, workingDays, isSkipRepaymentOnFirstDayOfMonth, numberOfDays, isCalledFirstTime,
                         applyWorkingDays);
             } else {
-                newRepaymentDate = DateUtils.toJodaLocalDate(WorkingDaysUtil.getOffSetDateIfNonWorkingDay(
-                        DateUtils.toJavaLocalDate(newRepaymentDate), DateUtils.toJavaLocalDate(nextRepaymentDate), workingDays));
+                newRepaymentDate = WorkingDaysUtil.getOffSetDateIfNonWorkingDay(newRepaymentDate, nextRepaymentDate, workingDays);
             }
         }
         
@@ -796,16 +779,14 @@ public class CalendarUtils {
         if (isSkipRepaymentOnFirstDayOfMonth) {
             final LocalDate newRepaymentDateTemp = adjustRecurringDate(newRepaymentDate, numberOfDays);
             if (applyWorkingDays) {
-                if (WorkingDaysUtil.isNonWorkingDay(workingDays, DateUtils.toJavaLocalDate(newRepaymentDateTemp))
-                        && WorkingDaysUtil.getRepaymentRescheduleType(workingDays,
-                                DateUtils.toJavaLocalDate(newRepaymentDateTemp)).isMoveToNextRepaymentDay()) {
+                if (WorkingDaysUtil.isNonWorkingDay(workingDays, newRepaymentDateTemp)
+                        && WorkingDaysUtil.getRepaymentRescheduleType(workingDays, newRepaymentDateTemp).isMoveToNextRepaymentDay()) {
                     newRepaymentDate = getNextRepaymentMeetingDate(recurringRule, seedDate, newRepaymentDate.plusDays(1),
                             loanRepaymentInterval, frequency, workingDays, isSkipRepaymentOnFirstDayOfMonth, numberOfDays,
                             isCalledFirstTime, applyWorkingDays);
                 } else {
-                    newRepaymentDate = DateUtils.toJodaLocalDate(WorkingDaysUtil.getOffSetDateIfNonWorkingDay(
-                            DateUtils.toJavaLocalDate(newRepaymentDateTemp), DateUtils.toJavaLocalDate(nextRepaymentDate),
-                            workingDays));
+                    newRepaymentDate = WorkingDaysUtil.getOffSetDateIfNonWorkingDay(newRepaymentDateTemp, nextRepaymentDate,
+                            workingDays);
                 }
             }
         }

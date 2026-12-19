@@ -365,7 +365,7 @@ public class DepositApplicationProcessWritePlatformServiceJpaRepositoryImpl impl
             final Integer repeatsOnDay = calendarStartDate.getDayOfWeek();
             final String title = "recurring_savings_" + account.getId();
             
-            final Calendar calendar = Calendar.createRepeatingCalendar(title, calendarStartDate, CalendarType.COLLECTION.getValue(),
+            final Calendar calendar = Calendar.createRepeatingCalendar(title, DateUtils.toJavaLocalDate(calendarStartDate), CalendarType.COLLECTION.getValue(),
                     CalendarFrequencyType.from(periodFrequencyType), frequency, repeatsOnDay, null);
             calendarInstance = CalendarInstance.from(calendar, account.getId(), CalendarEntityType.SAVINGS.getValue());
         }
@@ -515,7 +515,7 @@ public class DepositApplicationProcessWritePlatformServiceJpaRepositoryImpl impl
                 CalendarInstance calendarInstance = this.calendarInstanceRepository.findByEntityIdAndEntityTypeIdAndCalendarTypeId(
                         accountId, CalendarEntityType.SAVINGS.getValue(), CalendarType.COLLECTION.getValue());
                 Calendar calendar = calendarInstance.getCalendar();
-                calendar.updateRepeatingCalendar(calendarStartDate, CalendarFrequencyType.from(periodFrequencyType), frequency,
+                calendar.updateRepeatingCalendar(DateUtils.toJavaLocalDate(calendarStartDate), CalendarFrequencyType.from(periodFrequencyType), frequency,
                         repeatsOnDay, null);
                 this.calendarInstanceRepository.save(calendarInstance);
             }

@@ -19,7 +19,6 @@
 package org.apache.fineract.infrastructure.bulkimport.importhandler.center;
 
 import java.time.LocalDate;
-import org.apache.fineract.infrastructure.core.service.DateUtils;
 import com.google.common.reflect.TypeToken;
 import com.google.gson.GsonBuilder;
 import org.apache.fineract.commands.domain.CommandWrapper;
@@ -101,10 +100,10 @@ public class CenterImportHandler implements ImportHandler {
             return null;
         else {
             if(repeatsOnDay==null)
-                return CalendarData.importInstanceNoRepeatsOnDay(DateUtils.toJodaLocalDate(meetingStartDate), isRepeating, // Joda boundary: calendars still on Joda-Time
+                return CalendarData.importInstanceNoRepeatsOnDay(meetingStartDate, isRepeating,
                         frequencyEnum, interval, row.getRowNum(),locale,dateFormat);
             else
-                return CalendarData.importInstanceWithRepeatsOnDay(DateUtils.toJodaLocalDate(meetingStartDate), isRepeating, // Joda boundary: calendars still on Joda-Time
+                return CalendarData.importInstanceWithRepeatsOnDay(meetingStartDate, isRepeating,
                         frequencyEnum, interval, repeatsOnDayEnum, row.getRowNum(),locale,dateFormat);
         }
     }

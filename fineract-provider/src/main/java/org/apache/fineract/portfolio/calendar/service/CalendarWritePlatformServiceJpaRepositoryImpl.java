@@ -18,6 +18,8 @@
  */
 package org.apache.fineract.portfolio.calendar.service;
 
+import org.apache.fineract.infrastructure.core.service.UserDateFormat;
+import java.time.LocalDate;
 import org.apache.fineract.infrastructure.core.service.DateUtils;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -53,9 +55,6 @@ import org.apache.fineract.portfolio.loanaccount.domain.Loan;
 import org.apache.fineract.portfolio.loanaccount.domain.LoanRepositoryWrapper;
 import org.apache.fineract.portfolio.loanaccount.domain.LoanStatus;
 import org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformService;
-import org.joda.time.LocalDate;
-import org.joda.time.format.DateTimeFormat;
-import org.joda.time.format.DateTimeFormatter;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
@@ -101,17 +100,17 @@ public class CalendarWritePlatformServiceJpaRepositoryImpl implements CalendarWr
         Group centerOrGroup = null;
         if (command.getGroupId() != null) {
             centerOrGroup = this.groupRepository.findOneWithNotFoundDetection(command.getGroupId());
-            entityActivationDate = DateUtils.toJodaLocalDate(centerOrGroup.getActivationLocalDate());
+            entityActivationDate = centerOrGroup.getActivationLocalDate();
             entityType = centerOrGroup.isCenter() ? CalendarEntityType.CENTERS : CalendarEntityType.GROUPS;
             entityId = command.getGroupId();
         } else if (command.getLoanId() != null) {
             final Loan loan = this.loanRepositoryWrapper.findOneWithNotFoundDetection(command.getLoanId(), true);
-            entityActivationDate = (loan.getApprovedOnDate() == null) ? loan.getSubmittedOnDate() : loan.getApprovedOnDate();
+            entityActivationDate = DateUtils.toJavaLocalDate((loan.getApprovedOnDate() == null) ? loan.getSubmittedOnDate() : loan.getApprovedOnDate());
             entityType = CalendarEntityType.LOANS;
             entityId = command.getLoanId();
         } else if (command.getClientId() != null) {
             final Client client = this.clientRepository.findOneWithNotFoundDetection(command.getClientId());
-            entityActivationDate = DateUtils.toJodaLocalDate(client.getActivationLocalDate());
+            entityActivationDate = client.getActivationLocalDate();
             entityType = CalendarEntityType.CLIENTS;
             entityId = command.getClientId();
         }
@@ -122,9 +121,8 @@ public class CalendarWritePlatformServiceJpaRepositoryImpl implements CalendarWr
         final List<ApiParameterError> dataValidationErrors = new ArrayList<>();
         final DataValidatorBuilder baseDataValidator = new DataValidatorBuilder(dataValidationErrors).resource("calendar");
         if (entityActivationDate == null || newCalendar.getStartDateLocalDate().isBefore(entityActivationDate)) {
-            final DateTimeFormatter formatter = DateTimeFormat.forPattern(command.dateFormat()).withLocale(command.extractLocale());
             String dateAsString = "";
-            if (entityActivationDate != null) dateAsString = formatter.print(entityActivationDate);
+            if (entityActivationDate != null) dateAsString = UserDateFormat.of(command.dateFormat(), command.extractLocale()).format(entityActivationDate);
 
             final String errorMessage = "cannot.be.before." + entityType.name().toLowerCase() + ".activation.date";
             baseDataValidator.reset().parameter(CALENDAR_SUPPORTED_PARAMETERS.START_DATE.getValue()).value(dateAsString)
@@ -271,8 +269,8 @@ public class CalendarWritePlatformServiceJpaRepositoryImpl implements CalendarWr
         
         if (reschedulebasedOnMeetingDates != null && reschedulebasedOnMeetingDates) {
             
-            newMeetingDate = command.localDateValueOfParameterNamed(CALENDAR_SUPPORTED_PARAMETERS.NEW_MEETING_DATE.getValue());
-            presentMeetingDate = command.localDateValueOfParameterNamed(CALENDAR_SUPPORTED_PARAMETERS.PRESENT_MEETING_DATE.getValue());
+            newMeetingDate = command.javaLocalDateValueOfParameterNamed(CALENDAR_SUPPORTED_PARAMETERS.NEW_MEETING_DATE.getValue());
+            presentMeetingDate = command.javaLocalDateValueOfParameterNamed(CALENDAR_SUPPORTED_PARAMETERS.PRESENT_MEETING_DATE.getValue());
 
             /*
              * New meeting date proposed will become the new start date for the
@@ -289,10 +287,10 @@ public class CalendarWritePlatformServiceJpaRepositoryImpl implements CalendarWr
             // update calendar history table only if there is a change in
             // calendar start date.
             if (reschedulebasedOnMeetingDates == null){
-            presentMeetingDate = command.localDateValueOfParameterNamed(CALENDAR_SUPPORTED_PARAMETERS.START_DATE.getValue());
+            presentMeetingDate = command.javaLocalDateValueOfParameterNamed(CALENDAR_SUPPORTED_PARAMETERS.START_DATE.getValue());
             }
             if (null != newMeetingDate) {
-                final Date endDate = presentMeetingDate.minusDays(1).toDate();
+                final Date endDate = DateUtils.toDateAtStartOfDay(presentMeetingDate.minusDays(1));
                 calendarHistory.updateEndDate(endDate);
             }
             this.calendarHistoryRepository.save(calendarHistory);
@@ -310,7 +308,7 @@ public class CalendarWritePlatformServiceJpaRepositoryImpl implements CalendarWr
                 if (!CollectionUtils.isEmpty(loanCalendarInstances)) {
                     // update all loans associated with modifying calendar
                     this.loanWritePlatformService.applyMeetingDateChanges(calendarForUpdate, loanCalendarInstances,
-                            reschedulebasedOnMeetingDates, presentMeetingDate, newMeetingDate);
+                            reschedulebasedOnMeetingDates, DateUtils.toJodaLocalDate(presentMeetingDate), DateUtils.toJodaLocalDate(newMeetingDate)); // Joda boundary: loans still on Joda-Time
 
                 }
             }

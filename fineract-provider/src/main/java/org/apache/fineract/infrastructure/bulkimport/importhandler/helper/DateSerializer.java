@@ -24,6 +24,7 @@ import com.google.gson.JsonPrimitive;
 import com.google.gson.JsonSerializationContext;
 import com.google.gson.JsonSerializer;
 import org.apache.fineract.infrastructure.core.api.JavaTimeInstantAdapter;
+import org.apache.fineract.infrastructure.core.api.JavaTimeLocalTimeAdapter;
 import org.apache.fineract.infrastructure.core.api.JavaTimeMonthDayAdapter;
 import org.joda.time.LocalDate;
 
@@ -41,6 +42,7 @@ public class DateSerializer implements JsonSerializer<LocalDate> {
         gsonBuilder.registerTypeAdapter(LocalDate.class, new DateSerializer(dateFormat));
         gsonBuilder.registerTypeAdapter(java.time.LocalDate.class, new JavaTimeDateSerializer(dateFormat));
         gsonBuilder.registerTypeAdapter(java.time.Instant.class, new JavaTimeInstantAdapter());
+        gsonBuilder.registerTypeAdapter(java.time.LocalTime.class, new JavaTimeLocalTimeAdapter());
         gsonBuilder.registerTypeAdapter(java.time.MonthDay.class, new JavaTimeMonthDayAdapter());
         return gsonBuilder;
     }

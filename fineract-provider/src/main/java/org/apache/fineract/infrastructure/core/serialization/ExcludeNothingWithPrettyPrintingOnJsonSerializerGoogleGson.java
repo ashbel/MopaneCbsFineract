@@ -20,6 +20,7 @@ package org.apache.fineract.infrastructure.core.serialization;
 
 import org.apache.fineract.infrastructure.core.api.JavaTimeLocalDateAdapter;
 import org.apache.fineract.infrastructure.core.api.JavaTimeInstantAdapter;
+import org.apache.fineract.infrastructure.core.api.JavaTimeLocalTimeAdapter;
 import org.apache.fineract.infrastructure.core.api.JavaTimeMonthDayAdapter;
 import org.apache.fineract.infrastructure.core.api.JodaDateTimeAdapter;
 import org.apache.fineract.infrastructure.core.api.JodaLocalDateAdapter;
@@ -55,6 +56,7 @@ public final class ExcludeNothingWithPrettyPrintingOnJsonSerializerGoogleGson {
         builder.registerTypeAdapter(java.time.LocalDate.class, new JavaTimeLocalDateAdapter());
         builder.registerTypeAdapter(java.time.MonthDay.class, new JavaTimeMonthDayAdapter());
         builder.registerTypeAdapter(java.time.Instant.class, new JavaTimeInstantAdapter());
+        builder.registerTypeAdapter(java.time.LocalTime.class, new JavaTimeLocalTimeAdapter());
         builder.setPrettyPrinting();
 
         this.gson = builder.create();

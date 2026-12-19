@@ -256,8 +256,8 @@ public class LoanUtilService {
                         numberOfDays = configurationDomainService.retreivePeroidInNumberOfDaysForSkipMeetingDate().intValue();
                         isSkipRepaymentOnFirstMonth = isLoanRepaymentsSyncWithMeeting(loan.group(), calendar);
                     }
-                    calculatedRepaymentsStartingFromDate = CalendarUtils.getFirstRepaymentMeetingDate(calendar, actualDisbursementDate,
-                            repayEvery, frequency, isSkipRepaymentOnFirstMonth, numberOfDays);
+                    calculatedRepaymentsStartingFromDate = DateUtils.toJodaLocalDate(CalendarUtils.getFirstRepaymentMeetingDate(calendar, DateUtils.toJavaLocalDate(actualDisbursementDate),
+                            repayEvery, frequency, isSkipRepaymentOnFirstMonth, numberOfDays));
                 }
             }
         }
@@ -284,8 +284,8 @@ public class LoanUtilService {
                     numberOfDays = configurationDomainService.retreivePeroidInNumberOfDaysForSkipMeetingDate().intValue();
                     isSkipRepaymentOnFirstMonth = isLoanRepaymentsSyncWithMeeting(loan.group(), historyList.get(0).getCalendar());
                 }
-                calculatedRepaymentsStartingFromDate = CalendarUtils.getNextRepaymentMeetingDate(historyList.get(0).getRecurrence(), historyList.get(0).getStartDateLocalDate(), 
-                        actualDisbursementDate, repayEvery, frequency, workingDays, isSkipRepaymentOnFirstMonth, numberOfDays);
+                calculatedRepaymentsStartingFromDate = DateUtils.toJodaLocalDate(CalendarUtils.getNextRepaymentMeetingDate(historyList.get(0).getRecurrence(), historyList.get(0).getStartDateLocalDate(), 
+                        DateUtils.toJavaLocalDate(actualDisbursementDate), repayEvery, frequency, workingDays, isSkipRepaymentOnFirstMonth, numberOfDays));
             }
          }
         return calculatedRepaymentsStartingFromDate;

@@ -366,7 +366,7 @@ public class LoanApplicationWritePlatformServiceJpaRepositoryImpl implements Loa
                     final Integer repeatsOnDay = loanApplicationTerms.getWeekDayType().getValue();
                     final Integer repeatsOnNthDayOfMonth = loanApplicationTerms.getNthDay();
                     final Integer calendarEntityType = CalendarEntityType.LOANS.getValue();
-                    final Calendar loanCalendar = Calendar.createRepeatingCalendar(title, calendarStartDate,
+                    final Calendar loanCalendar = Calendar.createRepeatingCalendar(title, DateUtils.toJavaLocalDate(calendarStartDate),
                             CalendarType.COLLECTION.getValue(), calendarFrequencyType, frequency, repeatsOnDay, repeatsOnNthDayOfMonth);
                     this.calendarRepository.save(loanCalendar);
                     final CalendarInstance calendarInstance = CalendarInstance.from(loanCalendar, newLoanApplication.getId(),
@@ -529,7 +529,7 @@ public class LoanApplicationWritePlatformServiceJpaRepositoryImpl implements Loa
             break;
         }
          
-        final Calendar calendar = Calendar.createRepeatingCalendar(title, calendarStartDate, CalendarType.COLLECTION.getValue(),
+        final Calendar calendar = Calendar.createRepeatingCalendar(title, DateUtils.toJavaLocalDate(calendarStartDate), CalendarType.COLLECTION.getValue(),
                 calendarFrequencyType, frequency, updatedRepeatsOnDay, recalculationFrequencyNthDay);
         final CalendarInstance calendarInstance = CalendarInstance.from(calendar, loan.loanInterestRecalculationDetails().getId(),
                 calendarEntityType.getValue());
@@ -878,7 +878,7 @@ public class LoanApplicationWritePlatformServiceJpaRepositoryImpl implements Loa
                                 final Integer interval = command.integerValueOfParameterNamed("repaymentEvery");
                                 LocalDate startDate = command.localDateValueOfParameterNamed("repaymentsStartingFromDate");
                                 if (startDate == null) startDate = command.localDateValueOfParameterNamed("expectedDisbursementDate");
-                                final Calendar newCalendar = Calendar.createRepeatingCalendar(title, startDate, typeId,
+                                final Calendar newCalendar = Calendar.createRepeatingCalendar(title, DateUtils.toJavaLocalDate(startDate), typeId,
                                         repaymentFrequencyType, interval, (Integer) changes.get("repaymentFrequencyDayOfWeekType"),
                                         (Integer) changes.get("repaymentFrequencyNthDayType"));
                                 if (ciList != null && !ciList.isEmpty()) {

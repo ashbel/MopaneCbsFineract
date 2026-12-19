@@ -304,9 +304,9 @@ public class CenterReadPlatformServiceImpl implements CenterReadPlatformService 
             Integer monthOnDay = CalendarUtils.getMonthOnDay(recurrence);
 
             CalendarData calendarData = CalendarData.instance(calendarId, calendarInstanceId, entityId, entityType, title, description,
-                    location, DateUtils.toJodaLocalDate(startDate), DateUtils.toJodaLocalDate(endDate), null, null, false, recurrence, // Joda boundary: calendars still on Joda-Time
+                    location, startDate, endDate, null, null, false, recurrence,
                     null, null, null, null, null, null, null, null, null, null, null, null, null, null,
-                    JdbcSupport.getLocalTime(rs, "meetingTime"), // Joda boundary: calendars
+                    JdbcSupport.getJavaLocalTime(rs, "meetingTime"),
                     monthOnDay);
 
             return CenterData.instance(id, accountNo, name, externalId, status, activationDate, officeId, null, staffId, staffName,
@@ -589,7 +589,7 @@ public class CenterReadPlatformServiceImpl implements CenterReadPlatformService 
             numberOfDays = this.configurationDomainService.retreivePeroidInNumberOfDaysForSkipMeetingDate().intValue();
         }
         for (CenterData centerData : centerDataArray) {
-            if (centerData.getCollectionMeetingCalendar().isValidRecurringDate(DateUtils.toJodaLocalDate(localDate), isSkipRepaymentOnFirstMonthEnabled, numberOfDays)) { // Joda boundary: calendars still on Joda-Time
+            if (centerData.getCollectionMeetingCalendar().isValidRecurringDate(localDate, isSkipRepaymentOnFirstMonthEnabled, numberOfDays)) {
                 if (staffCenterDataArray.size() <= 0) {
                     Collection<CenterData> meetingFallCenter = new ArrayList<>();
                     meetingFallCenter.add(centerData);
