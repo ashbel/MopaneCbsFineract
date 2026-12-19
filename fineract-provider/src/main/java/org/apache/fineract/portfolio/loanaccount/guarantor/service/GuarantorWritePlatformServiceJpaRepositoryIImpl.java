@@ -121,7 +121,7 @@ public class GuarantorWritePlatformServiceJpaRepositoryIImpl implements Guaranto
                 guarantorFundingDetails.add(fundingDetails);
                 if (loan.isDisbursed() || loan.isApproved()
                         && (loan.getGuaranteeAmount() != null || loan.loanProduct().isHoldGuaranteeFundsEnabled())) {
-                    this.guarantorDomainService.assignGuarantor(fundingDetails, DateUtils.getLocalDateOfTenant());
+                    this.guarantorDomainService.assignGuarantor(fundingDetails, DateUtils.getJavaLocalDateOfTenant());
                     loan.updateGuaranteeAmount(fundingDetails.getAmount());
                 }
             }
@@ -182,7 +182,7 @@ public class GuarantorWritePlatformServiceJpaRepositoryIImpl implements Guaranto
     }
 
     private void validateGuarantorSavingsAccountActivationDateWithLoanSubmittedOnDate(final Loan loan, final SavingsAccount savingsAccount) {
-        if (loan.getSubmittedOnDate().isBefore(DateUtils.toJodaLocalDate(savingsAccount.getActivationLocalDate()))) { throw new GeneralPlatformDomainRuleException(
+        if (loan.getSubmittedOnDate().isBefore(savingsAccount.getActivationLocalDate())) { throw new GeneralPlatformDomainRuleException(
                 "error.msg.guarantor.saving.account.activation.date.is.on.or.before.loan.submitted.on.date",
                 "Guarantor saving account activation date [" + savingsAccount.getActivationLocalDate()
                         + "] is on or before the loan submitted on date [" + loan.getSubmittedOnDate() + "]",
@@ -297,7 +297,7 @@ public class GuarantorWritePlatformServiceJpaRepositoryIImpl implements Guaranto
         GuarantorFundStatusType fundStatusType = GuarantorFundStatusType.DELETED;
         if (guarantorForDelete.getLoan().isDisbursed() || guarantorForDelete.getLoan().isApproved()) {
             fundStatusType = GuarantorFundStatusType.WITHDRAWN;
-            this.guarantorDomainService.releaseGuarantor(guarantorFundingDetails, DateUtils.getLocalDateOfTenant());
+            this.guarantorDomainService.releaseGuarantor(guarantorFundingDetails, DateUtils.getJavaLocalDateOfTenant());
         }
         guarantorForDelete.updateStatus(guarantorFundingDetails, fundStatusType);
     }

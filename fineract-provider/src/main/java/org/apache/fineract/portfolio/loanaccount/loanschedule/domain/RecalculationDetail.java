@@ -19,7 +19,7 @@
 package org.apache.fineract.portfolio.loanaccount.loanschedule.domain;
 
 import org.apache.fineract.portfolio.loanaccount.domain.LoanTransaction;
-import org.joda.time.LocalDate;
+import java.time.LocalDate;
 
 public class RecalculationDetail {
 

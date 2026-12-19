@@ -18,6 +18,7 @@
  */
 package org.apache.fineract.portfolio.loanaccount.loanschedule.domain;
 
+import java.time.temporal.ChronoUnit;
 import java.math.BigDecimal;
 import java.math.MathContext;
 import java.util.Date;
@@ -54,13 +55,7 @@ import org.apache.fineract.portfolio.loanproduct.domain.LoanPreClosureInterestCa
 import org.apache.fineract.portfolio.loanproduct.domain.LoanProductRelatedDetail;
 import org.apache.fineract.portfolio.loanproduct.domain.LoanRescheduleStrategyMethod;
 import org.apache.fineract.portfolio.loanproduct.domain.RecalculationFrequencyType;
-import org.joda.time.Days;
-import org.joda.time.LocalDate;
-import org.joda.time.Months;
-import org.joda.time.Period;
-import org.joda.time.PeriodType;
-import org.joda.time.Weeks;
-import org.joda.time.Years;
+import java.time.LocalDate;
 
 public final class LoanApplicationTerms {
 
@@ -797,7 +792,7 @@ public final class LoanApplicationTerms {
                     loanStartDate = getInterestChargedFromLocalDate();
                 }
 
-                final int periodsInLoanTermInteger = Days.daysBetween(loanStartDate, this.loanEndDate).getDays();
+                final int periodsInLoanTermInteger = (int) ChronoUnit.DAYS.between(loanStartDate, this.loanEndDate);
                 periodsInLoanTerm = BigDecimal.valueOf(periodsInLoanTermInteger);
             break;
             case INVALID:
@@ -820,64 +815,64 @@ public final class LoanApplicationTerms {
         BigDecimal numberOfPeriods = BigDecimal.ZERO;
         switch (this.repaymentPeriodFrequencyType) {
             case DAYS:
-                int numOfDays = Days.daysBetween(startDate, endDate).getDays();
+                int numOfDays = (int) ChronoUnit.DAYS.between(startDate, endDate);
                 numberOfPeriods = BigDecimal.valueOf((double) numOfDays);
             break;
             case WEEKS:
-                int numberOfWeeks = Weeks.weeksBetween(startDate, endDate).getWeeks();
-                int daysLeftAfterWeeks = Days.daysBetween(startDate.plusWeeks(numberOfWeeks), endDate).getDays();
+                int numberOfWeeks = (int) ChronoUnit.WEEKS.between(startDate, endDate);
+                int daysLeftAfterWeeks = (int) ChronoUnit.DAYS.between(startDate.plusWeeks(numberOfWeeks), endDate);
                 numberOfPeriods = numberOfPeriods.add(BigDecimal.valueOf(numberOfWeeks)).add(
                         BigDecimal.valueOf((double) daysLeftAfterWeeks / 7));
             break;
             case MONTHS:
-                int numberOfMonths = Months.monthsBetween(startDate, endDate).getMonths();
+                int numberOfMonths = DateUtils.monthsBetween(startDate, endDate);
                 LocalDate startDateAfterConsideringMonths = null;
                 LocalDate endDateAfterConsideringMonths = null;
                 int diffDays = 0;
                 if (this.loanCalendar == null) {
                     startDateAfterConsideringMonths = startDate.plusMonths(numberOfMonths);
-                    startDateAfterConsideringMonths = DateUtils.toJodaLocalDate(CalendarUtils.adjustDate(DateUtils.toJavaLocalDate(startDateAfterConsideringMonths), DateUtils.toJavaLocalDate(getSeedDate()),
-                            this.repaymentPeriodFrequencyType));
+                    startDateAfterConsideringMonths = CalendarUtils.adjustDate(startDateAfterConsideringMonths, getSeedDate(),
+                            this.repaymentPeriodFrequencyType);
                     endDateAfterConsideringMonths = startDate.plusMonths(numberOfMonths + 1);
-                    endDateAfterConsideringMonths = DateUtils.toJodaLocalDate(CalendarUtils.adjustDate(DateUtils.toJavaLocalDate(endDateAfterConsideringMonths), DateUtils.toJavaLocalDate(getSeedDate()),
-                            this.repaymentPeriodFrequencyType));
+                    endDateAfterConsideringMonths = CalendarUtils.adjustDate(endDateAfterConsideringMonths, getSeedDate(),
+                            this.repaymentPeriodFrequencyType);
                 } else {
                     LocalDate expectedStartDate = startDate;
                     if (!CalendarUtils.isValidRedurringDate(loanCalendar.getRecurrence(),
-                            loanCalendar.getStartDateLocalDate().minusMonths(getRepaymentEvery()), DateUtils.toJavaLocalDate(startDate))) {
-                        expectedStartDate = DateUtils.toJodaLocalDate(CalendarUtils.getNewRepaymentMeetingDate(loanCalendar.getRecurrence(),
-                                DateUtils.toJavaLocalDate(startDate.minusMonths(getRepaymentEvery())), DateUtils.toJavaLocalDate(startDate.minusMonths(getRepaymentEvery())),
+                            loanCalendar.getStartDateLocalDate().minusMonths(getRepaymentEvery()), startDate)) {
+                        expectedStartDate = CalendarUtils.getNewRepaymentMeetingDate(loanCalendar.getRecurrence(),
+                                startDate.minusMonths(getRepaymentEvery()), startDate.minusMonths(getRepaymentEvery()),
                                 getRepaymentEvery(),
                                 CalendarUtils.getMeetingFrequencyFromPeriodFrequencyType(getLoanTermPeriodFrequencyType()),
-                                this.holidayDetailDTO.getWorkingDays(), isSkipRepaymentOnFirstDayOfMonth, numberOfDays));
+                                this.holidayDetailDTO.getWorkingDays(), isSkipRepaymentOnFirstDayOfMonth, numberOfDays);
                     }
                     if (!expectedStartDate.isEqual(startDate)) {
-                        diffDays = Days.daysBetween(startDate, expectedStartDate).getDays();
+                        diffDays = (int) ChronoUnit.DAYS.between(startDate, expectedStartDate);
                     }
                     if (numberOfMonths == 0) {
                         startDateAfterConsideringMonths = expectedStartDate;
                     } else {
-                        startDateAfterConsideringMonths = DateUtils.toJodaLocalDate(CalendarUtils.getNewRepaymentMeetingDate(loanCalendar.getRecurrence(),
-                                DateUtils.toJavaLocalDate(expectedStartDate), DateUtils.toJavaLocalDate(expectedStartDate.plusMonths(numberOfMonths)), getRepaymentEvery(),
+                        startDateAfterConsideringMonths = CalendarUtils.getNewRepaymentMeetingDate(loanCalendar.getRecurrence(),
+                                expectedStartDate, expectedStartDate.plusMonths(numberOfMonths), getRepaymentEvery(),
                                 CalendarUtils.getMeetingFrequencyFromPeriodFrequencyType(getLoanTermPeriodFrequencyType()),
-                                this.holidayDetailDTO.getWorkingDays(), isSkipRepaymentOnFirstDayOfMonth, numberOfDays));
+                                this.holidayDetailDTO.getWorkingDays(), isSkipRepaymentOnFirstDayOfMonth, numberOfDays);
                     }
-                    endDateAfterConsideringMonths = DateUtils.toJodaLocalDate(CalendarUtils.getNewRepaymentMeetingDate(loanCalendar.getRecurrence(),
-                            DateUtils.toJavaLocalDate(startDateAfterConsideringMonths), DateUtils.toJavaLocalDate(startDateAfterConsideringMonths.plusDays(1)), getRepaymentEvery(),
+                    endDateAfterConsideringMonths = CalendarUtils.getNewRepaymentMeetingDate(loanCalendar.getRecurrence(),
+                            startDateAfterConsideringMonths, startDateAfterConsideringMonths.plusDays(1), getRepaymentEvery(),
                             CalendarUtils.getMeetingFrequencyFromPeriodFrequencyType(getLoanTermPeriodFrequencyType()),
-                            this.holidayDetailDTO.getWorkingDays(), isSkipRepaymentOnFirstDayOfMonth, numberOfDays));
+                            this.holidayDetailDTO.getWorkingDays(), isSkipRepaymentOnFirstDayOfMonth, numberOfDays);
                 }
-                int daysLeftAfterMonths = Days.daysBetween(startDateAfterConsideringMonths, endDate).getDays() + diffDays;
-                int daysInPeriodAfterMonths = Days.daysBetween(startDateAfterConsideringMonths, endDateAfterConsideringMonths).getDays();
+                int daysLeftAfterMonths = (int) ChronoUnit.DAYS.between(startDateAfterConsideringMonths, endDate) + diffDays;
+                int daysInPeriodAfterMonths = (int) ChronoUnit.DAYS.between(startDateAfterConsideringMonths, endDateAfterConsideringMonths);
                 numberOfPeriods = numberOfPeriods.add(BigDecimal.valueOf(numberOfMonths)).add(
                         BigDecimal.valueOf((double) daysLeftAfterMonths / daysInPeriodAfterMonths));
             break;
             case YEARS:
-                int numberOfYears = Years.yearsBetween(startDate, endDate).getYears();
+                int numberOfYears = DateUtils.yearsBetween(startDate, endDate);
                 LocalDate startDateAfterConsideringYears = startDate.plusYears(numberOfYears);
                 LocalDate endDateAfterConsideringYears = startDate.plusYears(numberOfYears + 1);
-                int daysLeftAfterYears = Days.daysBetween(startDateAfterConsideringYears, endDate).getDays();
-                int daysInPeriodAfterYears = Days.daysBetween(startDateAfterConsideringYears, endDateAfterConsideringYears).getDays();
+                int daysLeftAfterYears = (int) ChronoUnit.DAYS.between(startDateAfterConsideringYears, endDate);
+                int daysInPeriodAfterYears = (int) ChronoUnit.DAYS.between(startDateAfterConsideringYears, endDateAfterConsideringYears);
                 numberOfPeriods = numberOfPeriods.add(BigDecimal.valueOf(numberOfYears)).add(
                         BigDecimal.valueOf((double) daysLeftAfterYears / daysInPeriodAfterYears));
             break;
@@ -1029,7 +1024,7 @@ public final class LoanApplicationTerms {
             break;
             case DAILY:
                 // For daily work out number of days in the period
-                BigDecimal numberOfDaysInPeriod = BigDecimal.valueOf(Days.daysBetween(periodStartDate, periodEndDate).getDays());
+                BigDecimal numberOfDaysInPeriod = BigDecimal.valueOf((int) ChronoUnit.DAYS.between(periodStartDate, periodEndDate));
 
                 final BigDecimal oneDayOfYearInterestRate = this.annualNominalInterestRate.divide(loanTermPeriodsInYearBigDecimal, mc)
                         .divide(divisor, mc);
@@ -1088,7 +1083,7 @@ public final class LoanApplicationTerms {
             final Money outstandingBalance, final LocalDate fromDate, final LocalDate toDate) {
 
         long loanTermPeriodsInOneYear = calculator.calculate(PeriodFrequencyType.DAYS).longValue();
-        int repaymentEvery = Days.daysBetween(fromDate, toDate).getDays();
+        int repaymentEvery = (int) ChronoUnit.DAYS.between(fromDate, toDate);
         if (isFallingInRepaymentPeriod(fromDate, toDate)) {
             loanTermPeriodsInOneYear = calculatePeriodsInOneYear(calculator);
             repaymentEvery = getPeriodsBetween(fromDate, toDate);
@@ -1376,7 +1371,7 @@ public final class LoanApplicationTerms {
     public Date getRepaymentStartFromDate() {
         Date dateValue = null;
         if (this.repaymentsStartingFromDate != null) {
-            dateValue = this.repaymentsStartingFromDate.toDate();
+            dateValue = DateUtils.toDateAtStartOfDay(this.repaymentsStartingFromDate);
         }
         return dateValue;
     }
@@ -1384,7 +1379,7 @@ public final class LoanApplicationTerms {
     public Date getInterestChargedFromDate() {
         Date dateValue = null;
         if (this.interestChargedFromDate != null) {
-            dateValue = this.interestChargedFromDate.toDate();
+            dateValue = DateUtils.toDateAtStartOfDay(this.interestChargedFromDate);
         }
         return dateValue;
     }
@@ -1541,7 +1536,7 @@ public final class LoanApplicationTerms {
         if (this.interestCalculationPeriodMethod.getValue().equals(InterestCalculationPeriodMethod.SAME_AS_REPAYMENT_PERIOD.getValue())) {
             switch (this.repaymentPeriodFrequencyType) {
                 case WEEKS:
-                    int days = Days.daysBetween(fromDate, toDate).getDays();
+                    int days = (int) ChronoUnit.DAYS.between(fromDate, toDate);
                     isSameAsRepaymentPeriod = (days % 7) == 0;
                 break;
                 case MONTHS:
@@ -1573,22 +1568,23 @@ public final class LoanApplicationTerms {
 
     private Integer getPeriodsBetween(LocalDate fromDate, LocalDate toDate) {
         Integer numberOfPeriods = 0;
-        PeriodType periodType = PeriodType.yearMonthDay();
-        Period difference = new Period(fromDate, toDate, periodType);
+        // the years, months and days parts of the gap, split as Joda's year-month-day Period splits it: whole years
+        // first, then whole months (a month ends on the same day or the month's last day), then the days left
+        final int years = DateUtils.yearsBetween(fromDate, toDate);
+        final LocalDate afterYears = fromDate.plusYears(years);
+        final int months = DateUtils.monthsBetween(afterYears, toDate);
         switch (this.repaymentPeriodFrequencyType) {
             case DAYS:
-                numberOfPeriods = difference.getDays();
+                numberOfPeriods = (int) ChronoUnit.DAYS.between(afterYears.plusMonths(months), toDate);
             break;
             case WEEKS:
-                periodType = PeriodType.weeks();
-                difference = new Period(fromDate, toDate, periodType);
-                numberOfPeriods = difference.getWeeks();
+                numberOfPeriods = (int) ChronoUnit.WEEKS.between(fromDate, toDate);
             break;
             case MONTHS:
-                numberOfPeriods = difference.getMonths();
+                numberOfPeriods = months;
             break;
             case YEARS:
-                numberOfPeriods = difference.getYears();
+                numberOfPeriods = years;
             break;
             default:
             break;

@@ -18,6 +18,7 @@
  */
 package org.apache.fineract.portfolio.loanaccount.domain;
 
+import org.apache.fineract.infrastructure.core.service.DateUtils;
 import java.math.BigDecimal;
 import java.util.Date;
 
@@ -35,7 +36,7 @@ import org.apache.fineract.infrastructure.core.data.EnumOptionData;
 import org.apache.fineract.infrastructure.core.domain.AbstractPersistableCustom;
 import org.apache.fineract.portfolio.loanaccount.data.LoanTermVariationsData;
 import org.apache.fineract.portfolio.loanproduct.service.LoanEnumerations;
-import org.joda.time.LocalDate;
+import java.time.LocalDate;
 
 @Entity
 @Table(name = "m_loan_term_variations")
@@ -120,10 +121,10 @@ public class LoanTermVariations extends AbstractPersistableCustom<Long> {
     }
 
     public LoanTermVariationsData toData() {
-        LocalDate termStartDate = new LocalDate(this.termApplicableFrom);
+        LocalDate termStartDate = DateUtils.toJavaLocalDateOrToday(this.termApplicableFrom);
         LocalDate dateValue = null;
         if (this.dateValue != null) {
-            dateValue = new LocalDate(this.dateValue);
+            dateValue = DateUtils.toJavaLocalDate(this.dateValue);
         }
         EnumOptionData type = LoanEnumerations.loanvariationType(this.termType);
         return new LoanTermVariationsData(getId(), type, termStartDate, this.decimalValue, dateValue, this.isSpecificToInstallment);
@@ -134,7 +135,7 @@ public class LoanTermVariations extends AbstractPersistableCustom<Long> {
     }
 
     public LocalDate fetchTermApplicaDate() {
-        return new LocalDate(this.termApplicableFrom);
+        return DateUtils.toJavaLocalDateOrToday(this.termApplicableFrom);
     }
 
     public BigDecimal getTermValue() {
@@ -146,7 +147,7 @@ public class LoanTermVariations extends AbstractPersistableCustom<Long> {
     }
 
     public LocalDate fetchDateValue() {
-        return this.dateValue == null ? null : new LocalDate(this.dateValue);
+        return this.dateValue == null ? null : DateUtils.toJavaLocalDate(this.dateValue);
     }
 
     public void setTermApplicableFrom(Date termApplicableFrom) {

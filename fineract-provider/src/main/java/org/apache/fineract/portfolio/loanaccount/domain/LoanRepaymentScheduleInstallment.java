@@ -18,6 +18,7 @@
  */
 package org.apache.fineract.portfolio.loanaccount.domain;
 
+import org.apache.fineract.infrastructure.core.service.DateUtils;
 import java.math.BigDecimal;
 import java.util.Comparator;
 import java.util.Date;
@@ -39,7 +40,7 @@ import org.apache.fineract.infrastructure.core.domain.AbstractAuditableCustom;
 import org.apache.fineract.organisation.monetary.domain.MonetaryCurrency;
 import org.apache.fineract.organisation.monetary.domain.Money;
 import org.apache.fineract.useradministration.domain.AppUser;
-import org.joda.time.LocalDate;
+import java.time.LocalDate;
 
 @Entity
 @Table(name = "m_loan_repayment_schedule")
@@ -147,8 +148,8 @@ public final class LoanRepaymentScheduleInstallment extends AbstractAuditableCus
             final Set<LoanInterestRecalcualtionAdditionalDetails> compoundingDetails) {
         this.loan = loan;
         this.installmentNumber = installmentNumber;
-        this.fromDate = fromDate.toDateTimeAtStartOfDay().toDate();
-        this.dueDate = dueDate.toDateTimeAtStartOfDay().toDate();
+        this.fromDate = DateUtils.toDateAtStartOfDay(fromDate);
+        this.dueDate = DateUtils.toDateAtStartOfDay(dueDate);
         this.principal = defaultToNullIfZero(principal);
         this.interestCharged = defaultToNullIfZero(interest);
         this.feeChargesCharged = defaultToNullIfZero(feeCharges);
@@ -185,14 +186,14 @@ public final class LoanRepaymentScheduleInstallment extends AbstractAuditableCus
     public LocalDate getFromDate() {
         LocalDate fromLocalDate = null;
         if (this.fromDate != null) {
-            fromLocalDate = new LocalDate(this.fromDate);
+            fromLocalDate = DateUtils.toJavaLocalDate(this.fromDate);
         }
 
         return fromLocalDate;
     }
 
     public LocalDate getDueDate() {
-        return new LocalDate(this.dueDate);
+        return DateUtils.toJavaLocalDateOrToday(this.dueDate);
     }
 
     public Money getPrincipal(final MonetaryCurrency currency) {
@@ -568,7 +569,7 @@ public final class LoanRepaymentScheduleInstallment extends AbstractAuditableCus
     public void updateDerivedFields(final MonetaryCurrency currency, final LocalDate actualDisbursementDate) {
         if (!this.obligationsMet && getTotalOutstanding(currency).isZero()) {
             this.obligationsMet = true;
-            this.obligationsMetOnDate = actualDisbursementDate.toDate();
+            this.obligationsMetOnDate = DateUtils.toDateAtStartOfDay(actualDisbursementDate);
         }
     }
 
@@ -596,7 +597,7 @@ public final class LoanRepaymentScheduleInstallment extends AbstractAuditableCus
     private void checkIfRepaymentPeriodObligationsAreMet(final LocalDate transactionDate, final MonetaryCurrency currency) {
         this.obligationsMet = getTotalOutstanding(currency).isZero();
         if (this.obligationsMet) {
-            this.obligationsMetOnDate = transactionDate.toDate();
+            this.obligationsMetOnDate = DateUtils.toDateAtStartOfDay(transactionDate);
         }
         else {
             this.obligationsMetOnDate = null;
@@ -605,13 +606,13 @@ public final class LoanRepaymentScheduleInstallment extends AbstractAuditableCus
 
     public void updateDueDate(final LocalDate newDueDate) {
         if (newDueDate != null) {
-            this.dueDate = newDueDate.toDate();
+            this.dueDate = DateUtils.toDateAtStartOfDay(newDueDate);
         }
     }
 
     public void updateFromDate(final LocalDate newFromDate) {
         if (newFromDate != null) {
-            this.fromDate = newFromDate.toDate();
+            this.fromDate = DateUtils.toDateAtStartOfDay(newFromDate);
         }
     }
 
@@ -646,7 +647,7 @@ public final class LoanRepaymentScheduleInstallment extends AbstractAuditableCus
     }
 
     public void updateObligationMetOnDate(final LocalDate obligationsMetOnDate) {
-        this.obligationsMetOnDate = (obligationsMetOnDate != null) ? obligationsMetOnDate.toDate() : null;
+        this.obligationsMetOnDate = (obligationsMetOnDate != null) ? DateUtils.toDateAtStartOfDay(obligationsMetOnDate) : null;
     }
 
     public void updateInterestWrittenOff(final BigDecimal interestWrittenOff) {
@@ -678,7 +679,7 @@ public final class LoanRepaymentScheduleInstallment extends AbstractAuditableCus
         LocalDate obligationsMetOnDate = null;
 
         if (this.obligationsMetOnDate != null) {
-            obligationsMetOnDate = new LocalDate(this.obligationsMetOnDate);
+            obligationsMetOnDate = DateUtils.toJavaLocalDate(this.obligationsMetOnDate);
         }
 
         return obligationsMetOnDate;

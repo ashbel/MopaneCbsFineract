@@ -18,6 +18,7 @@
  */
 package org.apache.fineract.portfolio.loanaccount.domain;
 
+import org.apache.fineract.infrastructure.core.service.DateUtils;
 import java.math.BigDecimal;
 import java.util.Date;
 
@@ -31,7 +32,7 @@ import jakarta.persistence.TemporalType;
 
 import org.apache.fineract.infrastructure.core.domain.AbstractPersistableCustom;
 import org.apache.fineract.portfolio.loanaccount.data.DisbursementData;
-import org.joda.time.LocalDate;
+import java.time.LocalDate;
 
 @Entity
 @Table(name = "m_loan_disbursement_detail")
@@ -88,7 +89,7 @@ public class LoanDisbursementDetails extends AbstractPersistableCustom<Long> {
     public LocalDate expectedDisbursementDateAsLocalDate() {
         LocalDate expectedDisburseDate = null;
         if (this.expectedDisbursementDate != null) {
-            expectedDisburseDate = new LocalDate(this.expectedDisbursementDate);
+            expectedDisburseDate = DateUtils.toJavaLocalDate(this.expectedDisbursementDate);
         }
         return expectedDisburseDate;
     }
@@ -117,7 +118,7 @@ public class LoanDisbursementDetails extends AbstractPersistableCustom<Long> {
         LocalDate expectedDisburseDate = expectedDisbursementDateAsLocalDate();
         LocalDate actualDisburseDate = null;
         if (this.actualDisbursementDate != null) {
-            actualDisburseDate = new LocalDate(this.actualDisbursementDate);
+            actualDisburseDate = DateUtils.toJavaLocalDate(this.actualDisbursementDate);
         }
         BigDecimal waivedChargeAmount = null;
         return new DisbursementData(getId(), expectedDisburseDate, actualDisburseDate, this.principal, null, null, waivedChargeAmount);

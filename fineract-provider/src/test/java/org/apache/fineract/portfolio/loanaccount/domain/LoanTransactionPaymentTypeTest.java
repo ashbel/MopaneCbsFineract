@@ -28,8 +28,8 @@ import java.math.RoundingMode;
 import org.apache.fineract.organisation.monetary.domain.MonetaryCurrency;
 import org.apache.fineract.organisation.monetary.domain.Money;
 import org.apache.fineract.organisation.monetary.domain.MoneyHelper;
-import org.joda.time.LocalDate;
-import org.joda.time.LocalDateTime;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -41,7 +41,7 @@ import org.junit.Test;
 public class LoanTransactionPaymentTypeTest {
 
     private static final MonetaryCurrency USD = new MonetaryCurrency("USD", 2, null);
-    private static final LocalDate DATE = new LocalDate(2026, 11, 30);
+    private static final LocalDate DATE = LocalDate.of(2026, 11, 30);
 
     @Before
     public void setUpMoneyRoundingMode() throws Exception {

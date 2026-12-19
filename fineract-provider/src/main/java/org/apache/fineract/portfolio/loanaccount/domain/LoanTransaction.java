@@ -53,8 +53,8 @@ import org.apache.fineract.portfolio.loanproduct.service.LoanEnumerations;
 import org.apache.fineract.portfolio.paymentdetail.data.PaymentDetailData;
 import org.apache.fineract.portfolio.paymentdetail.domain.PaymentDetail;
 import org.apache.fineract.useradministration.domain.AppUser;
-import org.joda.time.LocalDate;
-import org.joda.time.LocalDateTime;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 /**
  * All monetary transactions against a loan are modelled through this entity.
@@ -155,7 +155,7 @@ public class LoanTransaction extends AbstractPersistableCustom<Long> {
         final boolean reversed = false;
         final PaymentDetail paymentDetail = null;
         final String externalId = null;
-        final LocalDateTime createdDate = DateUtils.getLocalDateTimeOfTenant();
+        final LocalDateTime createdDate = DateUtils.getJavaLocalDateTimeOfTenant();
         return new LoanTransaction(loan, office, typeOf, dateOf, amount, principalPortion, interestPortion, feeChargesPortion,
                 penaltyChargesPortion, overPaymentPortion, reversed, paymentDetail, externalId, createdDate, appUser);
     }
@@ -215,7 +215,7 @@ public class LoanTransaction extends AbstractPersistableCustom<Long> {
         boolean reversed = false;
         PaymentDetail paymentDetail = null;
         String externalId = null;
-        return new LoanTransaction(loan, office, LoanTransactionType.ACCRUAL.getValue(), interestAppliedDate.toDate(), interestPortion,
+        return new LoanTransaction(loan, office, LoanTransactionType.ACCRUAL.getValue(), DateUtils.toDateAtStartOfDay(interestAppliedDate), interestPortion,
                 principalPortion, interestPortion, feesPortion, penaltiesPortion, overPaymentPortion, reversed, paymentDetail, externalId,
                 createdDate, appUser);
     }
@@ -235,32 +235,29 @@ public class LoanTransaction extends AbstractPersistableCustom<Long> {
         boolean reversed = false;
         PaymentDetail paymentDetail = null;
         String externalId = null;
-        LocalDateTime createdDate = DateUtils.getLocalDateTimeOfTenant();
-        return new LoanTransaction(loan, office, LoanTransactionType.ACCRUAL.getValue(), dateOf.toDate(), amount, principalPortion,
+        LocalDateTime createdDate = DateUtils.getJavaLocalDateTimeOfTenant();
+        return new LoanTransaction(loan, office, LoanTransactionType.ACCRUAL.getValue(), DateUtils.toDateAtStartOfDay(dateOf), amount, principalPortion,
                 interestPortion, feeChargesPortion, penaltyChargesPortion, overPaymentPortion, reversed, paymentDetail, externalId,
                 createdDate, appUser);
     }
 
     public static LoanTransaction initiateTransfer(final Office office, final Loan loan, final LocalDate transferDate,
             final LocalDateTime createdDate, final AppUser appUser) {
-        return new LoanTransaction(loan, office, LoanTransactionType.INITIATE_TRANSFER.getValue(), transferDate.toDateTimeAtStartOfDay()
-                .toDate(), loan.getSummary().getTotalOutstanding(), loan.getSummary().getTotalPrincipalOutstanding(), loan.getSummary()
+        return new LoanTransaction(loan, office, LoanTransactionType.INITIATE_TRANSFER.getValue(), DateUtils.toDateAtStartOfDay(transferDate), loan.getSummary().getTotalOutstanding(), loan.getSummary().getTotalPrincipalOutstanding(), loan.getSummary()
                 .getTotalInterestOutstanding(), loan.getSummary().getTotalFeeChargesOutstanding(), loan.getSummary()
                 .getTotalPenaltyChargesOutstanding(), null, false, null, null, createdDate, appUser);
     }
 
     public static LoanTransaction approveTransfer(final Office office, final Loan loan, final LocalDate transferDate,
             final LocalDateTime createdDate, final AppUser appUser) {
-        return new LoanTransaction(loan, office, LoanTransactionType.APPROVE_TRANSFER.getValue(), transferDate.toDateTimeAtStartOfDay()
-                .toDate(), loan.getSummary().getTotalOutstanding(), loan.getSummary().getTotalPrincipalOutstanding(), loan.getSummary()
+        return new LoanTransaction(loan, office, LoanTransactionType.APPROVE_TRANSFER.getValue(), DateUtils.toDateAtStartOfDay(transferDate), loan.getSummary().getTotalOutstanding(), loan.getSummary().getTotalPrincipalOutstanding(), loan.getSummary()
                 .getTotalInterestOutstanding(), loan.getSummary().getTotalFeeChargesOutstanding(), loan.getSummary()
                 .getTotalPenaltyChargesOutstanding(), null, false, null, null, createdDate, appUser);
     }
 
     public static LoanTransaction withdrawTransfer(final Office office, final Loan loan, final LocalDate transferDate,
             final LocalDateTime createdDate, final AppUser appUser) {
-        return new LoanTransaction(loan, office, LoanTransactionType.WITHDRAW_TRANSFER.getValue(), transferDate.toDateTimeAtStartOfDay()
-                .toDate(), loan.getSummary().getTotalOutstanding(), loan.getSummary().getTotalPrincipalOutstanding(), loan.getSummary()
+        return new LoanTransaction(loan, office, LoanTransactionType.WITHDRAW_TRANSFER.getValue(), DateUtils.toDateAtStartOfDay(transferDate), loan.getSummary().getTotalOutstanding(), loan.getSummary().getTotalPrincipalOutstanding(), loan.getSummary()
                 .getTotalInterestOutstanding(), loan.getSummary().getTotalFeeChargesOutstanding(), loan.getSummary()
                 .getTotalPenaltyChargesOutstanding(), null, false, null, null, createdDate, appUser);
     }
@@ -275,8 +272,7 @@ public class LoanTransaction extends AbstractPersistableCustom<Long> {
         return new LoanTransaction(loanTransaction.loan, loanTransaction.office, loanTransaction.typeOf, loanTransaction.dateOf,
                 loanTransaction.amount, loanTransaction.principalPortion, loanTransaction.interestPortion,
                 loanTransaction.feeChargesPortion, loanTransaction.penaltyChargesPortion, loanTransaction.overPaymentPortion,
-                loanTransaction.reversed, loanTransaction.paymentDetail, loanTransaction.externalId, new LocalDateTime(
-                        loanTransaction.createdDate), loanTransaction.appUser);
+                loanTransaction.reversed, loanTransaction.paymentDetail, loanTransaction.externalId, loanTransaction.getCreatedDateTime(), loanTransaction.appUser);
     }
 
     public static LoanTransaction accrueLoanCharge(final Loan loan, final Office office, final Money amount, final LocalDate applyDate,
@@ -294,7 +290,7 @@ public class LoanTransaction extends AbstractPersistableCustom<Long> {
     public static LoanTransaction capitalizedFee(final Loan loan, final Office office, final Money principalIncrease, final LocalDate date,
             final LocalDateTime createdDate, final AppUser appUser) {
         final BigDecimal amt = principalIncrease.getAmount();
-        return new LoanTransaction(loan, office, LoanTransactionType.CAPITALIZED_FEE.getValue(), date.toDate(), amt, amt, BigDecimal.ZERO,
+        return new LoanTransaction(loan, office, LoanTransactionType.CAPITALIZED_FEE.getValue(), DateUtils.toDateAtStartOfDay(date), amt, amt, BigDecimal.ZERO,
                 BigDecimal.ZERO, BigDecimal.ZERO, null, false, null, null, createdDate, appUser);
     }
 
@@ -334,7 +330,7 @@ public class LoanTransaction extends AbstractPersistableCustom<Long> {
         this.office = office;
         this.externalId = externalId;
         this.submittedOnDate = DateUtils.getDateOfTenant();
-        this.createdDate = createdDate.toDate();
+        this.createdDate = DateUtils.toDate(createdDate);
         this.appUser = appUser;
     }
 
@@ -358,11 +354,11 @@ public class LoanTransaction extends AbstractPersistableCustom<Long> {
         this.loan = loan;
         this.typeOf = type.getValue();
         this.amount = amount;
-        this.dateOf = date.toDateTimeAtStartOfDay().toDate();
+        this.dateOf = DateUtils.toDateAtStartOfDay(date);
         this.externalId = externalId;
         this.office = office;
         this.submittedOnDate = DateUtils.getDateOfTenant();
-        this.createdDate = createdDate.toDate();
+        this.createdDate = DateUtils.toDate(createdDate);
         this.appUser = appUser;
     }
 
@@ -372,11 +368,11 @@ public class LoanTransaction extends AbstractPersistableCustom<Long> {
         this.typeOf = type.getValue();
         this.paymentDetail = paymentDetail;
         this.amount = amount;
-        this.dateOf = date.toDateTimeAtStartOfDay().toDate();
+        this.dateOf = DateUtils.toDateAtStartOfDay(date);
         this.externalId = externalId;
         this.office = office;
         this.submittedOnDate = DateUtils.getDateOfTenant();
-        this.createdDate = createdDate.toDate();
+        this.createdDate = DateUtils.toDate(createdDate);
         this.appUser = appUser;
     }
 
@@ -486,7 +482,7 @@ public class LoanTransaction extends AbstractPersistableCustom<Long> {
     }
 
     public LocalDate getTransactionDate() {
-        return new LocalDate(this.dateOf);
+        return DateUtils.toJavaLocalDateOrToday(this.dateOf);
     }
 
     public Date getDateOf() {
@@ -623,7 +619,7 @@ public class LoanTransaction extends AbstractPersistableCustom<Long> {
             paymentDetailData = this.paymentDetail.toData();
         }
         return new LoanTransactionData(getId(), this.office.getId(), this.office.getName(), transactionType, paymentDetailData,
-                currencyData, DateUtils.toJavaLocalDate(getTransactionDate()), this.amount, this.principalPortion, this.interestPortion, this.feeChargesPortion,
+                currencyData, getTransactionDate(), this.amount, this.principalPortion, this.interestPortion, this.feeChargesPortion,
                 this.penaltyChargesPortion, this.overPaymentPortion, this.externalId, transfer, null, outstandingLoanBalance,
                 this.unrecognizedIncomePortion, this.manuallyAdjustedOrReversed);
     }
@@ -742,11 +738,12 @@ public class LoanTransaction extends AbstractPersistableCustom<Long> {
     }
 
     private LocalDate getCreatedDate() {
-        return new LocalDate(this.createdDate);
+        return DateUtils.toJavaLocalDateOrToday(this.createdDate);
     }
 
     public LocalDateTime getCreatedDateTime() {
-        return new LocalDateTime(this.createdDate);
+        // Joda's new LocalDateTime(null) was the current time
+        return DateUtils.toJavaLocalDateTime(this.createdDate == null ? new Date() : this.createdDate);
     }
 
     public boolean isLastTransaction(final LoanTransaction loanTransaction) {

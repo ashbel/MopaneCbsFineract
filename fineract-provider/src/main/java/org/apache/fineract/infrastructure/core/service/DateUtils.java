@@ -153,6 +153,14 @@ public class DateUtils {
     }
 
     /**
+     * {@link #toJavaLocalDate(Date)} for code that relied on Joda's {@code new LocalDate(date)} reading a null date as
+     * today: a null date gives the tenant's today.
+     */
+    public static java.time.LocalDate toJavaLocalDateOrToday(final Date date) {
+        return date == null ? getJavaLocalDateOfTenant() : toJavaLocalDate(date);
+    }
+
+    /**
      * Whole months from {@code start} to {@code end}, counted the way Joda's {@code Months.monthsBetween} counts them:
      * a month ends on the same day-of-month or, when the month is shorter, on its last day. So 31 January to
      * 29 February is one month here, where {@code ChronoUnit.MONTHS} says none. When {@code end} is before

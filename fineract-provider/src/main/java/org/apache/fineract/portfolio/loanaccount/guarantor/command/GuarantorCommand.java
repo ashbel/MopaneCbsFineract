@@ -18,6 +18,7 @@
  */
 package org.apache.fineract.portfolio.loanaccount.guarantor.command;
 
+import org.apache.fineract.infrastructure.core.service.DateUtils;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Date;
@@ -28,7 +29,7 @@ import org.apache.fineract.infrastructure.core.data.DataValidatorBuilder;
 import org.apache.fineract.infrastructure.core.exception.PlatformApiDataValidationException;
 import org.apache.fineract.portfolio.loanaccount.guarantor.GuarantorConstants.GUARANTOR_JSON_INPUT_PARAMS;
 import org.apache.fineract.portfolio.loanaccount.guarantor.domain.GuarantorType;
-import org.joda.time.LocalDate;
+import java.time.LocalDate;
 
 /**
  * Immutable command for creating or updating details of a Guarantor.
@@ -91,7 +92,7 @@ public class GuarantorCommand {
     }
 
     public Date getDobAsDate() {
-        return this.dob.toDateTimeAtStartOfDay().toDate();
+        return DateUtils.toDateAtStartOfDay(this.dob);
     }
 
     public void validateForCreate() {

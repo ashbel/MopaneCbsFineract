@@ -540,7 +540,7 @@ public class GroupingTypesWritePlatformServiceJpaRepositoryImpl implements Group
                     if (this.loanRepositoryWrapper.doNonClosedLoanAccountsExistForClient(client.getId())) {
                         for (final Loan loan : this.loanRepositoryWrapper.findLoanByClientId(client.getId())) {
                             if (loan.isDisbursed() && !loan.isClosed()) {
-                                loan.reassignLoanOfficer(staff, DateUtils.toJodaLocalDate(loanOfficerReassignmentDate)); // Joda boundary: loans still on Joda-Time
+                                loan.reassignLoanOfficer(staff, loanOfficerReassignmentDate);
                             }
                         }
                     }

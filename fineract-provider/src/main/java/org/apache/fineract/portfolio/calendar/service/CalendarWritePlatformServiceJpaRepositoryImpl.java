@@ -105,7 +105,7 @@ public class CalendarWritePlatformServiceJpaRepositoryImpl implements CalendarWr
             entityId = command.getGroupId();
         } else if (command.getLoanId() != null) {
             final Loan loan = this.loanRepositoryWrapper.findOneWithNotFoundDetection(command.getLoanId(), true);
-            entityActivationDate = DateUtils.toJavaLocalDate((loan.getApprovedOnDate() == null) ? loan.getSubmittedOnDate() : loan.getApprovedOnDate());
+            entityActivationDate = (loan.getApprovedOnDate() == null) ? loan.getSubmittedOnDate() : loan.getApprovedOnDate();
             entityType = CalendarEntityType.LOANS;
             entityId = command.getLoanId();
         } else if (command.getClientId() != null) {
@@ -308,7 +308,7 @@ public class CalendarWritePlatformServiceJpaRepositoryImpl implements CalendarWr
                 if (!CollectionUtils.isEmpty(loanCalendarInstances)) {
                     // update all loans associated with modifying calendar
                     this.loanWritePlatformService.applyMeetingDateChanges(calendarForUpdate, loanCalendarInstances,
-                            reschedulebasedOnMeetingDates, DateUtils.toJodaLocalDate(presentMeetingDate), DateUtils.toJodaLocalDate(newMeetingDate)); // Joda boundary: loans still on Joda-Time
+                            reschedulebasedOnMeetingDates, presentMeetingDate, newMeetingDate);
 
                 }
             }

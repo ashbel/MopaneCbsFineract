@@ -37,7 +37,7 @@ import org.apache.fineract.infrastructure.core.exception.UnsupportedParameterExc
 import org.apache.fineract.infrastructure.core.serialization.FromJsonHelper;
 import org.apache.fineract.portfolio.loanaccount.api.LoanApiConstants;
 import org.apache.fineract.portfolio.loanaccount.domain.Loan;
-import org.joda.time.LocalDate;
+import java.time.LocalDate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -145,12 +145,12 @@ public class VariableLoanScheduleFromApiJsonValidator {
                 throw new UnsupportedParameterException(unsupportedParams);
             }
 
-            LocalDate duedate = this.fromApiJsonHelper.extractLocalDateNamed(LoanApiConstants.dueDateParamName, arrayElement, dateFormat,
+            LocalDate duedate = this.fromApiJsonHelper.extractJavaLocalDateNamed(LoanApiConstants.dueDateParamName, arrayElement, dateFormat,
                     locale);
             baseDataValidator.reset().parameter(arrayName).parameterAtIndexArray(LoanApiConstants.dueDateParamName, i).value(duedate)
                     .notNull().validateDateAfter(loan.getExpectedDisbursedOnLocalDate());
 
-            LocalDate modifiedDuedate = this.fromApiJsonHelper.extractLocalDateNamed(LoanApiConstants.modifiedDueDateParamName,
+            LocalDate modifiedDuedate = this.fromApiJsonHelper.extractJavaLocalDateNamed(LoanApiConstants.modifiedDueDateParamName,
                     arrayElement, dateFormat, locale);
             baseDataValidator.reset().parameter(arrayName).parameterAtIndexArray(LoanApiConstants.modifiedDueDateParamName, i)
                     .value(modifiedDuedate).validateDateAfter(loan.getExpectedDisbursedOnLocalDate());

@@ -18,6 +18,7 @@
  */
 package org.apache.fineract.portfolio.loanaccount.domain;
 
+import org.apache.fineract.infrastructure.core.service.DateUtils;
 import java.math.BigDecimal;
 import java.math.MathContext;
 import java.util.ArrayList;
@@ -54,7 +55,7 @@ import org.apache.fineract.portfolio.charge.domain.ChargeTimeType;
 import org.apache.fineract.portfolio.charge.exception.LoanChargeWithoutMandatoryFieldException;
 import org.apache.fineract.portfolio.loanaccount.command.LoanChargeCommand;
 import org.apache.fineract.portfolio.loanaccount.data.LoanChargePaidDetail;
-import org.joda.time.LocalDate;
+import java.time.LocalDate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -139,7 +140,7 @@ public class LoanCharge extends AbstractPersistableCustom<Long> {
     private boolean capitalized;
 
     public static LoanCharge createNewFromJson(final Loan loan, final Charge chargeDefinition, final JsonCommand command) {
-        final LocalDate dueDate = command.localDateValueOfParameterNamed("dueDate");
+        final LocalDate dueDate = command.javaLocalDateValueOfParameterNamed("dueDate");
         return createNewFromJson(loan, chargeDefinition, command, dueDate);
     }
 
@@ -195,7 +196,7 @@ public class LoanCharge extends AbstractPersistableCustom<Long> {
         if (chargeDefinition.getChargeTimeType().equals(ChargeTimeType.SPECIFIED_DUE_DATE.getValue()) && loan.isMultiDisburmentLoan()) {
             amountPercentageAppliedTo = BigDecimal.ZERO;
             for (final LoanDisbursementDetails loanDisbursementDetails : loan.getDisbursementDetails()) {
-                if (!loanDisbursementDetails.expectedDisbursementDate().after(dueDate.toDate())) {
+                if (!loanDisbursementDetails.expectedDisbursementDate().after(DateUtils.toDateAtStartOfDay(dueDate))) {
                     amountPercentageAppliedTo = amountPercentageAppliedTo.add(loanDisbursementDetails.principal());
                 }
             }
@@ -249,7 +250,7 @@ public class LoanCharge extends AbstractPersistableCustom<Long> {
                         chargeDefinition.getName());
             }
 
-            this.dueDate = dueDate.toDate();
+            this.dueDate = DateUtils.toDateAtStartOfDay(dueDate);
         } else {
             this.dueDate = null;
         }
@@ -394,7 +395,7 @@ public class LoanCharge extends AbstractPersistableCustom<Long> {
     public void update(final BigDecimal amount, final LocalDate dueDate, final BigDecimal loanPrincipal, Integer numberOfRepayments,
             BigDecimal loanCharge) {
         if (dueDate != null) {
-            this.dueDate = dueDate.toDate();
+            this.dueDate = DateUtils.toDateAtStartOfDay(dueDate);
         }
 
         if (amount != null) {
@@ -476,14 +477,14 @@ public class LoanCharge extends AbstractPersistableCustom<Long> {
         final String localeAsInput = command.locale();
 
         final String dueDateParamName = "dueDate";
-        if (command.isChangeInLocalDateParameterNamed(dueDateParamName, getDueLocalDate())) {
+        if (command.isChangeInJavaLocalDateParameterNamed(dueDateParamName, getDueLocalDate())) {
             final String valueAsInput = command.stringValueOfParameterNamed(dueDateParamName);
             actualChanges.put(dueDateParamName, valueAsInput);
             actualChanges.put("dateFormat", dateFormatAsInput);
             actualChanges.put("locale", localeAsInput);
 
-            final LocalDate newValue = command.localDateValueOfParameterNamed(dueDateParamName);
-            this.dueDate = newValue.toDate();
+            final LocalDate newValue = command.javaLocalDateValueOfParameterNamed(dueDateParamName);
+            this.dueDate = DateUtils.toDateAtStartOfDay(newValue);
         }
 
         final String amountParamName = "amount";
@@ -605,7 +606,7 @@ public class LoanCharge extends AbstractPersistableCustom<Long> {
     public LocalDate getDueLocalDate() {
         LocalDate dueDate = null;
         if (this.dueDate != null) {
-            dueDate = new LocalDate(this.dueDate);
+            dueDate = DateUtils.toJavaLocalDate(this.dueDate);
         }
         return dueDate;
     }

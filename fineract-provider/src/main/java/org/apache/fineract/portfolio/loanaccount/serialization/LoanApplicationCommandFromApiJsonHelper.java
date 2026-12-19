@@ -46,7 +46,7 @@ import org.apache.fineract.portfolio.loanproduct.domain.InterestMethod;
 import org.apache.fineract.portfolio.loanproduct.domain.LoanProduct;
 import org.apache.fineract.portfolio.loanproduct.exception.EqualAmortizationUnsupportedFeatureException;
 import org.apache.fineract.portfolio.savings.domain.SavingsAccount;
-import org.joda.time.LocalDate;
+import java.time.LocalDate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -321,7 +321,7 @@ public final class LoanApplicationCommandFromApiJsonHelper {
         baseDataValidator.reset().parameter(amortizationTypeParameterName).value(amortizationType).notNull().inMinMaxRange(0, 1);
 
         final String expectedDisbursementDateParameterName = "expectedDisbursementDate";
-        final LocalDate expectedDisbursementDate = this.fromApiJsonHelper.extractLocalDateNamed(expectedDisbursementDateParameterName,
+        final LocalDate expectedDisbursementDate = this.fromApiJsonHelper.extractJavaLocalDateNamed(expectedDisbursementDateParameterName,
                 element);
         baseDataValidator.reset().parameter(expectedDisbursementDateParameterName).value(expectedDisbursementDate).notNull();
 
@@ -342,7 +342,7 @@ public final class LoanApplicationCommandFromApiJsonHelper {
 
         final String interestChargedFromDateParameterName = "interestChargedFromDate";
         if (this.fromApiJsonHelper.parameterExists(interestChargedFromDateParameterName, element)) {
-            final LocalDate interestChargedFromDate = this.fromApiJsonHelper.extractLocalDateNamed(interestChargedFromDateParameterName,
+            final LocalDate interestChargedFromDate = this.fromApiJsonHelper.extractJavaLocalDateNamed(interestChargedFromDateParameterName,
                     element);
             baseDataValidator.reset().parameter(interestChargedFromDateParameterName).value(interestChargedFromDate).ignoreIfNull()
                     .notNull();
@@ -350,7 +350,7 @@ public final class LoanApplicationCommandFromApiJsonHelper {
 
         final String repaymentsStartingFromDateParameterName = "repaymentsStartingFromDate";
         if (this.fromApiJsonHelper.parameterExists(repaymentsStartingFromDateParameterName, element)) {
-            final LocalDate repaymentsStartingFromDate = this.fromApiJsonHelper.extractLocalDateNamed(
+            final LocalDate repaymentsStartingFromDate = this.fromApiJsonHelper.extractJavaLocalDateNamed(
                     repaymentsStartingFromDateParameterName, element);
             baseDataValidator.reset().parameter(repaymentsStartingFromDateParameterName).value(repaymentsStartingFromDate).ignoreIfNull()
                     .notNull();
@@ -365,7 +365,7 @@ public final class LoanApplicationCommandFromApiJsonHelper {
         }
 
         final String submittedOnDateParameterName = "submittedOnDate";
-        final LocalDate submittedOnDate = this.fromApiJsonHelper.extractLocalDateNamed(submittedOnDateParameterName, element);
+        final LocalDate submittedOnDate = this.fromApiJsonHelper.extractJavaLocalDateNamed(submittedOnDateParameterName, element);
         if (submittedOnDate == null) {
             baseDataValidator.reset().parameter(submittedOnDateParameterName).value(submittedOnDate).notNull();
         }
@@ -428,7 +428,7 @@ public final class LoanApplicationCommandFromApiJsonHelper {
                     baseDataValidator.reset().parameter("charges").parameterAtIndexArray("amount", i).value(amount).notNull()
                             .positiveAmount();
 
-                    this.fromApiJsonHelper.extractLocalDateNamed("dueDate", loanChargeElement, dateFormat, locale);
+                    this.fromApiJsonHelper.extractJavaLocalDateNamed("dueDate", loanChargeElement, dateFormat, locale);
                 }
             }
         }
@@ -763,7 +763,7 @@ public final class LoanApplicationCommandFromApiJsonHelper {
                     element);
             baseDataValidator.reset().parameter(expectedDisbursementDateParameterName).value(expectedDisbursementDateStr).notBlank();
 
-            expectedDisbursementDate = this.fromApiJsonHelper.extractLocalDateNamed(expectedDisbursementDateParameterName, element);
+            expectedDisbursementDate = this.fromApiJsonHelper.extractJavaLocalDateNamed(expectedDisbursementDateParameterName, element);
             baseDataValidator.reset().parameter(expectedDisbursementDateParameterName).value(expectedDisbursementDate).notNull();
         }
 
@@ -794,7 +794,7 @@ public final class LoanApplicationCommandFromApiJsonHelper {
         final String interestChargedFromDateParameterName = "interestChargedFromDate";
         if (this.fromApiJsonHelper.parameterExists(interestChargedFromDateParameterName, element)) {
             atLeastOneParameterPassedForUpdate = true;
-            final LocalDate interestChargedFromDate = this.fromApiJsonHelper.extractLocalDateNamed(interestChargedFromDateParameterName,
+            final LocalDate interestChargedFromDate = this.fromApiJsonHelper.extractJavaLocalDateNamed(interestChargedFromDateParameterName,
                     element);
             baseDataValidator.reset().parameter(interestChargedFromDateParameterName).value(interestChargedFromDate).ignoreIfNull();
         }
@@ -802,7 +802,7 @@ public final class LoanApplicationCommandFromApiJsonHelper {
         final String repaymentsStartingFromDateParameterName = "repaymentsStartingFromDate";
         if (this.fromApiJsonHelper.parameterExists(repaymentsStartingFromDateParameterName, element)) {
             atLeastOneParameterPassedForUpdate = true;
-            final LocalDate repaymentsStartingFromDate = this.fromApiJsonHelper.extractLocalDateNamed(
+            final LocalDate repaymentsStartingFromDate = this.fromApiJsonHelper.extractJavaLocalDateNamed(
                     repaymentsStartingFromDateParameterName, element);
             baseDataValidator.reset().parameter(repaymentsStartingFromDateParameterName).value(repaymentsStartingFromDate).ignoreIfNull();
             if (!existingLoanApplication.getLoanTermVariations().isEmpty()) {
@@ -813,7 +813,7 @@ public final class LoanApplicationCommandFromApiJsonHelper {
         final String submittedOnDateParameterName = "submittedOnDate";
         if (this.fromApiJsonHelper.parameterExists(submittedOnDateParameterName, element)) {
             atLeastOneParameterPassedForUpdate = true;
-            final LocalDate submittedOnDate = this.fromApiJsonHelper.extractLocalDateNamed(submittedOnDateParameterName, element);
+            final LocalDate submittedOnDate = this.fromApiJsonHelper.extractJavaLocalDateNamed(submittedOnDateParameterName, element);
             baseDataValidator.reset().parameter(submittedOnDateParameterName).value(submittedOnDate).notNull();
         }
 
@@ -862,7 +862,7 @@ public final class LoanApplicationCommandFromApiJsonHelper {
                     baseDataValidator.reset().parameter("charges").parameterAtIndexArray("amount", i).value(amount).notNull()
                             .positiveAmount();
 
-                    this.fromApiJsonHelper.extractLocalDateNamed("dueDate", loanChargeElement, dateFormat, locale);
+                    this.fromApiJsonHelper.extractJavaLocalDateNamed("dueDate", loanChargeElement, dateFormat, locale);
                 }
             }
         }
@@ -1072,13 +1072,13 @@ public final class LoanApplicationCommandFromApiJsonHelper {
             for (int i = 0; i < variationArray.size(); i++) {
                 final JsonObject jsonObject1 = variationArray.get(i).getAsJsonObject();
                 if (jsonObject1.has(LoanApiConstants.disbursementDateParameterName)) {
-                    LocalDate date1 = this.fromApiJsonHelper.extractLocalDateNamed(LoanApiConstants.disbursementDateParameterName,
+                    LocalDate date1 = this.fromApiJsonHelper.extractJavaLocalDateNamed(LoanApiConstants.disbursementDateParameterName,
                             jsonObject1, dateFormat, locale);
 
                     for (int j = i + 1; j < variationArray.size(); j++) {
                         final JsonObject jsonObject2 = variationArray.get(j).getAsJsonObject();
                         if (jsonObject2.has(LoanApiConstants.disbursementDateParameterName)) {
-                            LocalDate date2 = this.fromApiJsonHelper.extractLocalDateNamed(LoanApiConstants.disbursementDateParameterName,
+                            LocalDate date2 = this.fromApiJsonHelper.extractJavaLocalDateNamed(LoanApiConstants.disbursementDateParameterName,
                                     jsonObject2, dateFormat, locale);
                             if (date1.isAfter(date2)) {
                                 baseDataValidator.reset().parameter(LoanApiConstants.disbursementDataParameterName)
@@ -1117,7 +1117,7 @@ public final class LoanApplicationCommandFromApiJsonHelper {
                 int i = 0;
                 do {
                     final JsonObject jsonObject = variationArray.get(i).getAsJsonObject();
-                        LocalDate expectedDisbursementDate = this.fromApiJsonHelper.extractLocalDateNamed(
+                        LocalDate expectedDisbursementDate = this.fromApiJsonHelper.extractJavaLocalDateNamed(
                                 LoanApiConstants.disbursementDateParameterName, jsonObject, dateFormat, locale);
                         baseDataValidator.reset().parameter(LoanApiConstants.disbursementDataParameterName)
                         .parameterAtIndexArray(LoanApiConstants.disbursementDateParameterName, i).value(expectedDisbursementDate)

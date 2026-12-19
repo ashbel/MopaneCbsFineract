@@ -28,8 +28,8 @@ import java.util.List;
 import org.apache.fineract.organisation.monetary.domain.MonetaryCurrency;
 import org.apache.fineract.organisation.monetary.domain.Money;
 import org.apache.fineract.organisation.monetary.domain.MoneyHelper;
-import org.joda.time.LocalDate;
-import org.joda.time.LocalDateTime;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -41,7 +41,7 @@ import org.junit.Test;
 public class LoanLastUserTransactionDateTest {
 
     private static final MonetaryCurrency USD = new MonetaryCurrency("USD", 2, null);
-    private static final LocalDate DISBURSED = new LocalDate(2026, 11, 25);
+    private static final LocalDate DISBURSED = LocalDate.of(2026, 11, 25);
 
     @Before
     public void setUpMoneyRoundingMode() throws Exception {
@@ -53,7 +53,7 @@ public class LoanLastUserTransactionDateTest {
     @Test
     public void feesChargedDoesNotMoveTheLastUserTransactionDate() throws Exception {
         final Loan loan = loanDisbursedOn(DISBURSED);
-        transactions(loan).add(LoanTransaction.accrueAtDisbursement(null, money(252.89), null, new LocalDate(2026, 12, 9), null,
+        transactions(loan).add(LoanTransaction.accrueAtDisbursement(null, money(252.89), null, LocalDate.of(2026, 12, 9), null,
                 LocalDateTime.now(), null));
 
         assertEquals(DISBURSED, loan.getLastUserTransactionDate());
@@ -62,7 +62,7 @@ public class LoanLastUserTransactionDateTest {
     @Test
     public void repaymentStillMovesTheLastUserTransactionDate() throws Exception {
         final Loan loan = loanDisbursedOn(DISBURSED);
-        final LocalDate repaid = new LocalDate(2026, 12, 2);
+        final LocalDate repaid = LocalDate.of(2026, 12, 2);
         transactions(loan).add(LoanTransaction.repayment(null, money(100), null, repaid, null, LocalDateTime.now(), null));
 
         assertEquals(repaid, loan.getLastUserTransactionDate());
@@ -72,7 +72,7 @@ public class LoanLastUserTransactionDateTest {
         final java.lang.reflect.Constructor<Loan> constructor = Loan.class.getDeclaredConstructor();
         constructor.setAccessible(true);
         final Loan loan = constructor.newInstance();
-        loan.setActualDisbursementDate(date.toDate());
+        loan.setActualDisbursementDate(org.apache.fineract.infrastructure.core.service.DateUtils.toDateAtStartOfDay(date));
         return loan;
     }
 

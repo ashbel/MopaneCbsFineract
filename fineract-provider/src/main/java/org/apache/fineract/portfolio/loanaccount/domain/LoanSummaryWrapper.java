@@ -23,7 +23,7 @@ import java.util.Set;
 
 import org.apache.fineract.organisation.monetary.domain.MonetaryCurrency;
 import org.apache.fineract.organisation.monetary.domain.Money;
-import org.joda.time.LocalDate;
+import java.time.LocalDate;
 import org.springframework.stereotype.Component;
 
 /**

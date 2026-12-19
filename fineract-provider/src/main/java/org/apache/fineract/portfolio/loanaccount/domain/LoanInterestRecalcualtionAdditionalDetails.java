@@ -18,6 +18,7 @@
  */
 package org.apache.fineract.portfolio.loanaccount.domain;
 
+import org.apache.fineract.infrastructure.core.service.DateUtils;
 import java.math.BigDecimal;
 import java.util.Date;
 
@@ -28,7 +29,7 @@ import jakarta.persistence.Temporal;
 import jakarta.persistence.TemporalType;
 
 import org.apache.fineract.infrastructure.core.domain.AbstractPersistableCustom;
-import org.joda.time.LocalDate;
+import java.time.LocalDate;
 
 @Entity
 @Table(name = "m_loan_interest_recalculation_additional_details")
@@ -47,13 +48,13 @@ public class LoanInterestRecalcualtionAdditionalDetails extends AbstractPersista
 
     public LoanInterestRecalcualtionAdditionalDetails(final LocalDate effectiveDate, final BigDecimal amount) {
         if (effectiveDate != null) {
-            this.effectiveDate = effectiveDate.toDate();
+            this.effectiveDate = DateUtils.toDateAtStartOfDay(effectiveDate);
         }
         this.amount = amount;
     }
 
     public LocalDate getEffectiveDate() {
-        return new LocalDate(this.effectiveDate);
+        return DateUtils.toJavaLocalDateOrToday(this.effectiveDate);
     }
 
     public BigDecimal getAmount() {

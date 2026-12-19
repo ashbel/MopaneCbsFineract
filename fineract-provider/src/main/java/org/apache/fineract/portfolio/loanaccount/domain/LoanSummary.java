@@ -234,7 +234,7 @@ public final class LoanSummary {
 //        this.totalInterestOutstanding = totalInterestCharged.minus(this.totalInterestRepaid).minus(this.totalInterestWaived)
 //                .minus(this.totalInterestWrittenOff).getAmount();
 
-        this.totalInterestOutstanding = summaryWrapper.calculateTotalInterestOverdueOn(repaymentScheduleInstallments, currency, DateUtils.getLocalDateOfTenant()).getAmount();
+        this.totalInterestOutstanding = summaryWrapper.calculateTotalInterestOverdueOn(repaymentScheduleInstallments, currency, DateUtils.getJavaLocalDateOfTenant()).getAmount();
         
         final Money totalFeeChargesCharged = summaryWrapper.calculateTotalFeeChargesCharged(repaymentScheduleInstallments, currency).plus(
                 this.totalFeeChargesDueAtDisbursement);

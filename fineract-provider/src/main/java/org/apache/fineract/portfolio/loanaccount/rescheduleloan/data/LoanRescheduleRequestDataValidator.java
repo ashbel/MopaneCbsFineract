@@ -39,7 +39,7 @@ import org.apache.fineract.portfolio.loanaccount.domain.LoanCharge;
 import org.apache.fineract.portfolio.loanaccount.domain.LoanRepaymentScheduleInstallment;
 import org.apache.fineract.portfolio.loanaccount.rescheduleloan.RescheduleLoansApiConstants;
 import org.apache.fineract.portfolio.loanaccount.rescheduleloan.domain.LoanRescheduleRequest;
-import org.joda.time.LocalDate;
+import java.time.LocalDate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -107,7 +107,7 @@ public class LoanRescheduleRequestDataValidator {
         dataValidatorBuilder.reset().parameter(RescheduleLoansApiConstants.loanIdParamName).value(loanId).notNull()
                 .integerGreaterThanZero();
 
-        final LocalDate submittedOnDate = this.fromJsonHelper.extractLocalDateNamed(RescheduleLoansApiConstants.submittedOnDateParamName,
+        final LocalDate submittedOnDate = this.fromJsonHelper.extractJavaLocalDateNamed(RescheduleLoansApiConstants.submittedOnDateParamName,
                 jsonElement);
         dataValidatorBuilder.reset().parameter(RescheduleLoansApiConstants.submittedOnDateParamName).value(submittedOnDate).notNull();
 
@@ -116,7 +116,7 @@ public class LoanRescheduleRequestDataValidator {
                     .failWithCode("before.loan.disbursement.date", "Submission date cannot be before the loan disbursement date");
         }
 
-        final LocalDate rescheduleFromDate = this.fromJsonHelper.extractLocalDateNamed(
+        final LocalDate rescheduleFromDate = this.fromJsonHelper.extractJavaLocalDateNamed(
                 RescheduleLoansApiConstants.rescheduleFromDateParamName, jsonElement);
         dataValidatorBuilder.reset().parameter(RescheduleLoansApiConstants.rescheduleFromDateParamName).value(rescheduleFromDate).notNull();
 
@@ -145,7 +145,7 @@ public class LoanRescheduleRequestDataValidator {
         dataValidatorBuilder.reset().parameter(RescheduleLoansApiConstants.rescheduleReasonCommentParamName).value(rescheduleReasonComment)
                 .ignoreIfNull().notExceedingLengthOf(500);
 
-        final LocalDate adjustedDueDate = this.fromJsonHelper.extractLocalDateNamed(RescheduleLoansApiConstants.adjustedDueDateParamName,
+        final LocalDate adjustedDueDate = this.fromJsonHelper.extractJavaLocalDateNamed(RescheduleLoansApiConstants.adjustedDueDateParamName,
                 jsonElement);
 
         if (adjustedDueDate != null && rescheduleFromDate != null && adjustedDueDate.isBefore(rescheduleFromDate)) {
@@ -230,7 +230,7 @@ public class LoanRescheduleRequestDataValidator {
 
         final JsonElement jsonElement = jsonCommand.parsedJson();
 
-        final LocalDate approvedOnDate = this.fromJsonHelper.extractLocalDateNamed(RescheduleLoansApiConstants.approvedOnDateParam,
+        final LocalDate approvedOnDate = this.fromJsonHelper.extractJavaLocalDateNamed(RescheduleLoansApiConstants.approvedOnDateParam,
                 jsonElement);
         dataValidatorBuilder.reset().parameter(RescheduleLoansApiConstants.approvedOnDateParam).value(approvedOnDate).notNull();
 
@@ -300,7 +300,7 @@ public class LoanRescheduleRequestDataValidator {
 
         final JsonElement jsonElement = jsonCommand.parsedJson();
 
-        final LocalDate rejectedOnDate = this.fromJsonHelper.extractLocalDateNamed(RescheduleLoansApiConstants.rejectedOnDateParam,
+        final LocalDate rejectedOnDate = this.fromJsonHelper.extractJavaLocalDateNamed(RescheduleLoansApiConstants.rejectedOnDateParam,
                 jsonElement);
         dataValidatorBuilder.reset().parameter(RescheduleLoansApiConstants.rejectedOnDateParam).value(rejectedOnDate).notNull();
 

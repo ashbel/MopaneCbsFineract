@@ -29,7 +29,7 @@ import org.apache.fineract.infrastructure.core.exception.InvalidJsonException;
 import org.apache.fineract.infrastructure.core.serialization.AbstractFromApiJsonDeserializer;
 import org.apache.fineract.infrastructure.core.serialization.FromJsonHelper;
 import org.apache.fineract.portfolio.loanaccount.command.LoanUpdateCommand;
-import org.joda.time.LocalDate;
+import java.time.LocalDate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -60,7 +60,7 @@ public final class LoanUpdateCommandFromApiJsonDeserializer extends AbstractFrom
         this.fromApiJsonHelper.checkForUnsupportedParameters(typeOfMap, json, this.supportedParameters);
 
         final JsonElement element = this.fromApiJsonHelper.parse(json);
-        final LocalDate unassignedDate = this.fromApiJsonHelper.extractLocalDateNamed("unassignedDate", element);
+        final LocalDate unassignedDate = this.fromApiJsonHelper.extractJavaLocalDateNamed("unassignedDate", element);
 
         return new LoanUpdateCommand(unassignedDate);
     }

@@ -39,7 +39,7 @@ import org.apache.fineract.portfolio.loanaccount.domain.LoanRepaymentScheduleIns
 import org.apache.fineract.template.domain.Template;
 import org.apache.fineract.template.domain.TemplateMapper;
 import org.apache.fineract.template.service.TemplateMergeService;
-import org.joda.time.LocalDate;
+import java.time.LocalDate;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -78,7 +78,7 @@ public class TemplateMergeServiceTest {
 
     @Test
     public void compileLoanSummary() throws IOException {
-        LocalDate july2nd = new LocalDate(2012, 7, 2);
+        LocalDate july2nd = LocalDate.of(2012, 7, 2);
         MonetaryCurrency usDollars = new MonetaryCurrencyBuilder().withCode("USD").withDigitsAfterDecimal(2).build();
         List<LoanRepaymentScheduleInstallment> installments = LoanScheduleTestDataHelper.createSimpleLoanSchedule(july2nd, usDollars);
 

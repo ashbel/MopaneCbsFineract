@@ -43,7 +43,7 @@ import org.apache.fineract.portfolio.loanproduct.domain.AmortizationMethod;
 import org.apache.fineract.portfolio.loanproduct.domain.InterestCalculationPeriodMethod;
 import org.apache.fineract.portfolio.loanproduct.domain.InterestMethod;
 import org.apache.fineract.portfolio.loanproduct.serialization.LoanProductDataValidator;
-import org.joda.time.LocalDate;
+import java.time.LocalDate;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -163,7 +163,7 @@ public class WeeksInYearInterestTest {
 
     private LoanApplicationTerms weeklyFlatTerms(final WeeksInYearType weeksInYearType,
             final InterestCalculationPeriodMethod interestCalculationPeriodMethod, final DaysInYearType daysInYearType) {
-        final LocalDate disbursementDate = new LocalDate(2026, 1, 5);
+        final LocalDate disbursementDate = LocalDate.of(2026, 1, 5);
         final Money principal = Money.of(this.dollars, new BigDecimal("200"));
         return LoanApplicationTerms.assembleFrom(null, 8, PeriodFrequencyType.WEEKS, 8, 1, PeriodFrequencyType.WEEKS, null, null,
                 AmortizationMethod.EQUAL_PRINCIPAL, InterestMethod.FLAT, TWELVE_PERCENT, PeriodFrequencyType.MONTHS, new BigDecimal("144"),

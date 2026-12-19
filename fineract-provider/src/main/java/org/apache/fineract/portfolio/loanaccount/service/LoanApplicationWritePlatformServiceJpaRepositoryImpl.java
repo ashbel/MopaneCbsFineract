@@ -18,7 +18,6 @@
  */
 package org.apache.fineract.portfolio.loanaccount.service;
 
-import org.apache.fineract.infrastructure.core.service.DateUtils;
 import java.math.BigDecimal;
 import java.util.*;
 
@@ -98,7 +97,7 @@ import org.apache.fineract.portfolio.note.domain.NoteRepository;
 import org.apache.fineract.portfolio.savings.domain.SavingsAccount;
 import org.apache.fineract.portfolio.savings.domain.SavingsAccountAssembler;
 import org.apache.fineract.useradministration.domain.AppUser;
-import org.joda.time.LocalDate;
+import java.time.LocalDate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -309,7 +308,7 @@ public class LoanApplicationWritePlatformServiceJpaRepositoryImpl implements Loa
                                         +" should be after last transaction date of loan to be closed "+ lastUserTransactionOnLoanToClose);
                     }
                     BigDecimal loanOutstanding = this.loanReadPlatformService.retrieveLoanForeclosureTemplate(loanIdToClose,
-                            DateUtils.toJavaLocalDate(newLoanApplication.getDisbursementDate())).getAmount();
+                            newLoanApplication.getDisbursementDate()).getAmount();
                     final BigDecimal firstDisbursalAmount = newLoanApplication.getFirstDisbursalAmount();
                     if(loanOutstanding.compareTo(firstDisbursalAmount) > 0){
                         throw new GeneralPlatformDomainRuleException("error.msg.loan.amount.less.than.outstanding.of.loan.to.be.closed",
@@ -366,7 +365,7 @@ public class LoanApplicationWritePlatformServiceJpaRepositoryImpl implements Loa
                     final Integer repeatsOnDay = loanApplicationTerms.getWeekDayType().getValue();
                     final Integer repeatsOnNthDayOfMonth = loanApplicationTerms.getNthDay();
                     final Integer calendarEntityType = CalendarEntityType.LOANS.getValue();
-                    final Calendar loanCalendar = Calendar.createRepeatingCalendar(title, DateUtils.toJavaLocalDate(calendarStartDate),
+                    final Calendar loanCalendar = Calendar.createRepeatingCalendar(title, calendarStartDate,
                             CalendarType.COLLECTION.getValue(), calendarFrequencyType, frequency, repeatsOnDay, repeatsOnNthDayOfMonth);
                     this.calendarRepository.save(loanCalendar);
                     final CalendarInstance calendarInstance = CalendarInstance.from(loanCalendar, newLoanApplication.getId(),
@@ -519,7 +518,7 @@ public class LoanApplicationWritePlatformServiceJpaRepositoryImpl implements Loa
                 calendarFrequencyType = CalendarFrequencyType.from(loan.repaymentScheduleDetail().getRepaymentPeriodFrequencyType());
                 calendarStartDate = loan.getExpectedDisbursedOnLocalDate();
                 if (updatedRepeatsOnDay == null) {
-                    updatedRepeatsOnDay = calendarStartDate.getDayOfWeek();
+                    updatedRepeatsOnDay = calendarStartDate.getDayOfWeek().getValue();
                 }
             break;
             case WEEKLY:
@@ -529,7 +528,7 @@ public class LoanApplicationWritePlatformServiceJpaRepositoryImpl implements Loa
             break;
         }
          
-        final Calendar calendar = Calendar.createRepeatingCalendar(title, DateUtils.toJavaLocalDate(calendarStartDate), CalendarType.COLLECTION.getValue(),
+        final Calendar calendar = Calendar.createRepeatingCalendar(title, calendarStartDate, CalendarType.COLLECTION.getValue(),
                 calendarFrequencyType, frequency, updatedRepeatsOnDay, recalculationFrequencyNthDay);
         final CalendarInstance calendarInstance = CalendarInstance.from(calendar, loan.loanInterestRecalculationDetails().getId(),
                 calendarEntityType.getValue());
@@ -563,7 +562,7 @@ public class LoanApplicationWritePlatformServiceJpaRepositoryImpl implements Loa
             final Set<LoanCharge> existingCharges = existingLoanApplication.charges();
             Map<Long, LoanChargeData> chargesMap = new HashMap<>();
             for (LoanCharge charge : existingCharges) {
-                LoanChargeData chargeData = new LoanChargeData(charge.getId(), DateUtils.toJavaLocalDate(charge.getDueLocalDate()), charge.amountOrPercentage());
+                LoanChargeData chargeData = new LoanChargeData(charge.getId(), charge.getDueLocalDate(), charge.amountOrPercentage());
                 chargesMap.put(charge.getId(), chargeData);
             }
             List<LoanDisbursementDetails> disbursementDetails = this.loanUtilService.fetchDisbursementData(command.parsedJson()
@@ -603,7 +602,7 @@ public class LoanApplicationWritePlatformServiceJpaRepositoryImpl implements Loa
                 } else {
                     LoanChargeData chargeData = chargesMap.get(loanCharge.getId());
                     if (loanCharge.amountOrPercentage().compareTo(chargeData.amountOrPercentage()) != 0
-                            || (loanCharge.isSpecifiedDueDate() && !loanCharge.getDueLocalDate().equals(DateUtils.toJodaLocalDate(chargeData.getDueDate())))) {
+                            || (loanCharge.isSpecifiedDueDate() && !loanCharge.getDueLocalDate().equals(chargeData.getDueDate()))) {
                         isChargeModified = true;
                     }
                 }
@@ -726,7 +725,7 @@ public class LoanApplicationWritePlatformServiceJpaRepositoryImpl implements Loa
                                             +" should be after last transaction date of loan to be closed "+ lastUserTransactionOnLoanToClose);
                         }
                         BigDecimal loanOutstanding = this.loanReadPlatformService.retrieveLoanPrePaymentTemplate(loanIdToClose,
-                                DateUtils.toJavaLocalDate(existingLoanApplication.getDisbursementDate())).getAmount();
+                                existingLoanApplication.getDisbursementDate()).getAmount();
                         final BigDecimal firstDisbursalAmount = existingLoanApplication.getFirstDisbursalAmount();
                         if(loanOutstanding.compareTo(firstDisbursalAmount) > 0){
                             throw new GeneralPlatformDomainRuleException("error.msg.loan.amount.less.than.outstanding.of.loan.to.be.closed",
@@ -876,9 +875,9 @@ public class LoanApplicationWritePlatformServiceJpaRepositoryImpl implements Loa
                                 final Integer typeId = CalendarType.COLLECTION.getValue();
                                 final CalendarFrequencyType repaymentFrequencyType = CalendarFrequencyType.MONTHLY;
                                 final Integer interval = command.integerValueOfParameterNamed("repaymentEvery");
-                                LocalDate startDate = command.localDateValueOfParameterNamed("repaymentsStartingFromDate");
-                                if (startDate == null) startDate = command.localDateValueOfParameterNamed("expectedDisbursementDate");
-                                final Calendar newCalendar = Calendar.createRepeatingCalendar(title, DateUtils.toJavaLocalDate(startDate), typeId,
+                                LocalDate startDate = command.javaLocalDateValueOfParameterNamed("repaymentsStartingFromDate");
+                                if (startDate == null) startDate = command.javaLocalDateValueOfParameterNamed("expectedDisbursementDate");
+                                final Calendar newCalendar = Calendar.createRepeatingCalendar(title, startDate, typeId,
                                         repaymentFrequencyType, interval, (Integer) changes.get("repaymentFrequencyDayOfWeekType"),
                                         (Integer) changes.get("repaymentFrequencyNthDayType"));
                                 if (ciList != null && !ciList.isEmpty()) {
@@ -1094,7 +1093,7 @@ public class LoanApplicationWritePlatformServiceJpaRepositoryImpl implements Loa
 
         final JsonArray disbursementDataArray = command.arrayOfParameterNamed(LoanApiConstants.disbursementDataParameterName);
 
-        expectedDisbursementDate = command.localDateValueOfParameterNamed(LoanApiConstants.disbursementDateParameterName);
+        expectedDisbursementDate = command.javaLocalDateValueOfParameterNamed(LoanApiConstants.disbursementDateParameterName);
         if (expectedDisbursementDate == null) {
             expectedDisbursementDate = loan.getExpectedDisbursedOnLocalDate();
         }
@@ -1158,7 +1157,7 @@ public class LoanApplicationWritePlatformServiceJpaRepositoryImpl implements Loa
                                     +" should be after last transaction date of loan to be closed "+ lastUserTransactionOnLoanToClose);
                 }
                 BigDecimal loanOutstanding = this.loanReadPlatformService.retrieveLoanForeclosureTemplate(loanIdToClose,
-                        DateUtils.toJavaLocalDate(expectedDisbursementDate)).getAmount();
+                        expectedDisbursementDate).getAmount();
                 final BigDecimal firstDisbursalAmount = loan.getFirstDisbursalAmount();
                 if(loanOutstanding.compareTo(firstDisbursalAmount) > 0){
                     throw new GeneralPlatformDomainRuleException("error.msg.loan.amount.less.than.outstanding.of.loan.to.be.closed",
@@ -1317,8 +1316,8 @@ public class LoanApplicationWritePlatformServiceJpaRepositoryImpl implements Loa
     }
 
     private void validateSubmittedOnDate(final Loan loan) {
-        final LocalDate startDate = DateUtils.toJodaLocalDate(loan.loanProduct().getStartDate());
-        final LocalDate closeDate = DateUtils.toJodaLocalDate(loan.loanProduct().getCloseDate());
+        final LocalDate startDate = loan.loanProduct().getStartDate();
+        final LocalDate closeDate = loan.loanProduct().getCloseDate();
         final LocalDate expectedFirstRepaymentOnDate = loan.getExpectedFirstRepaymentOnDate();
         final LocalDate submittedOnDate = loan.getSubmittedOnDate();
 

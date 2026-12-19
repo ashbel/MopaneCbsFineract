@@ -19,7 +19,7 @@
 package org.apache.fineract.portfolio.loanaccount.exception;
 
 import org.apache.fineract.infrastructure.core.exception.AbstractPlatformDomainRuleException;
-import org.joda.time.LocalDate;
+import java.time.LocalDate;
 
 /**
  * {@link AbstractPlatformDomainRuleException} thrown when a number of days

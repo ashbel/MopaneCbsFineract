@@ -22,7 +22,6 @@ import static org.apache.fineract.portfolio.account.api.AccountTransfersApiConst
 import static org.apache.fineract.portfolio.account.api.AccountTransfersApiConstants.transferDateParamName;
 import static org.apache.fineract.portfolio.account.api.AccountTransfersApiConstants.transferDescriptionParamName;
 
-import org.apache.fineract.infrastructure.core.service.DateUtils;
 import java.math.BigDecimal;
 
 import java.time.LocalDate;
@@ -108,7 +107,7 @@ public class AccountTransferAssembler {
                     accountTransferDTO.getTransferType());
         }
         AccountTransferTransaction accountTransferTransaction = AccountTransferTransaction.savingsToLoanTransfer(accountTransferDetails,
-                savingsAccountTransaction, loanTransaction, DateUtils.toJavaLocalDate(accountTransferDTO.getTransactionDate()), transactionMonetaryAmount,
+                savingsAccountTransaction, loanTransaction, accountTransferDTO.getTransactionDate(), transactionMonetaryAmount,
                 accountTransferDTO.getDescription());
         accountTransferDetails.addAccountTransferTransaction(accountTransferTransaction);
         return accountTransferDetails;
@@ -125,7 +124,7 @@ public class AccountTransferAssembler {
         }
 
         AccountTransferTransaction accountTransferTransaction = AccountTransferTransaction.savingsToSavingsTransfer(accountTransferDetails,
-                withdrawal, deposit, DateUtils.toJavaLocalDate(accountTransferDTO.getTransactionDate()), transactionMonetaryAmount,
+                withdrawal, deposit, accountTransferDTO.getTransactionDate(), transactionMonetaryAmount,
                 accountTransferDTO.getDescription());
         accountTransferDetails.addAccountTransferTransaction(accountTransferTransaction);
         return accountTransferDetails;
@@ -140,7 +139,7 @@ public class AccountTransferAssembler {
                     accountTransferDTO.getTransferType());
         }
         AccountTransferTransaction accountTransferTransaction = AccountTransferTransaction.LoanTosavingsTransfer(accountTransferDetails,
-                deposit, loanRefundTransaction, DateUtils.toJavaLocalDate(accountTransferDTO.getTransactionDate()), transactionMonetaryAmount,
+                deposit, loanRefundTransaction, accountTransferDTO.getTransactionDate(), transactionMonetaryAmount,
                 accountTransferDTO.getDescription());
         accountTransferDetails.addAccountTransferTransaction(accountTransferTransaction);
         return accountTransferDetails;
@@ -155,7 +154,7 @@ public class AccountTransferAssembler {
                     accountTransferDTO.getFromTransferType());
         }
         AccountTransferTransaction accountTransferTransaction = AccountTransferTransaction.LoanToLoanTransfer(accountTransferDetails,
-                disburseTransaction, repaymentTransaction, DateUtils.toJavaLocalDate(accountTransferDTO.getTransactionDate()), transactionMonetaryAmount,
+                disburseTransaction, repaymentTransaction, accountTransferDTO.getTransactionDate(), transactionMonetaryAmount,
                 accountTransferDTO.getDescription());
         accountTransferDetails.addAccountTransferTransaction(accountTransferTransaction);
         return accountTransferDetails;

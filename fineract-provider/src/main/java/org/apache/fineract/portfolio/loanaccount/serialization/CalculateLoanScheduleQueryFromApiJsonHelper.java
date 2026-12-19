@@ -33,7 +33,7 @@ import org.apache.fineract.infrastructure.core.exception.PlatformApiDataValidati
 import org.apache.fineract.infrastructure.core.serialization.FromJsonHelper;
 import org.apache.fineract.portfolio.loanaccount.api.LoanApiConstants;
 import org.apache.fineract.portfolio.loanproduct.LoanProductConstants;
-import org.joda.time.LocalDate;
+import java.time.LocalDate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -112,13 +112,13 @@ public final class CalculateLoanScheduleQueryFromApiJsonHelper {
                 repaymentEvery, repaymentEveryType);
 
         final String expectedDisbursementDateParameterName = "expectedDisbursementDate";
-        final LocalDate expectedDisbursementDate = this.fromApiJsonHelper.extractLocalDateNamed(expectedDisbursementDateParameterName,
+        final LocalDate expectedDisbursementDate = this.fromApiJsonHelper.extractJavaLocalDateNamed(expectedDisbursementDateParameterName,
                 element);
 
         LocalDate repaymentsStartingFromDate = null;
         final String repaymentsStartingFromDateParameterName = "repaymentsStartingFromDate";
         if (this.fromApiJsonHelper.parameterExists(repaymentsStartingFromDateParameterName, element)) {
-            repaymentsStartingFromDate = this.fromApiJsonHelper.extractLocalDateNamed(repaymentsStartingFromDateParameterName, element);
+            repaymentsStartingFromDate = this.fromApiJsonHelper.extractJavaLocalDateNamed(repaymentsStartingFromDateParameterName, element);
         }
 
         validateRepaymentsStartingFromDateIsAfterDisbursementDate(dataValidationErrors, expectedDisbursementDate,

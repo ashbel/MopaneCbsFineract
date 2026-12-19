@@ -25,7 +25,6 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
-import org.apache.fineract.infrastructure.core.service.DateUtils;
 import org.apache.fineract.infrastructure.core.service.ScrollableQueries;
 import org.apache.fineract.infrastructure.codes.data.CodeValueData;
 import org.apache.fineract.infrastructure.codes.service.CodeValueReadPlatformService;
@@ -187,7 +186,7 @@ public class LoanRescheduleRequestReadPlatformServiceImpl implements LoanResched
             final int termType = rs.getInt("termType");
 
             final LoanTermVariationsData loanTermVariationsData = new LoanTermVariationsData(id,
-                    LoanEnumerations.loanvariationType(termType), DateUtils.toJodaLocalDate(variationApplicableFrom), decimalValue, DateUtils.toJodaLocalDate(dateValue), // Joda boundary: loan term variations and disbursements still on Joda-Time
+                    LoanEnumerations.loanvariationType(termType), variationApplicableFrom, decimalValue, dateValue,
                     isSpecificToInstallment);
             return loanTermVariationsData;
         }

@@ -21,9 +21,6 @@ package org.apache.fineract.infrastructure.core.service;
 import java.time.LocalDate;
 import java.util.Locale;
 
-import org.joda.time.format.DateTimeFormat;
-import org.joda.time.format.DateTimeFormatter;
-
 /**
  * The date format a request asked for (its {@code dateFormat} and {@code locale}), for writing dates back into messages.
  * It formats as Joda did, through {@link DateUtils#formatJavaLocalDate(LocalDate, String, Locale)}; with no pattern it
@@ -35,28 +32,14 @@ public final class UserDateFormat {
 
     private final String pattern;
     private final Locale locale;
-    private final DateTimeFormatter jodaFormatter;
 
     private UserDateFormat(final String pattern, final Locale locale) {
-        this(pattern, locale, null);
-    }
-
-    private UserDateFormat(final String pattern, final Locale locale, final DateTimeFormatter jodaFormatter) {
         this.pattern = pattern;
         this.locale = locale;
-        this.jodaFormatter = jodaFormatter;
     }
 
     public static UserDateFormat of(final String pattern, final Locale locale) {
         return pattern == null ? ISO : new UserDateFormat(pattern, locale);
-    }
-
-    /**
-     * A formatter that a module still on Joda-Time built; formats exactly as Joda's {@code toString(fmt)} did, ISO when
-     * null.
-     */
-    public static UserDateFormat ofJoda(final DateTimeFormatter jodaFormatter) {
-        return jodaFormatter == null ? ISO : new UserDateFormat(null, null, jodaFormatter);
     }
 
     /** ISO {@code yyyy-MM-dd}, for messages about dates the request did not send. */
@@ -65,17 +48,6 @@ public final class UserDateFormat {
     }
 
     public String format(final LocalDate date) {
-        if (this.jodaFormatter != null) {
-            return this.jodaFormatter.print(DateUtils.toJodaLocalDate(date));
-        }
         return this.pattern == null ? date.toString() : DateUtils.formatJavaLocalDate(date, this.pattern, this.locale);
-    }
-
-    /** The same format for modules still on Joda-Time; null for ISO, which Joda's {@code toString} takes as ISO. */
-    public DateTimeFormatter toJodaFormatter() {
-        if (this.jodaFormatter != null) {
-            return this.jodaFormatter;
-        }
-        return this.pattern == null ? null : DateTimeFormat.forPattern(this.pattern).withLocale(this.locale);
     }
 }

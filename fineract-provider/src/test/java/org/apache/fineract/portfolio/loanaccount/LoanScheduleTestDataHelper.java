@@ -23,7 +23,7 @@ import java.util.List;
 
 import org.apache.fineract.organisation.monetary.domain.MonetaryCurrency;
 import org.apache.fineract.portfolio.loanaccount.domain.LoanRepaymentScheduleInstallment;
-import org.joda.time.LocalDate;
+import java.time.LocalDate;
 
 /**
  * Helper class for creating loan schedule data suitable for testing.

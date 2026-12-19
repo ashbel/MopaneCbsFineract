@@ -18,6 +18,7 @@
  */
 package org.apache.fineract.portfolio.loanaccount.service;
 
+import java.time.temporal.ChronoUnit;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -49,8 +50,7 @@ import org.apache.fineract.portfolio.loanaccount.exception.LoanNotFoundException
 import org.apache.fineract.portfolio.loanaccount.loanschedule.data.LoanSchedulePeriodData;
 import org.apache.fineract.portfolio.loanproduct.service.LoanEnumerations;
 import org.apache.fineract.useradministration.domain.AppUserRepositoryWrapper;
-import org.joda.time.Days;
-import org.joda.time.LocalDate;
+import java.time.LocalDate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -149,7 +149,7 @@ public class LoanAccrualWritePlatformServiceImpl implements LoanAccrualWritePlat
             }
         }
 
-        int totalNumberOfDays = Days.daysBetween(interestStartDate, accrualData.getDueDateAsLocaldate()).getDays();
+        int totalNumberOfDays = (int) ChronoUnit.DAYS.between(interestStartDate, accrualData.getDueDateAsLocaldate());
         LocalDate startDate = accrualData.getFromDateAsLocaldate();
         if (accrualData.getInterestCalculatedFrom() != null && startDate.isBefore(accrualData.getInterestCalculatedFrom())) {
             if (accrualData.getInterestCalculatedFrom().isBefore(tilldate)) {
@@ -158,7 +158,7 @@ public class LoanAccrualWritePlatformServiceImpl implements LoanAccrualWritePlat
                 startDate = tilldate;
             }
         }
-        int daysToBeAccrued = Days.daysBetween(startDate, tilldate).getDays();
+        int daysToBeAccrued = (int) ChronoUnit.DAYS.between(startDate, tilldate);
         double interestPerDay = accrualData.getAccruableIncome().doubleValue() / totalNumberOfDays;
         BigDecimal amount = BigDecimal.ZERO;
         BigDecimal interestportion = null;
@@ -275,7 +275,7 @@ public class LoanAccrualWritePlatformServiceImpl implements LoanAccrualWritePlat
         String transactionSql = "INSERT INTO m_loan_transaction  (loan_id,office_id,is_reversed,transaction_type_enum,transaction_date,amount,interest_portion_derived,"
                 + "fee_charges_portion_derived,penalty_charges_portion_derived, submitted_on_date,outstanding_loan_balance_derived) VALUES (?, ?, 0, ?, ?, ?, ?, ?, ?, ?,?)";
         this.jdbcTemplate.update(transactionSql, scheduleAccrualData.getLoanId(), scheduleAccrualData.getOfficeId(),
-                LoanTransactionType.ACCRUAL.getValue(), accruedTill.toDate(), amount, interestportion, feeportion, penaltyportion,
+                LoanTransactionType.ACCRUAL.getValue(), DateUtils.toDateAtStartOfDay(accruedTill), amount, interestportion, feeportion, penaltyportion,
                 DateUtils.getDateOfTenant(),outStandingBalance);
         @SuppressWarnings("deprecation")
         final Long transactonId = this.jdbcTemplate.queryForObject("SELECT LAST_INSERT_ID()", Long.class);
@@ -297,7 +297,7 @@ public class LoanAccrualWritePlatformServiceImpl implements LoanAccrualWritePlat
                 scheduleAccrualData.getRepaymentScheduleId());
 
         String updateLoan = "UPDATE m_loan  SET accrued_till=?  WHERE  id=?";
-        this.jdbcTemplate.update(updateLoan, accruedTill.toDate(), scheduleAccrualData.getLoanId());
+        this.jdbcTemplate.update(updateLoan, DateUtils.toDateAtStartOfDay(accruedTill), scheduleAccrualData.getLoanId());
         final Map<String, Object> accountingBridgeData = deriveAccountingBridgeData(scheduleAccrualData, transactionMap);
         this.journalEntryWritePlatformService.createJournalEntriesForLoan(accountingBridgeData);
     }
@@ -399,7 +399,7 @@ public class LoanAccrualWritePlatformServiceImpl implements LoanAccrualWritePlat
                         }
                     }
                 }
-            } else if (DateUtils.toJodaLocalDate(loanCharge.getDueDate()).isAfter(startDate) && !DateUtils.toJodaLocalDate(loanCharge.getDueDate()).isAfter(endDate)) {
+            } else if (loanCharge.getDueDate().isAfter(startDate) && !loanCharge.getDueDate().isAfter(endDate)) {
                 chargeAmount = loanCharge.getAmount();
                 if (loanCharge.getAmountUnrecognized() != null) {
                     chargeAmount = chargeAmount.subtract(loanCharge.getAmountUnrecognized());
@@ -444,10 +444,9 @@ public class LoanAccrualWritePlatformServiceImpl implements LoanAccrualWritePlat
             Collection<LoanTransactionData> loanTransactionDatas = new ArrayList<>();
 
             for (LoanTransactionData loanTransactionData : loanWaiverTansactions) {
-                if (!DateUtils.toJodaLocalDate(loanTransactionData.dateOf()).isAfter(accrualData.getFromDateAsLocaldate())
-                        || (DateUtils.toJodaLocalDate(loanTransactionData.dateOf()).isAfter(accrualData.getFromDateAsLocaldate())
-                                && !DateUtils.toJodaLocalDate(loanTransactionData.dateOf()).isAfter(accrualData.getDueDateAsLocaldate()) && !DateUtils.toJodaLocalDate(loanTransactionData
-                                .dateOf()).isAfter(tilldate))) {
+                if (!loanTransactionData.dateOf().isAfter(accrualData.getFromDateAsLocaldate())
+                        || (loanTransactionData.dateOf().isAfter(accrualData.getFromDateAsLocaldate())
+                                && !loanTransactionData.dateOf().isAfter(accrualData.getDueDateAsLocaldate()) && !loanTransactionData.dateOf().isAfter(tilldate))) {
                     loanTransactionDatas.add(loanTransactionData);
                 }
             }

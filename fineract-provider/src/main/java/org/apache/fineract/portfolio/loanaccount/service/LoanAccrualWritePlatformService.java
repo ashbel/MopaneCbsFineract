@@ -21,7 +21,7 @@ package org.apache.fineract.portfolio.loanaccount.service;
 import java.util.Collection;
 
 import org.apache.fineract.portfolio.loanaccount.data.LoanScheduleAccrualData;
-import org.joda.time.LocalDate;
+import java.time.LocalDate;
 
 public interface LoanAccrualWritePlatformService {
 
