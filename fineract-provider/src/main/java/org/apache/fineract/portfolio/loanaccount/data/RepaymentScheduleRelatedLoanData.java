@@ -20,8 +20,9 @@ package org.apache.fineract.portfolio.loanaccount.data;
 
 import java.math.BigDecimal;
 
+import org.apache.fineract.infrastructure.core.service.DateUtils;
 import org.apache.fineract.organisation.monetary.data.CurrencyData;
-import org.joda.time.LocalDate;
+import java.time.LocalDate;
 
 /**
  * Immutable data object representing repayment schedule related information.
@@ -76,6 +77,6 @@ public class RepaymentScheduleRelatedLoanData {
 
     public DisbursementData disbursementData() {
         BigDecimal waivedChargeAmount = null;
-        return new DisbursementData(null, this.expectedDisbursementDate, this.actualDisbursementDate, this.principal, null, null, waivedChargeAmount);
+        return new DisbursementData(null, DateUtils.toJodaLocalDate(this.expectedDisbursementDate), DateUtils.toJodaLocalDate(this.actualDisbursementDate), this.principal, null, null, waivedChargeAmount); // Joda boundary: loan term variations and disbursements still on Joda-Time
     }
 }

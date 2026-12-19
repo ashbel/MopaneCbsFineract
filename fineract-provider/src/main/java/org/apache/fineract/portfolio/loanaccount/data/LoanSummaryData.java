@@ -21,7 +21,7 @@ package org.apache.fineract.portfolio.loanaccount.data;
 import java.math.BigDecimal;
 
 import org.apache.fineract.organisation.monetary.data.CurrencyData;
-import org.joda.time.LocalDate;
+import java.time.LocalDate;
 
 /**
  * Immutable data object representing loan summary information.

@@ -18,7 +18,6 @@
  */
 package org.apache.fineract.infrastructure.bulkimport.importhandler.loanrepayment;
 
-import org.apache.fineract.infrastructure.core.service.DateUtils;
 import java.time.LocalDate;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
@@ -91,7 +90,7 @@ public class LoanRepaymentImportHandler implements ImportHandler {
         Integer routingCode = ImportHandlerUtils.readAsInt(LoanRepaymentConstants.ROUTING_CODE_COL, row);
         Integer receiptNumber = ImportHandlerUtils.readAsInt(LoanRepaymentConstants.RECEIPT_NO_COL, row);
         Integer bankNumber = ImportHandlerUtils.readAsInt(LoanRepaymentConstants.BANK_NO_COL, row);
-        return LoanTransactionData.importInstance(repaymentAmount, DateUtils.toJodaLocalDate(repaymentDate), repaymentTypeId, accountNumber, // Joda boundary: loans still on Joda-Time
+        return LoanTransactionData.importInstance(repaymentAmount, repaymentDate, repaymentTypeId, accountNumber,
                 checkNumber, routingCode, receiptNumber, bankNumber, loanAccountId, "", row.getRowNum(),locale,dateFormat);
     }
 

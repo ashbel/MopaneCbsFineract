@@ -124,7 +124,7 @@ public class LoanTransactionsApiResource {
             } else {
                 transactionDate = LocalDate.fromDateFields(transactionDateParam.getDate("transactionDate", dateFormat, locale));
             }
-            transactionData = this.loanReadPlatformService.retrieveLoanPrePaymentTemplate(loanId, transactionDate);
+            transactionData = this.loanReadPlatformService.retrieveLoanPrePaymentTemplate(loanId, DateUtils.toJavaLocalDate(transactionDate));
         } else if (is(commandParam, "refundbycash")) {
             transactionData = this.loanReadPlatformService.retrieveRefundByCashTemplate(loanId);
         } else if (is(commandParam, "refundbytransfer")) {
@@ -136,7 +136,7 @@ public class LoanTransactionsApiResource {
             } else {
                 transactionDate = LocalDate.fromDateFields(transactionDateParam.getDate("transactionDate", dateFormat, locale));
             }
-            transactionData = this.loanReadPlatformService.retrieveLoanForeclosureTemplate(loanId, transactionDate);
+            transactionData = this.loanReadPlatformService.retrieveLoanForeclosureTemplate(loanId, DateUtils.toJavaLocalDate(transactionDate));
         } else {
             throw new UnrecognizedQueryParamException("command", commandParam);
         }

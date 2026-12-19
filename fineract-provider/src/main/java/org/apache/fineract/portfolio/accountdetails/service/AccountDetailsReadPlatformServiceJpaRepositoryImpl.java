@@ -529,12 +529,12 @@ public class AccountDetailsReadPlatformServiceJpaRepositoryImpl implements Accou
                 inArrears = false;
             }
 
-            final LoanApplicationTimelineData timeline = new LoanApplicationTimelineData(DateUtils.toJodaLocalDate(submittedOnDate), submittedByUsername, // Joda boundary: loans still on Joda-Time
-                    submittedByFirstname, submittedByLastname, DateUtils.toJodaLocalDate(rejectedOnDate), rejectedByUsername, rejectedByFirstname, rejectedByLastname, // Joda boundary: loans still on Joda-Time
-                    DateUtils.toJodaLocalDate(withdrawnOnDate), withdrawnByUsername, withdrawnByFirstname, withdrawnByLastname, DateUtils.toJodaLocalDate(approvedOnDate), approvedByUsername, // Joda boundary: loans still on Joda-Time
-                    approvedByFirstname, approvedByLastname, DateUtils.toJodaLocalDate(expectedDisbursementDate), DateUtils.toJodaLocalDate(actualDisbursementDate), disbursedByUsername, // Joda boundary: loans still on Joda-Time
-                    disbursedByFirstname, disbursedByLastname, DateUtils.toJodaLocalDate(closedOnDate), closedByUsername, closedByFirstname, closedByLastname, // Joda boundary: loans still on Joda-Time
-                    DateUtils.toJodaLocalDate(expectedMaturityDate), DateUtils.toJodaLocalDate(writtenOffOnDate), closedByUsername, closedByFirstname, closedByLastname); // Joda boundary: loans still on Joda-Time
+            final LoanApplicationTimelineData timeline = new LoanApplicationTimelineData(submittedOnDate, submittedByUsername,
+                    submittedByFirstname, submittedByLastname, rejectedOnDate, rejectedByUsername, rejectedByFirstname, rejectedByLastname,
+                    withdrawnOnDate, withdrawnByUsername, withdrawnByFirstname, withdrawnByLastname, approvedOnDate, approvedByUsername,
+                    approvedByFirstname, approvedByLastname, expectedDisbursementDate, actualDisbursementDate, disbursedByUsername,
+                    disbursedByFirstname, disbursedByLastname, closedOnDate, closedByUsername, closedByFirstname, closedByLastname,
+                    expectedMaturityDate, writtenOffOnDate, closedByUsername, closedByFirstname, closedByLastname);
 
             return new LoanAccountSummaryData(id, accountNo, externalId, productId, loanProductName, shortLoanProductName, loanStatus, loanType, loanCycle,
                     timeline, inArrears,originalLoan,loanBalance,amountPaid);

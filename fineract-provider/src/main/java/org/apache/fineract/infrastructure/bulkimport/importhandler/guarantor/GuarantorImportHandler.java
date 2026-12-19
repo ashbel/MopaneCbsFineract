@@ -18,7 +18,6 @@
  */
 package org.apache.fineract.infrastructure.bulkimport.importhandler.guarantor;
 
-import org.apache.fineract.infrastructure.core.service.DateUtils;
 import java.time.LocalDate;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
@@ -110,7 +109,7 @@ public class GuarantorImportHandler implements ImportHandler {
         BigDecimal amount = BigDecimal.valueOf(ImportHandlerUtils.readAsDouble(GuarantorConstants.AMOUNT, row));
 
         return GuarantorData.importInstance(guarantorTypeId,clientRelationshipTypeId,entityId,firstname,
-                lastname,addressLine1, addressLine2,city,DateUtils.toJodaLocalDate(dob),zip,savingsId,amount, row.getRowNum(), loanAccountId,locale,dateFormat); // Joda boundary: loan guarantors still on Joda-Time
+                lastname,addressLine1, addressLine2,city,dob,zip,savingsId,amount, row.getRowNum(), loanAccountId,locale,dateFormat);
     }
 
     public Count importEntity(String dateFormat) {

@@ -54,7 +54,13 @@ public class JodaFreePackagesTest {
             "portfolio/loanproduct", "portfolio/accountdetails", "scheduledjobs", "portfolio/account", "portfolio/self",
             "infrastructure/bulkimport", "portfolio/interestratechart",
             "organisation/holiday", "organisation/workingdays", "portfolio/calendar", "portfolio/savings",
-            "infrastructure/core/domain/LocalDateInterval.java");
+            "infrastructure/core/domain/LocalDateInterval.java", "portfolio/loanaccount/data", "portfolio/loanaccount/guarantor/data",
+            "portfolio/loanaccount/rescheduleloan/data/LoanRescheduleRequestData.java",
+            "portfolio/loanaccount/rescheduleloan/data/LoanRescheduleRequestTimelineData.java",
+            "portfolio/loanaccount/service/LoanReadPlatformService.java", "portfolio/loanaccount/service/LoanReadPlatformServiceImpl.java",
+            "portfolio/loanaccount/service/LoanChargeReadPlatformServiceImpl.java",
+            "portfolio/loanaccount/guarantor/service/GuarantorReadPlatformServiceImpl.java",
+            "portfolio/loanaccount/rescheduleloan/service/LoanRescheduleRequestReadPlatformServiceImpl.java");
 
     /**
      * Files inside a migrated package that stay on Joda until the module they serve moves. Each must still exist; take it
@@ -64,7 +70,11 @@ public class JodaFreePackagesTest {
             // what loans and savings hand to a transfer, and the service that passes it back to them (Joda dates and formatter)
             "portfolio/account/data/AccountTransferDTO.java", "portfolio/account/service/AccountTransfersWritePlatformServiceImpl.java",
             // writes the Joda dates of the loan, savings and calendar data that imports send
-            "infrastructure/bulkimport/importhandler/helper/DateSerializer.java");
+            "infrastructure/bulkimport/importhandler/helper/DateSerializer.java",
+            // what the loan schedule generator and accruals work with (Joda dates)
+            "portfolio/loanaccount/data/DisbursementData.java", "portfolio/loanaccount/data/LoanScheduleAccrualData.java",
+            "portfolio/loanaccount/data/LoanTermVariationsData.java", "portfolio/loanaccount/data/LoanTermVariationsDataWrapper.java",
+            "portfolio/loanaccount/data/ScheduleGeneratorDTO.java");
 
     /**
      * Calls that hand back a Joda value without the caller importing Joda, {@code DateUtils.toJodaLocalDate} included. A

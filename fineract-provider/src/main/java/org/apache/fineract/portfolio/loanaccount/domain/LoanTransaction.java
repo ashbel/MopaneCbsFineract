@@ -623,7 +623,7 @@ public class LoanTransaction extends AbstractPersistableCustom<Long> {
             paymentDetailData = this.paymentDetail.toData();
         }
         return new LoanTransactionData(getId(), this.office.getId(), this.office.getName(), transactionType, paymentDetailData,
-                currencyData, getTransactionDate(), this.amount, this.principalPortion, this.interestPortion, this.feeChargesPortion,
+                currencyData, DateUtils.toJavaLocalDate(getTransactionDate()), this.amount, this.principalPortion, this.interestPortion, this.feeChargesPortion,
                 this.penaltyChargesPortion, this.overPaymentPortion, this.externalId, transfer, null, outstandingLoanBalance,
                 this.unrecognizedIncomePortion, this.manuallyAdjustedOrReversed);
     }

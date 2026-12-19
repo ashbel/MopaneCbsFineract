@@ -399,7 +399,7 @@ public class LoanAccrualWritePlatformServiceImpl implements LoanAccrualWritePlat
                         }
                     }
                 }
-            } else if (loanCharge.getDueDate().isAfter(startDate) && !loanCharge.getDueDate().isAfter(endDate)) {
+            } else if (DateUtils.toJodaLocalDate(loanCharge.getDueDate()).isAfter(startDate) && !DateUtils.toJodaLocalDate(loanCharge.getDueDate()).isAfter(endDate)) {
                 chargeAmount = loanCharge.getAmount();
                 if (loanCharge.getAmountUnrecognized() != null) {
                     chargeAmount = chargeAmount.subtract(loanCharge.getAmountUnrecognized());
@@ -444,10 +444,10 @@ public class LoanAccrualWritePlatformServiceImpl implements LoanAccrualWritePlat
             Collection<LoanTransactionData> loanTransactionDatas = new ArrayList<>();
 
             for (LoanTransactionData loanTransactionData : loanWaiverTansactions) {
-                if (!loanTransactionData.dateOf().isAfter(accrualData.getFromDateAsLocaldate())
-                        || (loanTransactionData.dateOf().isAfter(accrualData.getFromDateAsLocaldate())
-                                && !loanTransactionData.dateOf().isAfter(accrualData.getDueDateAsLocaldate()) && !loanTransactionData
-                                .dateOf().isAfter(tilldate))) {
+                if (!DateUtils.toJodaLocalDate(loanTransactionData.dateOf()).isAfter(accrualData.getFromDateAsLocaldate())
+                        || (DateUtils.toJodaLocalDate(loanTransactionData.dateOf()).isAfter(accrualData.getFromDateAsLocaldate())
+                                && !DateUtils.toJodaLocalDate(loanTransactionData.dateOf()).isAfter(accrualData.getDueDateAsLocaldate()) && !DateUtils.toJodaLocalDate(loanTransactionData
+                                .dateOf()).isAfter(tilldate))) {
                     loanTransactionDatas.add(loanTransactionData);
                 }
             }

@@ -42,7 +42,7 @@ import org.apache.fineract.portfolio.loanaccount.guarantor.data.GuarantorFunding
 import org.apache.fineract.portfolio.loanaccount.guarantor.data.GuarantorTransactionData;
 import org.apache.fineract.portfolio.savings.data.DepositAccountOnHoldTransactionData;
 import org.apache.fineract.portfolio.savings.service.SavingsEnumerations;
-import org.joda.time.LocalDate;
+import java.time.LocalDate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
@@ -142,7 +142,7 @@ public class GuarantorReadPlatformServiceImpl implements GuarantorReadPlatformSe
             final Long entityId = rs.getLong("entityId");
             final String firstname = rs.getString("firstname");
             final String lastname = rs.getString("lastname");
-            final LocalDate dob = JdbcSupport.getLocalDate(rs, "dateOfBirth");
+            final LocalDate dob = JdbcSupport.getJavaLocalDate(rs, "dateOfBirth");
             final String addressLine1 = rs.getString("addressLine1");
             final String addressLine2 = rs.getString("addressLine2");
             final String city = rs.getString("city");
