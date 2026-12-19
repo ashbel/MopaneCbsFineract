@@ -23,9 +23,6 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 
-import org.joda.time.LocalDate;
-import org.joda.time.LocalDateTime;
-import org.joda.time.ReadableInstant;
 
 public class ApiErrorMessageArg {
 
@@ -55,9 +52,9 @@ public class ApiErrorMessageArg {
     }
 
     /**
-     * Error bodies are written by Jersey's Jackson, which has no Joda support: a Joda value here turned a 400/403 into
-     * a 500. Write Joda values the way Jackson 1 did under Jersey 1, which is also how the API's Gson adapters write
-     * dates: {@code [year, month, day]} for a {@link LocalDate}. Arrays and collections are converted element by
+     * Error bodies are written by Jersey's Jackson, which has no java.time support: a date here turned a 400/403 into a
+     * 500. Write dates the way Jackson 1 wrote Joda's under Jersey 1, which is also how the API's Gson adapters write
+     * them: {@code [year, month, day]} for a {@link java.time.LocalDate}. Arrays and collections are converted element by
      * element: a validator that passes its varargs on as one argument hands over an {@code Object[]} of dates.
      */
     static Object jsonSafe(final Object value) {
@@ -75,16 +72,12 @@ public class ApiErrorMessageArg {
             }
             return safe;
         }
-        if (value instanceof LocalDate) {
-            final LocalDate date = (LocalDate) value;
-            return Arrays.asList(date.getYear(), date.getMonthOfYear(), date.getDayOfMonth());
+        if (value instanceof java.time.LocalDateTime) {
+            final java.time.LocalDateTime dateTime = (java.time.LocalDateTime) value;
+            return Arrays.asList(dateTime.getYear(), dateTime.getMonthValue(), dateTime.getDayOfMonth(), dateTime.getHour(),
+                    dateTime.getMinute(), dateTime.getSecond(), dateTime.getNano() / 1_000_000);
         }
-        if (value instanceof LocalDateTime) {
-            final LocalDateTime dateTime = (LocalDateTime) value;
-            return Arrays.asList(dateTime.getYear(), dateTime.getMonthOfYear(), dateTime.getDayOfMonth(), dateTime.getHourOfDay(),
-                    dateTime.getMinuteOfHour(), dateTime.getSecondOfMinute(), dateTime.getMillisOfSecond());
-        }
-        if (value instanceof ReadableInstant) { return ((ReadableInstant) value).getMillis(); }
+        if (value instanceof java.time.Instant) { return ((java.time.Instant) value).toEpochMilli(); }
         if (value instanceof java.time.LocalDate) {
             final java.time.LocalDate date = (java.time.LocalDate) value;
             return Arrays.asList(date.getYear(), date.getMonthValue(), date.getDayOfMonth());

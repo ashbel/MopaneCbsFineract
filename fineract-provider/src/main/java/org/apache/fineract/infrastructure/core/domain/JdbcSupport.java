@@ -25,8 +25,6 @@ import java.sql.Time;
 import java.sql.Timestamp;
 import java.util.Date;
 
-import org.joda.time.DateTime;
-import org.joda.time.LocalDate;
 import org.springframework.jdbc.support.JdbcUtils;
 
 /**
@@ -35,31 +33,14 @@ import org.springframework.jdbc.support.JdbcUtils;
  */
 public class JdbcSupport {
 
-    public static DateTime getDateTime(final ResultSet rs, final String columnName) throws SQLException {
-        DateTime dateTime = null;
-        final Timestamp dateValue = rs.getTimestamp(columnName);
-        if (dateValue != null) {
-            dateTime = new DateTime(dateValue.getTime());
-        }
-        return dateTime;
-    }
-
-    public static LocalDate getLocalDate(final ResultSet rs, final String columnName) throws SQLException {
-        LocalDate localDate = null;
-        final Date dateValue = rs.getDate(columnName);
-        if (dateValue != null) {
-            localDate = new LocalDate(dateValue);
-        }
-        return localDate;
-    }
     public static java.time.LocalDate getJavaLocalDate(final ResultSet rs, final String columnName) throws SQLException {
         final java.sql.Date dateValue = rs.getDate(columnName);
         return dateValue == null ? null : dateValue.toLocalDate();
     }
 
     /**
-     * A timestamp column as an {@link java.time.Instant}: the same moment {@link #getDateTime} gives as a Joda
-     * {@code DateTime}.
+     * A timestamp column as an {@link java.time.Instant}: the same moment Joda's
+     * {@code new DateTime(timestamp.getTime())} gave.
      */
     public static java.time.Instant getInstant(final ResultSet rs, final String columnName) throws SQLException {
         final Timestamp value = rs.getTimestamp(columnName);

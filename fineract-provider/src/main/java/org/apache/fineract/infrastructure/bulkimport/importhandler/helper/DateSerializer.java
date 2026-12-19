@@ -19,42 +19,24 @@
 package org.apache.fineract.infrastructure.bulkimport.importhandler.helper;
 
 import com.google.gson.GsonBuilder;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonPrimitive;
-import com.google.gson.JsonSerializationContext;
-import com.google.gson.JsonSerializer;
 import org.apache.fineract.infrastructure.core.api.JavaTimeInstantAdapter;
 import org.apache.fineract.infrastructure.core.api.JavaTimeLocalTimeAdapter;
 import org.apache.fineract.infrastructure.core.api.JavaTimeMonthDayAdapter;
-import org.joda.time.LocalDate;
 
-import java.lang.reflect.Type;
+public final class DateSerializer {
 
-public class DateSerializer implements JsonSerializer<LocalDate> {
+    private DateSerializer() {}
 
     /**
-     * Registers the import's date format for both Joda-Time and java.time dates, and the epoch-millisecond
-     * {@link java.time.Instant} and {@link java.time.MonthDay} adapters the API serializer uses. Every import
-     * handler's Gson needs all of them while modules move to java.time: Gson builds a serializer for every field type it can reach, null or not,
-     * and fails on a java.time type it has no adapter for.
+     * Registers the import's date format for dates, and the epoch-millisecond {@link java.time.Instant},
+     * {@link java.time.LocalTime} and {@link java.time.MonthDay} adapters the API serializer uses. Gson builds a
+     * serializer for every field type it can reach, null or not, and fails on a java.time type it has no adapter for.
      */
     public static GsonBuilder registerOn(final GsonBuilder gsonBuilder, final String dateFormat) {
-        gsonBuilder.registerTypeAdapter(LocalDate.class, new DateSerializer(dateFormat));
         gsonBuilder.registerTypeAdapter(java.time.LocalDate.class, new JavaTimeDateSerializer(dateFormat));
         gsonBuilder.registerTypeAdapter(java.time.Instant.class, new JavaTimeInstantAdapter());
         gsonBuilder.registerTypeAdapter(java.time.LocalTime.class, new JavaTimeLocalTimeAdapter());
         gsonBuilder.registerTypeAdapter(java.time.MonthDay.class, new JavaTimeMonthDayAdapter());
         return gsonBuilder;
-    }
-
-    private final String dateFormat;
-
-    public DateSerializer(String dateFormat) {
-        this.dateFormat = dateFormat;
-    }
-
-    @Override
-    public JsonElement serialize(LocalDate src, Type typeOfSrc, JsonSerializationContext context) {
-        return new JsonPrimitive(src.toString(dateFormat));
     }
 }

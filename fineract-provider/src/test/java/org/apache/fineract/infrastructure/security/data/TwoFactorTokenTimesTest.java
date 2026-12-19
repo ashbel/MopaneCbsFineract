@@ -68,7 +68,7 @@ public class TwoFactorTokenTimesTest {
 
     @Test
     public void otpRequestTimeIsTheTenantsWallClockInTheServerZone() {
-        final long joda = DateUtils.getLocalDateTimeOfTenant().toDateTime().getMillis();
+        final long joda = jodaTenantNowMillis();
         final OTPRequest request = OTPRequest.create("123456", 300, false, null);
         final long millis = request.getMetadata().getRequestTime().toEpochMilli();
         assertTrue("request time " + millis + " vs Joda " + joda, Math.abs(millis - joda) < 2000);
@@ -89,7 +89,7 @@ public class TwoFactorTokenTimesTest {
         assertTrue(token.isValid());
         final AccessTokenData data = token.toTokenData();
         assertEquals(3600_000L, data.getValidTo().toEpochMilli() - data.getValidFrom().toEpochMilli());
-        final long joda = DateUtils.getLocalDateTimeOfTenant().toDateTime().getMillis();
+        final long joda = jodaTenantNowMillis();
         assertTrue(Math.abs(data.getValidFrom().toEpochMilli() - joda) < 2000);
         assertEquals(DateUtils.toJavaLocalDateTime(java.util.Date.from(data.getValidFrom())), token.getValidFromDate());
 
@@ -111,5 +111,10 @@ public class TwoFactorTokenTimesTest {
             assertEquals(jodaLocal.toLocalTime().toString(jodaTime), local.toLocalTime().format(time));
             assertEquals(jodaLocal.toLocalDate().toString(jodaDate), local.toLocalDate().format(date));
         }
+    }
+
+    /** What the Joda code took as the tenant's now: the tenant's wall clock, read in the server's zone. */
+    private static long jodaTenantNowMillis() {
+        return new org.joda.time.LocalDateTime(org.joda.time.DateTimeZone.forID("Asia/Kolkata")).toDateTime().getMillis();
     }
 }

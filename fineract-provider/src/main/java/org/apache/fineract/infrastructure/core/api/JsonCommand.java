@@ -33,11 +33,10 @@ import org.apache.fineract.infrastructure.core.service.DateUtils;
 import org.apache.fineract.infrastructure.security.domain.BasicPasswordEncodablePlatformUser;
 import org.apache.fineract.infrastructure.security.domain.PlatformUser;
 import org.apache.fineract.infrastructure.security.service.PlatformPasswordEncoder;
-import org.joda.time.LocalDate;
-import org.joda.time.LocalDateTime;
-import org.joda.time.MonthDay;
-import org.joda.time.format.DateTimeFormat;
-import org.joda.time.format.DateTimeFormatter;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.MonthDay;
+import org.apache.fineract.infrastructure.core.service.UserDatePattern;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
@@ -340,7 +339,7 @@ public final class JsonCommand {
     public boolean isChangeInDateParameterNamed(final String parameterName, final Date existingValue) {
         LocalDate localDate = null;
         if (existingValue != null) {
-            localDate = LocalDate.fromDateFields(existingValue);
+            localDate = DateUtils.toJavaLocalDate(existingValue);
         }
         return isChangeInLocalDateParameterNamed(parameterName, localDate);
     }
@@ -348,8 +347,8 @@ public final class JsonCommand {
     public boolean isChangeInTimeParameterNamed(final String parameterName, final Date existingValue,final String timeFormat) {
         LocalDateTime time = null;
         if (existingValue != null) {
-            DateTimeFormatter timeFormtter = DateTimeFormat.forPattern(timeFormat);
-            time = LocalDateTime.parse(existingValue.toString(), timeFormtter);
+            // the server's locale, as Joda's formatter without a locale had
+            time = UserDatePattern.of(timeFormat).parseLocalDateTime(existingValue.toString(), null);
         }
         return isChangeInLocalTimeParameterNamed(parameterName, time);
     }
@@ -372,23 +371,23 @@ public final class JsonCommand {
         return isChanged;
     }
 
-    public boolean isChangeInJavaLocalDateParameterNamed(final String parameterName, final java.time.LocalDate existingValue) {
-        return isChangeInLocalDateParameterNamed(parameterName, DateUtils.toJodaLocalDate(existingValue));
+    public boolean isChangeInJavaLocalDateParameterNamed(final String parameterName, final LocalDate existingValue) {
+        return isChangeInLocalDateParameterNamed(parameterName, existingValue);
     }
 
     public LocalDate localDateValueOfParameterNamed(final String parameterName) {
         return this.fromApiJsonHelper.extractLocalDateNamed(parameterName, this.parsedCommand);
     }
-    public java.time.LocalDate javaLocalDateValueOfParameterNamed(final String parameterName) {
-        return DateUtils.toJavaLocalDate(localDateValueOfParameterNamed(parameterName));
+    public LocalDate javaLocalDateValueOfParameterNamed(final String parameterName) {
+        return localDateValueOfParameterNamed(parameterName);
     }
 
     public LocalDateTime localTimeValueOfParameterNamed(final String parameterName) {
         return this.fromApiJsonHelper.extractLocalTimeNamed(parameterName, this.parsedCommand);
     }
 
-    public java.time.MonthDay extractJavaMonthDayNamed(final String parameterName) {
-        return DateUtils.toJavaMonthDay(extractMonthDayNamed(parameterName));
+    public MonthDay extractJavaMonthDayNamed(final String parameterName) {
+        return extractMonthDayNamed(parameterName);
     }
 
     public MonthDay extractMonthDayNamed(final String parameterName) {
@@ -398,7 +397,7 @@ public final class JsonCommand {
     public Date DateValueOfParameterNamed(final String parameterName) {
         final LocalDate localDate = this.fromApiJsonHelper.extractLocalDateNamed(parameterName, this.parsedCommand);
         if (localDate == null) { return null; }
-        return localDate.toDateTimeAtStartOfDay().toDate();
+        return DateUtils.toDateAtStartOfDay(localDate);
     }
 
     public boolean isChangeInStringParameterNamed(final String parameterName, final String existingValue) {

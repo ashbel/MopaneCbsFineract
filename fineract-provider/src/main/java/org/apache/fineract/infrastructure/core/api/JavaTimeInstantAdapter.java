@@ -27,8 +27,8 @@ import com.google.gson.JsonSerializationContext;
 import com.google.gson.JsonSerializer;
 
 /**
- * Writes an {@link Instant} as epoch milliseconds, the same value {@link JodaDateTimeAdapter} writes for a Joda
- * {@code DateTime}, so responses don't change as code moves from Joda-Time to java.time.
+ * Writes an {@link Instant} as epoch milliseconds, the same value the Joda-Time adapter wrote for a Joda
+ * {@code DateTime}, so responses kept their shape when code moved from Joda-Time to java.time.
  */
 public class JavaTimeInstantAdapter implements JsonSerializer<Instant> {
 

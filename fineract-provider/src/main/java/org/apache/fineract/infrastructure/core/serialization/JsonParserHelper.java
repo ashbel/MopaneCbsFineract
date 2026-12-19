@@ -32,11 +32,10 @@ import java.util.Set;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.fineract.infrastructure.core.data.ApiParameterError;
 import org.apache.fineract.infrastructure.core.exception.PlatformApiDataValidationException;
-import org.joda.time.LocalDate;
-import org.joda.time.LocalDateTime;
-import org.joda.time.MonthDay;
-import org.joda.time.format.DateTimeFormat;
-import org.joda.time.format.DateTimeFormatter;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.MonthDay;
+import org.apache.fineract.infrastructure.core.service.UserDatePattern;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
@@ -302,7 +301,15 @@ public class JsonParserHelper {
                 final Integer month = dateArray.get(1).getAsInt();
                 final Integer day = dateArray.get(2).getAsInt();
 
-                value = new LocalDate().withYearOfEra(year).withMonthOfYear(month).withDayOfMonth(day);
+                // Joda's withYearOfEra(year).withMonthOfYear(month).withDayOfMonth(day): a year of era from 1
+                if (year < 1 || year > 292278993) {
+                    throw new IllegalArgumentException("Value " + year + " for yearOfEra must be in the range [1,292278993]");
+                }
+                try {
+                    value = LocalDate.of(year, month, day);
+                } catch (final java.time.DateTimeException e) {
+                    throw new IllegalArgumentException(e.getMessage(), e);
+                }
             }
 
         }
@@ -335,8 +342,8 @@ public class JsonParserHelper {
                 final String valueAsString = primitive.getAsString();
                 if (StringUtils.isNotBlank(valueAsString)) {
                     try {
-                        final DateTimeFormatter formatter = DateTimeFormat.forPattern(dateFormat).withLocale(clientApplicationLocale);
-                        value = MonthDay.parse(valueAsString.toLowerCase(clientApplicationLocale), formatter);
+                        value = UserDatePattern.of(dateFormat).parseMonthDay(valueAsString.toLowerCase(clientApplicationLocale),
+                                clientApplicationLocale);
                     } catch (final IllegalArgumentException e) {
                         final List<ApiParameterError> dataValidationErrors = new ArrayList<>();
                         final ApiParameterError error = ApiParameterError.parameterError("validation.msg.invalid.month.day",
@@ -395,11 +402,12 @@ public class JsonParserHelper {
                 parametersPassedInCommand.add(parameterName);
                 
                 try{
-                    DateTimeFormatter timeFormtter = DateTimeFormat.forPattern(timeFormat);
+                    final UserDatePattern timeFormtter = UserDatePattern.of(timeFormat);
                     final JsonPrimitive primitive = object.get(parameterName).getAsJsonPrimitive();
                      timeValueAsString = primitive.getAsString();
                     if (StringUtils.isNotBlank(timeValueAsString)) {
-                        value = LocalDateTime.parse(timeValueAsString, timeFormtter);
+                        // the server's locale, as Joda's formatter without a locale had
+                        value = timeFormtter.parseLocalDateTime(timeValueAsString, null);
                     }    
                 }
                 catch(IllegalArgumentException e ){
@@ -453,8 +461,8 @@ public class JsonParserHelper {
         LocalDateTime eventLocalDateTime = null;
         if (StringUtils.isNotBlank(dateTimeAsString)) {
             try {
-                eventLocalDateTime = DateTimeFormat.forPattern(dateTimeFormat).withLocale(clientApplicationLocale)
-                        .parseLocalDateTime(dateTimeAsString.toLowerCase(clientApplicationLocale));
+                eventLocalDateTime = UserDatePattern.of(dateTimeFormat).parseLocalDateTime(
+                        dateTimeAsString.toLowerCase(clientApplicationLocale), clientApplicationLocale);
             } catch (final IllegalArgumentException e) {
                 final List<ApiParameterError> dataValidationErrors = new ArrayList<>();
                 final ApiParameterError error = ApiParameterError.parameterError("validation.msg.invalid.dateFormat.format", "The parameter "

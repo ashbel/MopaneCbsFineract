@@ -45,7 +45,6 @@ import org.apache.fineract.infrastructure.core.exception.PlatformServiceUnavaila
 import org.apache.fineract.infrastructure.core.serialization.DatatableCommandFromApiJsonDeserializer;
 import org.apache.fineract.infrastructure.core.serialization.FromJsonHelper;
 import org.apache.fineract.infrastructure.core.serialization.JsonParserHelper;
-import org.apache.fineract.infrastructure.core.service.DateUtils;
 import org.apache.fineract.infrastructure.core.service.RoutingDataSource;
 import org.apache.fineract.infrastructure.dataqueries.api.DataTableApiConstant;
 import org.apache.fineract.infrastructure.dataqueries.data.*;
@@ -1694,16 +1693,16 @@ public class ReadWriteNonCoreDataServiceImpl implements ReadWriteNonCoreDataServ
             }
 
             if (columnHeader.isDateDisplayType()) {
-                final LocalDate tmpDate = DateUtils.toJavaLocalDate(JsonParserHelper.convertFrom(paramValue,
-                        columnHeader.getColumnName(), dateFormat, clientApplicationLocale));
+                final LocalDate tmpDate = JsonParserHelper.convertFrom(paramValue,
+                        columnHeader.getColumnName(), dateFormat, clientApplicationLocale);
                 if (tmpDate == null) {
                     paramValue = null;
                 } else {
                     paramValue = tmpDate.toString();
                 }
             } else if (columnHeader.isDateTimeDisplayType()) {
-                final LocalDateTime tmpDateTime = DateUtils.toJavaLocalDateTime(JsonParserHelper.convertDateTimeFrom(paramValue,
-                        columnHeader.getColumnName(), dateFormat, clientApplicationLocale));
+                final LocalDateTime tmpDateTime = JsonParserHelper.convertDateTimeFrom(paramValue,
+                        columnHeader.getColumnName(), dateFormat, clientApplicationLocale);
                 if (tmpDateTime == null) {
                     paramValue = null;
                 } else {

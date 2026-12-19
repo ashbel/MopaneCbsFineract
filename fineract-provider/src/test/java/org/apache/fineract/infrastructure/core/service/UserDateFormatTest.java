@@ -39,7 +39,7 @@ public class UserDateFormatTest {
             final UserDateFormat format = UserDateFormat.of("dd MMM yyyy", locale);
             // the same text Joda printed for the request's pattern and locale
             assertEquals(String.valueOf(locale),
-                    DateUtils.toJodaLocalDate(LEAP_DAY).toString(DateTimeFormat.forPattern("dd MMM yyyy").withLocale(locale)),
+                    new org.joda.time.LocalDate(LEAP_DAY.getYear(), LEAP_DAY.getMonthValue(), LEAP_DAY.getDayOfMonth()).toString(DateTimeFormat.forPattern("dd MMM yyyy").withLocale(locale)),
                     format.format(LEAP_DAY));
         }
     }

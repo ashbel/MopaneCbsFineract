@@ -42,8 +42,8 @@ public class DateParam {
 
     public Date getDate(final String parameterName, final String dateFormat, final String localeAsString) {
         final Locale locale = JsonParserHelper.localeFromString(localeAsString);
-        final LocalDate localDate = DateUtils.toJavaLocalDate(JsonParserHelper.convertFrom(this.dateAsString, parameterName, dateFormat,
-                locale));
+        final LocalDate localDate = JsonParserHelper.convertFrom(this.dateAsString, parameterName, dateFormat,
+                locale);
         return DateUtils.toDateAtStartOfDay(localDate);
     }
 }

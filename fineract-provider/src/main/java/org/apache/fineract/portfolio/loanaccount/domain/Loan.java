@@ -1842,8 +1842,8 @@ public class Loan extends AbstractPersistableCustom<Long> {
             final JsonPrimitive primitive = jsonObject.get(LoanApiConstants.disbursementDateParameterName).getAsJsonPrimitive();
             final String valueAsString = primitive.getAsString();
             if (StringUtils.isNotBlank(valueAsString)) {
-                LocalDate date = DateUtils.toJavaLocalDate(JsonParserHelper.convertFrom(valueAsString,
-                        LoanApiConstants.disbursementDateParameterName, dateFormat, locale));
+                LocalDate date = JsonParserHelper.convertFrom(valueAsString,
+                        LoanApiConstants.disbursementDateParameterName, dateFormat, locale);
                 if (date != null) {
                     returnObject.put(LoanApiConstants.disbursementDateParameterName, DateUtils.toDateAtStartOfDay(date));
                 }

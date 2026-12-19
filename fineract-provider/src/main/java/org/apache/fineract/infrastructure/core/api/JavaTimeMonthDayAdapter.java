@@ -28,7 +28,7 @@ import com.google.gson.JsonSerializationContext;
 import com.google.gson.JsonSerializer;
 
 /**
- * Writes a {@link MonthDay} as {@code [month, day]}, the same shape {@link JodaMonthDayAdapter} writes for Joda.
+ * Writes a {@link MonthDay} as {@code [month, day]}, the same shape the Joda-Time adapter wrote.
  */
 public class JavaTimeMonthDayAdapter implements JsonSerializer<MonthDay> {
 

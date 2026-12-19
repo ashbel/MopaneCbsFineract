@@ -191,7 +191,7 @@ public class Calendar extends AbstractAuditableCustom<AppUser, Long> {
                 .getValue());
         final Integer secondReminder = command.integerValueSansLocaleOfParameterNamed(CALENDAR_SUPPORTED_PARAMETERS.SECOND_REMINDER
                 .getValue());
-       final LocalDateTime time = DateUtils.toJavaLocalDateTime(command.localTimeValueOfParameterNamed(CALENDAR_SUPPORTED_PARAMETERS.MEETING_TIME.getValue()));
+       final LocalDateTime time = command.localTimeValueOfParameterNamed(CALENDAR_SUPPORTED_PARAMETERS.MEETING_TIME.getValue());
        if(time!=null){
         meetingtime=DateUtils.toDate(time);
        }
@@ -410,7 +410,7 @@ public class Calendar extends AbstractAuditableCustom<AppUser, Long> {
         if (command.isChangeInTimeParameterNamed(CALENDAR_SUPPORTED_PARAMETERS.MEETING_TIME.getValue(), this.meetingtime,timeFormat)) {
             final String newValue = command.stringValueOfParameterNamed(CALENDAR_SUPPORTED_PARAMETERS.MEETING_TIME.getValue());
             actualChanges.put(CALENDAR_SUPPORTED_PARAMETERS.MEETING_TIME.getValue(), newValue);
-            LocalDateTime timeInLocalDateTimeFormat=DateUtils.toJavaLocalDateTime(command.localTimeValueOfParameterNamed(time));
+            LocalDateTime timeInLocalDateTimeFormat=command.localTimeValueOfParameterNamed(time);
             if(timeInLocalDateTimeFormat!=null){
             this.meetingtime= DateUtils.toDate(timeInLocalDateTimeFormat);
             }

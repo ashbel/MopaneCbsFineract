@@ -25,7 +25,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import org.apache.fineract.infrastructure.core.service.DateUtils;
 import org.apache.fineract.integrationtests.common.Utils;
 import org.joda.time.LocalDate;
 import org.junit.Assert;
@@ -107,7 +106,7 @@ public class ShareProductHelper {
     
     public ShareProductHelper withMarketPrice() {
         this.marketPrices = new ArrayList<>() ;
-        LocalDate currentDate = DateUtils.getLocalDateOfTenant() ;
+        LocalDate currentDate = new LocalDate() ; // no tenant here: the JVM's today, as DateUtils gave
         String[] prices = {"3.0", "4.0", "5.0", "6.0", "7.0"} ;
         DateFormat simple = new SimpleDateFormat("dd MMMM yyyy");
         for(int i =0 ; i < prices.length; i++) {

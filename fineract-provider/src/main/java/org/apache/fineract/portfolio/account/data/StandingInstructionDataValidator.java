@@ -22,7 +22,6 @@ import static org.apache.fineract.portfolio.account.AccountDetailConstants.fromA
 import static org.apache.fineract.portfolio.account.AccountDetailConstants.toAccountTypeParamName;
 import static org.apache.fineract.portfolio.account.AccountDetailConstants.transferTypeParamName;
 
-import org.apache.fineract.infrastructure.core.service.DateUtils;
 import java.time.MonthDay;
 import java.lang.reflect.Type;
 import java.math.BigDecimal;
@@ -153,8 +152,8 @@ import com.google.gson.reflect.TypeToken;
         if (recurrenceFrequency != null) {
             PeriodFrequencyType frequencyType = PeriodFrequencyType.fromInt(recurrenceFrequency);
             if (frequencyType.isMonthly() || frequencyType.isYearly()) {
-				final MonthDay monthDay = DateUtils.toJavaMonthDay(this.fromApiJsonHelper.extractMonthDayNamed(
-						StandingInstructionApiConstants.recurrenceOnMonthDayParamName, element));
+				final MonthDay monthDay = this.fromApiJsonHelper.extractMonthDayNamed(
+						StandingInstructionApiConstants.recurrenceOnMonthDayParamName, element);
 				baseDataValidator.reset().parameter(StandingInstructionApiConstants.recurrenceOnMonthDayParamName)
 						.value(monthDay).notNull();
             }

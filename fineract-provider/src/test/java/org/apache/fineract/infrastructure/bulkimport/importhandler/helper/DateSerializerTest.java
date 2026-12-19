@@ -53,27 +53,14 @@ public class DateSerializerTest {
     @SuppressWarnings("unused")
     private static final class Row {
 
-        private final org.joda.time.LocalDate submittedOnDate = new org.joda.time.LocalDate(2016, 2, 29);
         private final java.time.LocalDate activationDate = java.time.LocalDate.of(2016, 3, 1);
         private final Collection<StaffData> staffOptions = null;
     }
 
     @Test
-    public void writesJodaAndJavaTimeDatesInTheImportFormat() {
+    public void writesDatesInTheImportFormat() {
         final String json = DateSerializer.registerOn(new GsonBuilder(), "dd MMMM yyyy").create().toJson(new Row());
-        assertEquals("{\"submittedOnDate\":\"29 February 2016\",\"activationDate\":\"01 March 2016\"}", json);
-    }
-
-    @Test
-    public void aJodaOnlyGsonFailsOnTheSameRow() {
-        final GsonBuilder jodaOnly = new GsonBuilder().registerTypeAdapter(org.joda.time.LocalDate.class,
-                new DateSerializer("dd MMMM yyyy"));
-        try {
-            jodaOnly.create().toJson(new Row());
-            fail("expected Gson to refuse java.time.LocalDate without an adapter");
-        } catch (JsonIOException expected) {
-            assertTrue(expected.getMessage(), expected.getMessage().contains("java.time.LocalDate"));
-        }
+        assertEquals("{\"activationDate\":\"01 March 2016\"}", json);
     }
 
     @Test
@@ -122,7 +109,6 @@ public class DateSerializerTest {
         assertTrue(json, json.contains("\"createdOn\":1456704000000"));
         try {
             new GsonBuilder().registerTypeAdapter(java.time.LocalDate.class, new JavaTimeDateSerializer("dd MMMM yyyy"))
-                    .registerTypeAdapter(org.joda.time.LocalDate.class, new DateSerializer("dd MMMM yyyy"))
                     .registerTypeAdapter(java.time.MonthDay.class, new JavaTimeMonthDayAdapter())
                     .registerTypeAdapter(java.time.LocalTime.class, new org.apache.fineract.infrastructure.core.api.JavaTimeLocalTimeAdapter()).create()
                     .getAdapter(LoanAccountData.class);
