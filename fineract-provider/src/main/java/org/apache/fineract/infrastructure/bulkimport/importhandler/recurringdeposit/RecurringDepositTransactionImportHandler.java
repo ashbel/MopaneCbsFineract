@@ -18,7 +18,6 @@
  */
 package org.apache.fineract.infrastructure.bulkimport.importhandler.recurringdeposit;
 
-import org.apache.fineract.infrastructure.core.service.DateUtils;
 import java.time.LocalDate;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
@@ -97,7 +96,7 @@ public class RecurringDepositTransactionImportHandler implements ImportHandler {
         String routingCode = ImportHandlerUtils.readAsString(TransactionConstants.ROUTING_CODE_COL, row);
         String receiptNumber = ImportHandlerUtils.readAsString(TransactionConstants.RECEIPT_NO_COL, row);
         String bankNumber = ImportHandlerUtils.readAsString(TransactionConstants.BANK_NO_COL, row);
-        return SavingsAccountTransactionData.importInstance(amount, DateUtils.toJodaLocalDate(transactionDate), paymentTypeId, accountNumber, // Joda boundary: savings and deposits still on Joda-Time
+        return SavingsAccountTransactionData.importInstance(amount, transactionDate, paymentTypeId, accountNumber,
                 checkNumber, routingCode, receiptNumber, bankNumber, Long.parseLong(savingsAccountId), savingsAccountTransactionEnumData, row.getRowNum(),locale,dateFormat);
 
     }

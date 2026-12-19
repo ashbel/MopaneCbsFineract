@@ -44,7 +44,7 @@ import org.apache.fineract.portfolio.savings.data.DepositAccountInterestIncentiv
 import org.apache.fineract.portfolio.savings.data.DepositAccountInterestRateChartData;
 import org.apache.fineract.portfolio.savings.data.DepositAccountInterestRateChartSlabData;
 import org.apache.fineract.portfolio.savings.exception.DepositAccountInterestRateChartNotFoundException;
-import org.joda.time.LocalDate;
+import java.time.LocalDate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataAccessException;
 import org.springframework.dao.EmptyResultDataAccessException;
@@ -278,8 +278,8 @@ public class DepositAccountInterestRateChartReadPlatformServiceImpl implements D
             final Long id = rs.getLong("ircId");
             final String name = rs.getString("ircName");
             final String description = rs.getString("ircDescription");
-            final LocalDate fromDate = JdbcSupport.getLocalDate(rs, "ircFromDate");
-            final LocalDate endDate = JdbcSupport.getLocalDate(rs, "ircEndDate");
+            final LocalDate fromDate = JdbcSupport.getJavaLocalDate(rs, "ircFromDate");
+            final LocalDate endDate = JdbcSupport.getJavaLocalDate(rs, "ircEndDate");
             final boolean isPrimaryGroupingByAmount = rs.getBoolean("isPrimaryGroupingByAmount");
             final Long accountId = rs.getLong("accountId");
             final String accountNumber = rs.getString("accountNumber");

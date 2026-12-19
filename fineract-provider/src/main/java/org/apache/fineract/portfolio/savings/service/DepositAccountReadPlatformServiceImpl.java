@@ -88,9 +88,8 @@ import org.apache.fineract.portfolio.savings.domain.SavingsAccountStatusType;
 import org.apache.fineract.portfolio.savings.exception.DepositAccountNotFoundException;
 import org.apache.fineract.portfolio.tax.data.TaxGroupData;
 import org.apache.fineract.useradministration.domain.AppUser;
-import org.joda.time.LocalDate;
-import org.joda.time.format.DateTimeFormat;
-import org.joda.time.format.DateTimeFormatter;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -123,7 +122,7 @@ public class DepositAccountReadPlatformServiceImpl implements DepositAccountRead
     private final RecurringAccountDepositTransactionTemplateMapper rdTransactionTemplateMapper;
     private final DropdownReadPlatformService dropdownReadPlatformService;
     private final CalendarReadPlatformService calendarReadPlatformService;
-    private final DateTimeFormatter formatter = DateTimeFormat.forPattern("yyyy-MM-dd");
+    private final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
     private final PaymentTypeReadPlatformService paymentTypeReadPlatformService;
     // allowed column names for sorting the query result
     private final static Set<String> supportedOrderByValues = new HashSet<>(Arrays.asList("id", "accountNumbr",
@@ -222,12 +221,12 @@ public class DepositAccountReadPlatformServiceImpl implements DepositAccountRead
         sqlBuilder.append(this.depositAccountForMaturityRowMapper.schema());
         sqlBuilder.append(" WHERE da.deposit_type_enum in (?, ?) and da.status_enum = ?");
 
-        LocalDate today = DateUtils.getLocalDateOfTenant();
+        LocalDate today = DateUtils.getJavaLocalDateOfTenant();
 
         return this.jdbcTemplate.query(
                 sqlBuilder.toString(),
                 this.depositAccountForMaturityRowMapper,
-                new Object[] { formatter.print(today), DepositAccountType.FIXED_DEPOSIT.getValue(),
+                new Object[] { formatter.format(today), DepositAccountType.FIXED_DEPOSIT.getValue(),
                         DepositAccountType.RECURRING_DEPOSIT.getValue(), SavingsAccountStatusType.ACTIVE.getValue() });
     }
 
@@ -527,7 +526,7 @@ public class DepositAccountReadPlatformServiceImpl implements DepositAccountRead
 
         return this.jdbcTemplate.queryForList(sb.toString(), SavingsAccountStatusType.ACTIVE.getValue(),
                 CalendarEntityType.SAVINGS.getValue(), CalendarType.COLLECTION.getValue(),
-                formatter.print(DateUtils.getLocalDateOfTenant()));
+                formatter.format(DateUtils.getJavaLocalDateOfTenant()));
     }
 
     private static abstract class DepositAccountMapper implements RowMapper<DepositAccountData> {
@@ -644,32 +643,32 @@ public class DepositAccountReadPlatformServiceImpl implements DepositAccountRead
             final Integer statusEnum = JdbcSupport.getInteger(rs, "statusEnum");
             final SavingsAccountStatusEnumData status = SavingsEnumerations.status(statusEnum);
 
-            final LocalDate submittedOnDate = JdbcSupport.getLocalDate(rs, "submittedOnDate");
+            final LocalDate submittedOnDate = JdbcSupport.getJavaLocalDate(rs, "submittedOnDate");
             final String submittedByUsername = rs.getString("submittedByUsername");
             final String submittedByFirstname = rs.getString("submittedByFirstname");
             final String submittedByLastname = rs.getString("submittedByLastname");
 
-            final LocalDate rejectedOnDate = JdbcSupport.getLocalDate(rs, "rejectedOnDate");
+            final LocalDate rejectedOnDate = JdbcSupport.getJavaLocalDate(rs, "rejectedOnDate");
             final String rejectedByUsername = rs.getString("rejectedByUsername");
             final String rejectedByFirstname = rs.getString("rejectedByFirstname");
             final String rejectedByLastname = rs.getString("rejectedByLastname");
 
-            final LocalDate withdrawnOnDate = JdbcSupport.getLocalDate(rs, "withdrawnOnDate");
+            final LocalDate withdrawnOnDate = JdbcSupport.getJavaLocalDate(rs, "withdrawnOnDate");
             final String withdrawnByUsername = rs.getString("withdrawnByUsername");
             final String withdrawnByFirstname = rs.getString("withdrawnByFirstname");
             final String withdrawnByLastname = rs.getString("withdrawnByLastname");
 
-            final LocalDate approvedOnDate = JdbcSupport.getLocalDate(rs, "approvedOnDate");
+            final LocalDate approvedOnDate = JdbcSupport.getJavaLocalDate(rs, "approvedOnDate");
             final String approvedByUsername = rs.getString("approvedByUsername");
             final String approvedByFirstname = rs.getString("approvedByFirstname");
             final String approvedByLastname = rs.getString("approvedByLastname");
 
-            final LocalDate activatedOnDate = JdbcSupport.getLocalDate(rs, "activatedOnDate");
+            final LocalDate activatedOnDate = JdbcSupport.getJavaLocalDate(rs, "activatedOnDate");
             final String activatedByUsername = rs.getString("activatedByUsername");
             final String activatedByFirstname = rs.getString("activatedByFirstname");
             final String activatedByLastname = rs.getString("activatedByLastname");
 
-            final LocalDate closedOnDate = JdbcSupport.getLocalDate(rs, "closedOnDate");
+            final LocalDate closedOnDate = JdbcSupport.getJavaLocalDate(rs, "closedOnDate");
             final String closedByUsername = rs.getString("closedByUsername");
             final String closedByFirstname = rs.getString("closedByFirstname");
             final String closedByLastname = rs.getString("closedByLastname");
@@ -817,7 +816,7 @@ public class DepositAccountReadPlatformServiceImpl implements DepositAccountRead
 
             final BigDecimal depositAmount = JdbcSupport.getBigDecimalDefaultToNullIfZero(rs, "depositAmount");
             final BigDecimal maturityAmount = JdbcSupport.getBigDecimalDefaultToNullIfZero(rs, "maturityAmount");
-            final LocalDate maturityDate = JdbcSupport.getLocalDate(rs, "maturityDate");
+            final LocalDate maturityDate = JdbcSupport.getJavaLocalDate(rs, "maturityDate");
             final Integer depositPeriod = JdbcSupport.getInteger(rs, "depositPeriod");
             final Integer depositPeriodFrequencyTypeId = JdbcSupport.getInteger(rs, "depositPeriodFrequencyTypeId");
             final EnumOptionData depositPeriodFrequencyType = (depositPeriodFrequencyTypeId == null) ? null : SavingsEnumerations
@@ -903,7 +902,7 @@ public class DepositAccountReadPlatformServiceImpl implements DepositAccountRead
 
             final BigDecimal depositAmount = JdbcSupport.getBigDecimalDefaultToNullIfZero(rs, "depositAmount");
             final BigDecimal maturityAmount = JdbcSupport.getBigDecimalDefaultToNullIfZero(rs, "maturityAmount");
-            final LocalDate maturityDate = JdbcSupport.getLocalDate(rs, "maturityDate");
+            final LocalDate maturityDate = JdbcSupport.getJavaLocalDate(rs, "maturityDate");
             final Integer depositPeriod = JdbcSupport.getInteger(rs, "depositPeriod");
             final Integer depositPeriodFrequencyTypeId = JdbcSupport.getInteger(rs, "depositPeriodFrequencyTypeId");
             final EnumOptionData depositPeriodFrequencyType = (depositPeriodFrequencyTypeId == null) ? null : SavingsEnumerations
@@ -920,7 +919,7 @@ public class DepositAccountReadPlatformServiceImpl implements DepositAccountRead
             final Integer onAccountClosureId = JdbcSupport.getInteger(rs, "onAccountClosureId");
             final EnumOptionData onAccountClosureType = (onAccountClosureId == null) ? null : SavingsEnumerations
                     .depositAccountOnClosureType(onAccountClosureId);
-            final LocalDate expectedFirstDepositOnDate = JdbcSupport.getLocalDate(rs, "expectedFirstDepositOnDate");
+            final LocalDate expectedFirstDepositOnDate = JdbcSupport.getJavaLocalDate(rs, "expectedFirstDepositOnDate");
 
             return RecurringDepositAccountData.instance(depositAccountData, preClosurePenalApplicable, preClosurePenalInterest,
                     preClosurePenalInterestOnType, minDepositTerm, maxDepositTerm, minDepositTermType, maxDepositTermType,
@@ -1003,7 +1002,7 @@ public class DepositAccountReadPlatformServiceImpl implements DepositAccountRead
             final int transactionTypeInt = JdbcSupport.getInteger(rs, "transactionType");
             final SavingsAccountTransactionEnumData transactionType = SavingsEnumerations.transactionType(transactionTypeInt);
 
-            final LocalDate date = JdbcSupport.getLocalDate(rs, "transactionDate");
+            final LocalDate date = JdbcSupport.getJavaLocalDate(rs, "transactionDate");
             final BigDecimal amount = JdbcSupport.getBigDecimalDefaultToZeroIfNull(rs, "transactionAmount");
             final BigDecimal outstandingChargeAmount = null;
             final BigDecimal runningBalance = JdbcSupport.getBigDecimalDefaultToZeroIfNull(rs, "runningBalance");
@@ -1041,20 +1040,20 @@ public class DepositAccountReadPlatformServiceImpl implements DepositAccountRead
             final Long fromTransferId = JdbcSupport.getLong(rs, "fromTransferId");
             final Long toTransferId = JdbcSupport.getLong(rs, "toTransferId");
             if (fromTransferId != null) {
-                final LocalDate fromTransferDate = JdbcSupport.getLocalDate(rs, "fromTransferDate");
+                final LocalDate fromTransferDate = JdbcSupport.getJavaLocalDate(rs, "fromTransferDate");
                 final BigDecimal fromTransferAmount = JdbcSupport.getBigDecimalDefaultToZeroIfNull(rs, "fromTransferAmount");
                 final boolean fromTransferReversed = rs.getBoolean("fromTransferReversed");
                 final String fromTransferDescription = rs.getString("fromTransferDescription");
 
-                transfer = AccountTransferData.transferBasicDetails(fromTransferId, currency, fromTransferAmount, DateUtils.toJavaLocalDate(fromTransferDate),
+                transfer = AccountTransferData.transferBasicDetails(fromTransferId, currency, fromTransferAmount, fromTransferDate,
                         fromTransferDescription, fromTransferReversed);
             } else if (toTransferId != null) {
-                final LocalDate toTransferDate = JdbcSupport.getLocalDate(rs, "toTransferDate");
+                final LocalDate toTransferDate = JdbcSupport.getJavaLocalDate(rs, "toTransferDate");
                 final BigDecimal toTransferAmount = JdbcSupport.getBigDecimalDefaultToZeroIfNull(rs, "toTransferAmount");
                 final boolean toTransferReversed = rs.getBoolean("toTransferReversed");
                 final String toTransferDescription = rs.getString("toTransferDescription");
 
-                transfer = AccountTransferData.transferBasicDetails(toTransferId, currency, toTransferAmount, DateUtils.toJavaLocalDate(toTransferDate),
+                transfer = AccountTransferData.transferBasicDetails(toTransferId, currency, toTransferAmount, toTransferDate,
                         toTransferDescription, toTransferReversed);
             }
             final boolean postInterestAsOn = false;
@@ -1441,7 +1440,7 @@ public class DepositAccountReadPlatformServiceImpl implements DepositAccountRead
             final String accountNo = rs.getString("accountNo");
             final BigDecimal dueamount = JdbcSupport.getBigDecimalDefaultToNullIfZero(rs, "dueamount");
             final BigDecimal outstandingChargeAmount = JdbcSupport.getBigDecimalDefaultToNullIfZero(rs, "outstandingChargeAmount");
-            final LocalDate duedate = JdbcSupport.getLocalDate(rs, "duedate");
+            final LocalDate duedate = JdbcSupport.getJavaLocalDate(rs, "duedate");
             final String currencyCode = rs.getString("currencyCode");
             final String currencyName = rs.getString("currencyName");
             final String currencyNameCode = rs.getString("currencyNameCode");
@@ -1489,8 +1488,9 @@ public class DepositAccountReadPlatformServiceImpl implements DepositAccountRead
             final BigDecimal transactionAmount = JdbcSupport.getBigDecimalDefaultToNullIfZero(rs, "amount");
             final boolean isRegularTransaction = false;
             final boolean isExceptionForBalanceCheck = false;
-            final LocalDate transactionDate = JdbcSupport.getLocalDate(rs, "transactionDate");
-            return new AccountTransferDTO(transactionDate, transactionAmount, PortfolioAccountType.SAVINGS, PortfolioAccountType.SAVINGS,
+            final LocalDate transactionDate = JdbcSupport.getJavaLocalDate(rs, "transactionDate");
+            return new AccountTransferDTO(DateUtils.toJodaLocalDate(transactionDate), transactionAmount, // Joda boundary: account transfers still on Joda-Time
+                    PortfolioAccountType.SAVINGS, PortfolioAccountType.SAVINGS,
                     fromAccountId, toAccountId, "trasfer interest to savings", null, null, null, null, null, null, null,
                     AccountTransferType.INTEREST_TRANSFER.getValue(), null, null, null, null, null, null, isRegularTransaction,
                     isExceptionForBalanceCheck);

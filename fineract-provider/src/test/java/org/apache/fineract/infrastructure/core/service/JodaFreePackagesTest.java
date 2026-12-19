@@ -53,7 +53,14 @@ public class JodaFreePackagesTest {
             "portfolio/client", "portfolio/collectionsheet",
             "portfolio/loanproduct", "portfolio/accountdetails", "scheduledjobs", "portfolio/account", "portfolio/self",
             "infrastructure/bulkimport", "portfolio/interestratechart",
-            "organisation/holiday", "organisation/workingdays", "portfolio/calendar");
+            "organisation/holiday", "organisation/workingdays", "portfolio/calendar", "portfolio/savings/data",
+            "portfolio/savings/service/SavingsAccountReadPlatformService.java",
+            "portfolio/savings/service/SavingsAccountReadPlatformServiceImpl.java",
+            "portfolio/savings/service/DepositAccountReadPlatformServiceImpl.java",
+            "portfolio/savings/service/SavingsAccountChargeReadPlatformServiceImpl.java",
+            "portfolio/savings/service/DepositAccountInterestRateChartReadPlatformServiceImpl.java",
+            "portfolio/savings/service/DepositAccountOnHoldTransactionReadPlatformServiceImpl.java",
+            "portfolio/savings/service/SavingsAccountApplicationTransitionApiJsonValidator.java");
 
     /**
      * Files inside a migrated package that stay on Joda until the module they serve moves. Each must still exist; take it
@@ -63,7 +70,9 @@ public class JodaFreePackagesTest {
             // what loans and savings hand to a transfer, and the service that passes it back to them (Joda dates and formatter)
             "portfolio/account/data/AccountTransferDTO.java", "portfolio/account/service/AccountTransfersWritePlatformServiceImpl.java",
             // writes the Joda dates of the loan, savings and calendar data that imports send
-            "infrastructure/bulkimport/importhandler/helper/DateSerializer.java");
+            "infrastructure/bulkimport/importhandler/helper/DateSerializer.java",
+            // built by the savings domain (Joda dates and formatter)
+            "portfolio/savings/data/SavingsAccountTransactionDTO.java", "portfolio/savings/data/SavingsAccountDataDTO.java");
 
     /**
      * Calls that hand back a Joda value without the caller importing Joda, {@code DateUtils.toJodaLocalDate} included. A

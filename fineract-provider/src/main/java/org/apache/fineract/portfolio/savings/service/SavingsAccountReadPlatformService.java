@@ -26,7 +26,7 @@ import org.apache.fineract.infrastructure.core.service.SearchParameters;
 import org.apache.fineract.portfolio.savings.DepositAccountType;
 import org.apache.fineract.portfolio.savings.data.SavingsAccountData;
 import org.apache.fineract.portfolio.savings.data.SavingsAccountTransactionData;
-import org.joda.time.LocalDate;
+import java.time.LocalDate;
 
 public interface SavingsAccountReadPlatformService {
 

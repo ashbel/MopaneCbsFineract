@@ -260,7 +260,7 @@ public class GuarantorReadPlatformServiceImpl implements GuarantorReadPlatformSe
             final Long id = rs.getLong("gtId");
             final Long transactionId = rs.getLong("ohtId");
             final BigDecimal amount = JdbcSupport.getBigDecimalDefaultToZeroIfNull(rs, "transactionAmount");
-            final LocalDate date = JdbcSupport.getLocalDate(rs, "transactionDate");
+            final java.time.LocalDate date = JdbcSupport.getJavaLocalDate(rs, "transactionDate");
             final int transactionTypeEnum = rs.getInt("transactionType");
             EnumOptionData transactionType = SavingsEnumerations.onHoldTransactionType(transactionTypeEnum);
             final boolean reversed = rs.getBoolean("reversed");

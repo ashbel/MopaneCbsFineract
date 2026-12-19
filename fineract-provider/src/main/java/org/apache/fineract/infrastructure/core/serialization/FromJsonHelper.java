@@ -195,6 +195,11 @@ public class FromJsonHelper {
         return DateUtils.toJavaMonthDay(extractMonthDayNamed(parameterName, element));
     }
 
+    public java.time.MonthDay extractJavaMonthDayNamed(final String parameterName, final JsonObject object, final String dateFormat,
+            final Locale clientApplicationLocale) {
+        return DateUtils.toJavaMonthDay(extractMonthDayNamed(parameterName, object, dateFormat, clientApplicationLocale));
+    }
+
     public MonthDay extractMonthDayNamed(final String parameterName, final JsonObject object, final String dateFormat,
             final Locale clientApplicationLocale) {
         return this.helperDelegator.extractMonthDayNamed(parameterName, object, dateFormat, clientApplicationLocale);

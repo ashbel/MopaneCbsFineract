@@ -79,7 +79,7 @@ public class SavingsSchedularServiceImpl implements SavingsSchedularService {
     @CronTarget(jobName = JobName.UPDATE_SAVINGS_DORMANT_ACCOUNTS)
     @Override
     public void updateSavingsDormancyStatus() throws JobExecutionException {
-    	final LocalDate tenantLocalDate = DateUtils.getLocalDateOfTenant();
+    	final java.time.LocalDate tenantLocalDate = DateUtils.getJavaLocalDateOfTenant();
 
     	final List<Long> savingsPendingInactive = this.savingAccountReadPlatformService
     													.retrieveSavingsIdsPendingInactive(tenantLocalDate);

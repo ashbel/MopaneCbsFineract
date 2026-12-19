@@ -32,7 +32,7 @@ import org.apache.fineract.infrastructure.core.data.DataValidatorBuilder;
 import org.apache.fineract.infrastructure.core.exception.InvalidJsonException;
 import org.apache.fineract.infrastructure.core.exception.PlatformApiDataValidationException;
 import org.apache.fineract.infrastructure.core.serialization.FromJsonHelper;
-import org.joda.time.LocalDate;
+import java.time.LocalDate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -66,7 +66,7 @@ public final class SavingsAccountApplicationTransitionApiJsonValidator {
         final DataValidatorBuilder baseDataValidator = new DataValidatorBuilder(dataValidationErrors).resource("savingsaccountapplication");
 
         final JsonElement element = this.fromApiJsonHelper.parse(json);
-        final LocalDate approvedOnDate = this.fromApiJsonHelper.extractLocalDateNamed("approvedOnDate", element);
+        final LocalDate approvedOnDate = this.fromApiJsonHelper.extractJavaLocalDateNamed("approvedOnDate", element);
         baseDataValidator.reset().parameter("approvedOnDate").value(approvedOnDate).notNull();
 
         final String note = this.fromApiJsonHelper.extractStringNamed("note", element);
@@ -88,7 +88,7 @@ public final class SavingsAccountApplicationTransitionApiJsonValidator {
         final DataValidatorBuilder baseDataValidator = new DataValidatorBuilder(dataValidationErrors).resource("savingsaccountapplication");
 
         final JsonElement element = this.fromApiJsonHelper.parse(json);
-        final LocalDate rejectedOnDate = this.fromApiJsonHelper.extractLocalDateNamed("rejectedOnDate", element);
+        final LocalDate rejectedOnDate = this.fromApiJsonHelper.extractJavaLocalDateNamed("rejectedOnDate", element);
         baseDataValidator.reset().parameter("rejectedOnDate").value(rejectedOnDate).notNull();
 
         final String note = this.fromApiJsonHelper.extractStringNamed("note", element);
@@ -110,7 +110,7 @@ public final class SavingsAccountApplicationTransitionApiJsonValidator {
         final DataValidatorBuilder baseDataValidator = new DataValidatorBuilder(dataValidationErrors).resource("savingsaccountapplication");
 
         final JsonElement element = this.fromApiJsonHelper.parse(json);
-        final LocalDate withdrawnOnDate = this.fromApiJsonHelper.extractLocalDateNamed("withdrawnOnDate", element);
+        final LocalDate withdrawnOnDate = this.fromApiJsonHelper.extractJavaLocalDateNamed("withdrawnOnDate", element);
         baseDataValidator.reset().parameter("withdrawnOnDate").value(withdrawnOnDate).notNull();
 
         final String note = this.fromApiJsonHelper.extractStringNamed("note", element);

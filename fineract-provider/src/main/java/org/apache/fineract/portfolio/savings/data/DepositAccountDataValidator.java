@@ -83,8 +83,8 @@ import org.apache.fineract.portfolio.savings.SavingsInterestCalculationType;
 import org.apache.fineract.portfolio.savings.SavingsPeriodFrequencyType;
 import org.apache.fineract.portfolio.savings.SavingsPostingInterestPeriodType;
 import org.apache.fineract.portfolio.savings.domain.SavingsAccount;
-import org.joda.time.LocalDate;
-import org.joda.time.MonthDay;
+import java.time.LocalDate;
+import java.time.MonthDay;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -216,7 +216,7 @@ public class DepositAccountDataValidator {
             baseDataValidator.reset().parameter(fieldOfficerIdParamName).value(fieldOfficerId).ignoreIfNull().integerGreaterThanZero();
         }
 
-        final LocalDate submittedOnDate = this.fromApiJsonHelper.extractLocalDateNamed(submittedOnDateParamName, element);
+        final LocalDate submittedOnDate = this.fromApiJsonHelper.extractJavaLocalDateNamed(submittedOnDateParamName, element);
         baseDataValidator.reset().parameter(submittedOnDateParamName).value(submittedOnDate).notNull();
 
         if (this.fromApiJsonHelper.parameterExists(accountNoParamName, element)) {
@@ -359,7 +359,7 @@ public class DepositAccountDataValidator {
         }
 
         if (this.fromApiJsonHelper.parameterExists(submittedOnDateParamName, element)) {
-            final LocalDate submittedOnDate = this.fromApiJsonHelper.extractLocalDateNamed(submittedOnDateParamName, element);
+            final LocalDate submittedOnDate = this.fromApiJsonHelper.extractJavaLocalDateNamed(submittedOnDateParamName, element);
             baseDataValidator.reset().parameter(submittedOnDateParamName).value(submittedOnDate).notNull();
         }
 
@@ -705,7 +705,7 @@ public class DepositAccountDataValidator {
                     baseDataValidator.reset().parameter(amountParamName).value(amount).notNull().positiveAmount();
 
                     if (this.fromApiJsonHelper.parameterExists(feeOnMonthDayParamName, savingsChargeElement)) {
-                        final MonthDay monthDay = this.fromApiJsonHelper.extractMonthDayNamed(feeOnMonthDayParamName, savingsChargeElement,
+                        final MonthDay monthDay = this.fromApiJsonHelper.extractJavaMonthDayNamed(feeOnMonthDayParamName, savingsChargeElement,
                                 monthDayFormat, locale);
                         baseDataValidator.reset().parameter(feeOnMonthDayParamName).value(monthDay).notNull();
                     }

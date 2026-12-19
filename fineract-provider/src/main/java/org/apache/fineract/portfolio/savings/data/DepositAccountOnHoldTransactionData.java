@@ -21,7 +21,7 @@ package org.apache.fineract.portfolio.savings.data;
 import java.math.BigDecimal;
 
 import org.apache.fineract.infrastructure.core.data.EnumOptionData;
-import org.joda.time.LocalDate;
+import java.time.LocalDate;
 
 public class DepositAccountOnHoldTransactionData {
 
