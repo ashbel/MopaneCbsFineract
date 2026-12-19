@@ -19,14 +19,11 @@
 package org.apache.fineract.infrastructure.core.data;
 
 import com.google.gson.JsonArray;
-import net.fortuna.ical4j.model.ValidationException;
-import net.fortuna.ical4j.model.property.RRule;
 import org.apache.commons.lang3.StringUtils;
 import java.time.LocalDate;
 import org.quartz.CronExpression;
 import org.springframework.util.ObjectUtils;
 import java.math.BigDecimal;
-import java.text.ParseException;
 import java.util.Arrays;
 import java.util.List;
 import java.util.regex.Matcher;
@@ -771,26 +768,6 @@ public class DataValidatorBuilder {
                         .append(" should less than max number ").append(max).append(".");
                 final ApiParameterError error = ApiParameterError.parameterError(validationErrorCode.toString(),
                         defaultEnglishMessage.toString(), this.parameter, min, max);
-                this.dataValidationErrors.add(error);
-                return this;
-            }
-        }
-        return this;
-    }
-
-    public DataValidatorBuilder isValidRecurringRule(final String recurringRule) {
-        if (StringUtils.isNotBlank(recurringRule)) {
-            try {
-                final RRule rRule = new RRule(recurringRule);
-                rRule.validate();
-            } catch (final ValidationException e) {
-                final ApiParameterError error = ApiParameterError.parameterError("validation.msg.invalid.recurring.rule",
-                        "The Recurring Rule value: " + recurringRule + " is not valid.", this.parameter, recurringRule);
-                this.dataValidationErrors.add(error);
-                return this;
-            } catch (final ParseException e) {
-                final ApiParameterError error = ApiParameterError.parameterError("validation.msg.recurring.rule.parsing.error",
-                        "Error in pasring the Recurring Rule value: " + recurringRule + ".", this.parameter, recurringRule);
                 this.dataValidationErrors.add(error);
                 return this;
             }

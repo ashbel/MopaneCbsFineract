@@ -29,12 +29,11 @@ import org.apache.fineract.organisation.workingdays.api.WorkingDaysApiConstants;
 import org.apache.fineract.organisation.workingdays.data.WorkingDayValidator;
 import org.apache.fineract.organisation.workingdays.domain.WorkingDays;
 import org.apache.fineract.organisation.workingdays.domain.WorkingDaysRepositoryWrapper;
+import org.apache.fineract.portfolio.calendar.service.RecurrenceRule;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import net.fortuna.ical4j.model.ValidationException;
-import net.fortuna.ical4j.model.property.RRule;
 
 @Service
 public class WorkingDaysWritePlatformServiceJpaRepositoryImpl implements WorkingDaysWritePlatformService {
@@ -53,22 +52,17 @@ public class WorkingDaysWritePlatformServiceJpaRepositoryImpl implements Working
     @Override
     public CommandProcessingResult updateWorkingDays(JsonCommand command) {
         String recurrence = "";
-        RRule rrule = null;
         try {
             this.fromApiJsonDeserializer.validateForUpdate(command.json());
             final WorkingDays workingDays = this.daysRepositoryWrapper.findOne();
 
             recurrence = command.stringValueOfParameterNamed(WorkingDaysApiConstants.recurrence);
-            rrule = new RRule(recurrence);
-            rrule.validate();
+            RecurrenceRule.parse(recurrence);
 
             Map<String, Object> changes = workingDays.update(command);
             this.daysRepositoryWrapper.saveAndFlush(workingDays);
             return new CommandProcessingResultBuilder().withCommandId(command.commandId()).withEntityId(workingDays.getId()).with(changes)
                     .build();
-        } catch (final ValidationException e) {
-            throw new PlatformDataIntegrityException("error.msg.invalid.recurring.rule",
-                    "The Recurring Rule value: " + recurrence + " is not valid.", "recurrence", recurrence);
         } catch (final IllegalArgumentException | ParseException e) {
             throw new PlatformDataIntegrityException("error.msg.recurring.rule.parsing.error",
                     "Error in passing the Recurring Rule value: " + recurrence, "recurrence", e.getMessage());
