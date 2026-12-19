@@ -34,7 +34,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * A date pattern a client sends with a request ({@code dateFormat}, {@code dateTimeFormat}, {@code timeFormat}), read
@@ -62,12 +61,12 @@ public final class UserDatePattern {
     private static final int MAX_YEAR_OF_ERA = 292278993;
 
     /**
-     * Patterns and locales come from requests, so the caches stop taking new entries when full: a client sending many
-     * distinct patterns or locales costs a compile each time, not memory for the life of the server.
+     * Patterns and locales come from requests, so the caches keep the most recently used entries only: a client sending
+     * many distinct patterns or locales cannot grow them, and the patterns in use stay cached.
      */
     private static final int MAX_CACHED = 512;
 
-    private static final Map<String, UserDatePattern> CACHE = new ConcurrentHashMap<>();
+    private static final Map<String, UserDatePattern> CACHE = lruCache();
 
     /** One element of a pattern: a literal, a number or a name. */
     private static final class Element {
@@ -227,15 +226,26 @@ public final class UserDatePattern {
         return this.pattern;
     }
 
+    /** A cache of at most {@link #MAX_CACHED} entries that drops the least recently used. */
+    private static <K, V> Map<K, V> lruCache() {
+        return Collections.synchronizedMap(new java.util.LinkedHashMap<K, V>(64, 0.75f, true) {
+
+            private static final long serialVersionUID = 1L;
+
+            @Override
+            protected boolean removeEldestEntry(final Map.Entry<K, V> eldest) {
+                return size() > MAX_CACHED;
+            }
+        });
+    }
+
     private static <K, V> V cached(final Map<K, V> cache, final K key, final java.util.function.Function<K, V> compute) {
         final V cached = cache.get(key);
         if (cached != null) { return cached; }
+        // computed outside the lock: two threads may both compute a new key, and either result is right
         final V value = compute.apply(key);
-        if (cache.size() < MAX_CACHED) {
-            final V raced = cache.putIfAbsent(key, value);
-            if (raced != null) { return raced; }
-        }
-        return value;
+        final V raced = cache.putIfAbsent(key, value);
+        return raced != null ? raced : value;
     }
 
     // ---- pattern ----
@@ -1142,7 +1152,7 @@ public final class UserDatePattern {
     /** The names Joda used: {@link DateFormatSymbols} for the locale, as written, in lower case and in upper case. */
     private static final class Symbols {
 
-        private static final Map<Locale, Symbols> CACHE = new ConcurrentHashMap<>();
+        private static final Map<Locale, Symbols> CACHE = lruCache();
 
         final String[] months = new String[13];
         final String[] shortMonths = new String[13];

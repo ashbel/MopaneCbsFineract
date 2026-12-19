@@ -112,7 +112,10 @@ public class UserDatePatternTest {
 
     @Test
     public void cachesStayBoundedWhateverPatternsClientsSend() throws Exception {
+        final UserDatePattern common = UserDatePattern.of("dd MMMM yyyy");
         for (int i = 0; i < 2_000; i++) {
+            // a pattern in use stays cached however many others clients send
+            assertTrue(common == UserDatePattern.of("dd MMMM yyyy"));
             final UserDatePattern pattern = UserDatePattern.of("dd-MM-yyyy 'n" + i + "'");
             assertEquals("05-01-2025 n" + i, pattern.format(LocalDate.of(2025, 1, 5), new Locale("x" + i)));
         }
@@ -122,6 +125,9 @@ public class UserDatePatternTest {
             cache.setAccessible(true);
             assertTrue(owner.getSimpleName(), ((Map<?, ?>) cache.get(null)).size() <= 512);
         }
+        // and a new pattern is cached once the caches are full
+        final UserDatePattern late = UserDatePattern.of("yyyy/MM/dd 'late'");
+        assertTrue(late == UserDatePattern.of("yyyy/MM/dd 'late'"));
     }
 
     @Test
