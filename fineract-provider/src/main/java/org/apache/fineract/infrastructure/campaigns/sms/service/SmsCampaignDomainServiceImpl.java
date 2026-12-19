@@ -378,7 +378,7 @@ public class SmsCampaignDomainServiceImpl implements SmsCampaignDomainService {
         smsParams.put("depositAmount",savingsAccountTransaction.getAmount(savingsAccount.getCurrency()));
         smsParams.put("balance",savingsAccount.getWithdrawableBalance());
         smsParams.put("officeId", client.getOffice().getId());
-        smsParams.put("transactionDate", DateUtils.toJavaLocalDate(savingsAccountTransaction.getTransactionLocalDate()).format(MESSAGE_DATE)) ;
+        smsParams.put("transactionDate", savingsAccountTransaction.getTransactionLocalDate().format(MESSAGE_DATE)) ;
         smsParams.put("savingsTransactionId", savingsAccountTransaction.getId()) ;
         
         if(client.getStaff() != null) {

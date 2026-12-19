@@ -338,9 +338,7 @@ public class ScheduledJobRunnerServiceImpl implements ScheduledJobRunnerService 
             while (count < DepositAccountUtils.GENERATE_MINIMUM_NUMBER_OF_FUTURE_INSTALMENTS) {
                 count++;
                 installmentNumber++;
-                // savings is still on Joda-Time
-                lastDepositDate = DateUtils.toJavaLocalDate(
-                        DepositAccountUtils.calculateNextDepositDate(DateUtils.toJodaLocalDate(lastDepositDate), recurrence)); // Joda boundary: deposit schedules still on Joda-Time
+                lastDepositDate = DepositAccountUtils.calculateNextDepositDate(lastDepositDate, recurrence);
 
                 if (sb.length() > 0) {
                     sb.append(", ");

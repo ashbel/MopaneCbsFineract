@@ -18,6 +18,7 @@
  */
 package org.apache.fineract.portfolio.savings.domain.interest;
 
+import java.time.temporal.TemporalAdjusters;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -31,8 +32,7 @@ import org.apache.fineract.organisation.monetary.domain.Money;
 import org.apache.fineract.portfolio.savings.SavingsCompoundingInterestPeriodType;
 import org.apache.fineract.portfolio.savings.SavingsInterestCalculationType;
 import org.apache.fineract.portfolio.savings.domain.SavingsAccountTransaction;
-import org.joda.time.DateTime;
-import org.joda.time.LocalDate;
+import java.time.LocalDate;
 
 public class PostingPeriod {
     
@@ -388,7 +388,7 @@ public class PostingPeriod {
             // break;
             case MONTHLY:
                 // produce period end date on last day of current month
-                periodEndDate = periodStartDate.dayOfMonth().withMaximumValue();
+                periodEndDate = periodStartDate.with(TemporalAdjusters.lastDayOfMonth());
             break;
             case QUATERLY:
                 periodsInMonth = 4;
@@ -400,8 +400,8 @@ public class PostingPeriod {
                 
             break;
             case ANNUAL:
-                periodEndDate = periodStartDate.withMonthOfYear(previousMonth);
-                periodEndDate = periodEndDate.dayOfMonth().withMaximumValue();
+                periodEndDate = periodStartDate.withMonth(previousMonth);
+                periodEndDate = periodEndDate.with(TemporalAdjusters.lastDayOfMonth());
                 if(periodEndDate.isBefore(periodStartDate)){
                     periodEndDate = periodEndDate.plusYears(1);
                 }
@@ -409,7 +409,7 @@ public class PostingPeriod {
 
         // case NO_COMPOUNDING_SIMPLE_INTEREST:
         // periodEndDate = periodStartDate.monthOfYear().withMaximumValue();
-        // periodEndDate = periodEndDate.dayOfMonth().withMaximumValue();
+        // periodEndDate = periodEndDate.with(TemporalAdjusters.lastDayOfMonth());
         // break;
         }
 
@@ -417,16 +417,16 @@ public class PostingPeriod {
     }
 
     private static LocalDate getPeriodEndDate(LocalDate periodEndDate, int previousMonth, int periodsInMonth, LocalDate periodStartDate) {
-        int year = periodStartDate.getYearOfEra();
-        int monthofYear = periodStartDate.getMonthOfYear();
-        LocalDate date = DateUtils.getLocalDateOfTenant();
+        int year = periodStartDate.getYear();
+        int monthofYear = periodStartDate.getMonthValue();
+        LocalDate date = DateUtils.getJavaLocalDateOfTenant();
         TreeSet<Integer> monthSet = new TreeSet<>();
-        date = date.withMonthOfYear(previousMonth);
-        monthSet.add(date.getMonthOfYear());
+        date = date.withMonth(previousMonth);
+        monthSet.add(date.getMonthValue());
         int count =0;
         while(count<(periodsInMonth-1)){
             date = date.plusMonths((12/periodsInMonth));
-            monthSet.add(date.getMonthOfYear());
+            monthSet.add(date.getMonthValue());
             count++;
         }
         boolean notInRange = true;
@@ -439,13 +439,13 @@ public class PostingPeriod {
         
         for (Integer month : monthSet) {
             if(monthofYear<=month.intValue()){
-                periodEndDate = new DateTime().withDate(year, month, DateUtils.getLocalDateOfTenant().withMonthOfYear(month).dayOfMonth().withMaximumValue().getDayOfMonth()).toLocalDate();
+                periodEndDate = LocalDate.of(year, month, DateUtils.getJavaLocalDateOfTenant().withMonth(month).with(TemporalAdjusters.lastDayOfMonth()).getDayOfMonth());
                 notInRange = false;
                 break;
             }
         }
         if(notInRange){
-            periodEndDate = new DateTime().withDate(year+1, monthSet.first(), DateUtils.getLocalDateOfTenant().withMonthOfYear(monthSet.first()).dayOfMonth().withMaximumValue().getDayOfMonth()).toLocalDate();
+            periodEndDate = LocalDate.of(year+1, monthSet.first(), DateUtils.getJavaLocalDateOfTenant().withMonth(monthSet.first()).with(TemporalAdjusters.lastDayOfMonth()).getDayOfMonth());
         }
         return periodEndDate;
     }

@@ -18,6 +18,7 @@
  */
 package org.apache.fineract.portfolio.savings.service;
 
+import org.apache.fineract.infrastructure.core.service.UserDateFormat;
 import java.util.Set;
 
 import org.apache.fineract.infrastructure.core.api.JsonCommand;
@@ -26,8 +27,7 @@ import org.apache.fineract.organisation.office.domain.Office;
 import org.apache.fineract.organisation.staff.domain.Staff;
 import org.apache.fineract.portfolio.savings.domain.SavingsAccount;
 import org.apache.fineract.portfolio.savings.domain.SavingsAccountTransaction;
-import org.joda.time.LocalDate;
-import org.joda.time.format.DateTimeFormatter;
+import java.time.LocalDate;
 
 public interface SavingsAccountWritePlatformService {
 
@@ -73,7 +73,7 @@ public interface SavingsAccountWritePlatformService {
 
     void applyChargeDue(final Long savingsAccountChargeId, final Long accountId);
 
-    void processPostActiveActions(SavingsAccount account, DateTimeFormatter fmt, Set<Long> existingTransactionIds,
+    void processPostActiveActions(SavingsAccount account, UserDateFormat fmt, Set<Long> existingTransactionIds,
             Set<Long> existingReversedTransactionIds);
 
 

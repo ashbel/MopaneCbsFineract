@@ -23,7 +23,6 @@ import static org.apache.fineract.portfolio.interestratechart.InterestRateChartA
 import static org.apache.fineract.portfolio.savings.DepositsApiConstants.FIXED_DEPOSIT_PRODUCT_RESOURCE_NAME;
 import static org.apache.fineract.portfolio.savings.DepositsApiConstants.maxDepositTermParamName;
 
-import org.apache.fineract.infrastructure.core.service.DateUtils;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -61,7 +60,7 @@ import org.apache.fineract.portfolio.savings.SavingsInterestCalculationType;
 import org.apache.fineract.portfolio.savings.SavingsPeriodFrequencyType;
 import org.apache.fineract.portfolio.savings.SavingsPostingInterestPeriodType;
 import org.apache.fineract.portfolio.tax.domain.TaxGroup;
-import org.joda.time.LocalDate;
+import java.time.LocalDate;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
@@ -272,7 +271,7 @@ public class FixedDepositProduct extends SavingsProduct {
         InterestRateChart applicableChart = null;
         if (this.charts != null) {
             for (InterestRateChart chart : this.charts) {
-                if (chart.isApplicableChartFor(DateUtils.toJavaLocalDate(target))) {
+                if (chart.isApplicableChartFor(target)) {
                     applicableChart = chart;
                     break;
                 }

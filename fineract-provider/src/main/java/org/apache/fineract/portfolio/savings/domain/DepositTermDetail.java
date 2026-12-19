@@ -18,6 +18,8 @@
  */
 package org.apache.fineract.portfolio.savings.domain;
 
+import org.apache.fineract.infrastructure.core.service.DateUtils;
+import java.time.temporal.ChronoUnit;
 import static org.apache.fineract.portfolio.savings.DepositsApiConstants.inMultiplesOfDepositTermParamName;
 import static org.apache.fineract.portfolio.savings.DepositsApiConstants.inMultiplesOfDepositTermTypeIdParamName;
 import static org.apache.fineract.portfolio.savings.DepositsApiConstants.maxDepositTermParamName;
@@ -35,12 +37,7 @@ import org.apache.fineract.infrastructure.core.api.JsonCommand;
 import org.apache.fineract.infrastructure.core.data.DataValidatorBuilder;
 import org.apache.fineract.portfolio.savings.SavingsPeriodFrequencyType;
 import org.apache.fineract.portfolio.savings.service.SavingsEnumerations;
-import org.joda.time.DateTimeConstants;
-import org.joda.time.Days;
-import org.joda.time.LocalDate;
-import org.joda.time.Months;
-import org.joda.time.Weeks;
-import org.joda.time.Years;
+import java.time.LocalDate;
 
 /**
  * DepositTermDetail encapsulates all the details of a
@@ -210,16 +207,16 @@ public class DepositTermDetail {
 
         switch (periodFrequencyType) {
             case DAYS:
-                actualDepositPeriod = Days.daysBetween(periodStartDate, periodEndDate).getDays();
+                actualDepositPeriod = (int) ChronoUnit.DAYS.between(periodStartDate, periodEndDate);
             break;
             case WEEKS:
-                actualDepositPeriod = Weeks.weeksBetween(periodStartDate, periodEndDate).getWeeks();
+                actualDepositPeriod = (int) ChronoUnit.WEEKS.between(periodStartDate, periodEndDate);
             break;
             case MONTHS:
-                actualDepositPeriod = Months.monthsBetween(periodStartDate, periodEndDate).getMonths();
+                actualDepositPeriod = DateUtils.monthsBetween(periodStartDate, periodEndDate);
             break;
             case YEARS:
-                actualDepositPeriod = Years.yearsBetween(periodStartDate, periodEndDate).getYears();
+                actualDepositPeriod = DateUtils.yearsBetween(periodStartDate, periodEndDate);
             break;
             case INVALID:
                 actualDepositPeriod = 0;// default value
@@ -235,7 +232,7 @@ public class DepositTermDetail {
                 toDays = period;
             break;
             case WEEKS:
-                toDays = period * DateTimeConstants.DAYS_PER_WEEK;
+                toDays = period * 7;
             break;
             case MONTHS:
                 toDays = period * 30;// converting to stard 30 days

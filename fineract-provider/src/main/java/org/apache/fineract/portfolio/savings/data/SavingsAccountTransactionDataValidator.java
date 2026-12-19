@@ -203,7 +203,7 @@ public class SavingsAccountTransactionDataValidator {
         if (account.getWithdrawableBalance().compareTo(BigDecimal.ZERO)==-1){
             baseDataValidator.reset().failWithCodeNoParameterAddedToErrorCode("insufficient balance", account.getId());
         }
-        LocalDate lastTransactionDate = DateUtils.toJavaLocalDate(account.retrieveLastTransactionDate());
+        LocalDate lastTransactionDate = account.retrieveLastTransactionDate();
         // compare two dates now
         if (lastTransactionDate != null && transactionDate.isBefore(lastTransactionDate)) {
             baseDataValidator.parameter(SavingsApiConstants.dateParamName).value(lastTransactionDate).failWithCode(
@@ -215,7 +215,7 @@ public class SavingsAccountTransactionDataValidator {
         Date createdDate = new Date();
         
         SavingsAccountTransaction transaction = SavingsAccountTransaction.holdAmount(account, account.office(), paymentDetails,
-                DateUtils.toJodaLocalDate(transactionDate), // Joda boundary: savings transactions still on Joda-Time
+                transactionDate,
                 Money.of(account.getCurrency(), amount), createdDate, createdUser);
         return transaction;
     }
@@ -244,7 +244,7 @@ public class SavingsAccountTransactionDataValidator {
         throwExceptionIfValidationWarningsExist(dataValidationErrors);
         Date createdDate = new Date();
         LocalDate transactionDate = DateUtils.getJavaLocalDateOfTenant();
-        SavingsAccountTransaction transaction = SavingsAccountTransaction.releaseAmount(holdTransaction, DateUtils.toJodaLocalDate(transactionDate), // Joda boundary: savings transactions still on Joda-Time
+        SavingsAccountTransaction transaction = SavingsAccountTransaction.releaseAmount(holdTransaction, transactionDate,
                 createdDate,
                 createdUser);
         return transaction;

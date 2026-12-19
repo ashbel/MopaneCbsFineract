@@ -39,8 +39,8 @@ import org.apache.fineract.portfolio.charge.domain.ChargeCalculationType;
 import org.apache.fineract.portfolio.charge.domain.ChargeRepositoryWrapper;
 import org.apache.fineract.portfolio.charge.domain.ChargeTimeType;
 import org.apache.fineract.portfolio.charge.exception.SavingsAccountChargeNotFoundException;
-import org.joda.time.LocalDate;
-import org.joda.time.MonthDay;
+import java.time.LocalDate;
+import java.time.MonthDay;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -84,10 +84,10 @@ public class SavingsProductChargeAssembler {
                             savingsChargeElement, locale);
                     final Integer chargeCalculationType = this.fromApiJsonHelper.extractIntegerNamed(chargeCalculationTypeParamName,
                             savingsChargeElement, locale);
-                    final LocalDate dueDate = this.fromApiJsonHelper.extractLocalDateNamed(dueAsOfDateParamName, savingsChargeElement,
+                    final LocalDate dueDate = this.fromApiJsonHelper.extractJavaLocalDateNamed(dueAsOfDateParamName, savingsChargeElement,
                             dateFormat, locale);
                     final MonthDay feeOnMonthDay = this.fromApiJsonHelper
-                            .extractMonthDayNamed(feeOnMonthDayParamName, savingsChargeElement);
+                            .extractJavaMonthDayNamed(feeOnMonthDayParamName, savingsChargeElement);
                     final Integer feeInterval = this.fromApiJsonHelper.extractIntegerNamed(feeIntervalParamName, savingsChargeElement,
                             locale);
 

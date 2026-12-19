@@ -18,6 +18,7 @@
  */
 package org.apache.fineract.portfolio.savings.domain;
 
+import org.apache.fineract.infrastructure.core.service.DateUtils;
 import java.util.Date;
 
 import jakarta.persistence.Column;
@@ -28,11 +29,10 @@ import jakarta.persistence.Table;
 import jakarta.persistence.Temporal;
 import jakarta.persistence.TemporalType;
 
-import org.apache.commons.lang3.ObjectUtils;
 import org.apache.fineract.infrastructure.core.domain.AbstractAuditableCustom;
 import org.apache.fineract.organisation.staff.domain.Staff;
 import org.apache.fineract.useradministration.domain.AppUser;
-import org.joda.time.LocalDate;
+import java.time.LocalDate;
 
 @Entity
 @Table(name = "m_savings_officer_assignment_history")
@@ -56,7 +56,7 @@ public class SavingsOfficerAssignmentHistory extends AbstractAuditableCustom<App
 
     public static SavingsOfficerAssignmentHistory createNew(final SavingsAccount account, final Staff savingsOfficer,
             final LocalDate assignmentDate) {
-        return new SavingsOfficerAssignmentHistory(account, savingsOfficer, assignmentDate.toDate(), null);
+        return new SavingsOfficerAssignmentHistory(account, savingsOfficer, DateUtils.toDateAtStartOfDay(assignmentDate), null);
     }
 
     protected SavingsOfficerAssignmentHistory() {
@@ -80,11 +80,11 @@ public class SavingsOfficerAssignmentHistory extends AbstractAuditableCustom<App
     }
 
     public void updateStartDate(final LocalDate startDate) {
-        this.startDate = startDate.toDate();
+        this.startDate = DateUtils.toDateAtStartOfDay(startDate);
     }
 
     public void updateEndDate(final LocalDate endDate) {
-        this.endDate = endDate.toDate();
+        this.endDate = DateUtils.toDateAtStartOfDay(endDate);
     }
 
     public boolean matchesStartDateOf(final LocalDate matchingDate) {
@@ -92,7 +92,7 @@ public class SavingsOfficerAssignmentHistory extends AbstractAuditableCustom<App
     }
 
     public LocalDate getStartDate() {
-        return new LocalDate(this.startDate);
+        return DateUtils.toJavaLocalDate(this.startDate);
     }
 
     public boolean hasStartDateBefore(final LocalDate matchingDate) {
@@ -110,11 +110,11 @@ public class SavingsOfficerAssignmentHistory extends AbstractAuditableCustom<App
      * @return
      */
     public boolean isEndDateAfter(final LocalDate compareDate) {
-        return this.endDate == null ? false : new LocalDate(this.endDate).isAfter(compareDate);
+        return this.endDate == null ? false : DateUtils.toJavaLocalDate(this.endDate).isAfter(compareDate);
     }
 
     public LocalDate getEndDate() {
-        return (LocalDate) ObjectUtils.defaultIfNull(new LocalDate(this.endDate), null);
+        return this.endDate == null ? DateUtils.getJavaLocalDateOfTenant() : DateUtils.toJavaLocalDate(this.endDate); // with no date stored this is today, as Joda's new LocalDate(null) was (now the tenant's today)
     }
 
 }

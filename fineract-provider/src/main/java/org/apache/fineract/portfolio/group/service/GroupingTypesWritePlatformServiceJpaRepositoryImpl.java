@@ -548,7 +548,7 @@ public class GroupingTypesWritePlatformServiceJpaRepositoryImpl implements Group
                         for (final SavingsAccount savingsAccount : this.savingsAccountRepositoryWrapper
                                 .findSavingAccountByClientId(client.getId())) {
                             if (!savingsAccount.isClosed()) {
-                                savingsAccount.reassignSavingsOfficer(staff, DateUtils.toJodaLocalDate(loanOfficerReassignmentDate)); // Joda boundary: savings still on Joda-Time
+                                savingsAccount.reassignSavingsOfficer(staff, loanOfficerReassignmentDate);
                             }
                         }
                     }
@@ -660,7 +660,7 @@ public class GroupingTypesWritePlatformServiceJpaRepositoryImpl implements Group
                         + " cannot be closed with active savings accounts associated.";
                 throw new InvalidGroupStateTransitionException(groupOrCenter.getGroupLevel().getLevelName(), "close",
                         "savings.account.not.closed", errorMessage);
-            } else if (saving.isClosed() && DateUtils.toJavaLocalDate(saving.getClosedOnDate()).isAfter(closureDate)) {
+            } else if (saving.isClosed() && saving.getClosedOnDate().isAfter(closureDate)) {
                 final String errorMessage = groupOrCenter.getGroupLevel().getLevelName()
                         + " closureDate cannot be before the loan closedOnDate.";
                 throw new InvalidGroupStateTransitionException(groupOrCenter.getGroupLevel().getLevelName(), "close",

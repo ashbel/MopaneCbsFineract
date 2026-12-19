@@ -242,7 +242,7 @@ public class WhatsAppCampaignDomainService {
                 extra.put("depositAmount", String.valueOf(transaction.getAmount(savingsAccount.getCurrency()).getAmount()));
                 extra.put("withdrawAmount", String.valueOf(transaction.getAmount(savingsAccount.getCurrency()).getAmount()));
                 extra.put("balance", String.valueOf(savingsAccount.getWithdrawableBalance()));
-                extra.put("transactionDate", String.valueOf(DateUtils.toJavaLocalDate(transaction.getTransactionLocalDate())));
+                extra.put("transactionDate", String.valueOf(transaction.getTransactionLocalDate()));
                 final String typeCode = this.deposit ? WhatsAppConstants.TYPE_SAVINGS_DEPOSIT : WhatsAppConstants.TYPE_SAVINGS_WITHDRAWAL;
                 notifySavingsAccount(savingsAccount, typeCode, extra);
             }

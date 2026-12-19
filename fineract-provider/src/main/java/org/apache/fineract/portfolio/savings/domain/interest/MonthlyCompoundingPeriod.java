@@ -27,7 +27,7 @@ import org.apache.fineract.infrastructure.core.domain.LocalDateInterval;
 import org.apache.fineract.organisation.monetary.domain.MoneyHelper;
 import org.apache.fineract.portfolio.savings.SavingsCompoundingInterestPeriodType;
 import org.apache.fineract.portfolio.savings.SavingsInterestCalculationType;
-import org.joda.time.LocalDate;
+import java.time.LocalDate;
 
 public class MonthlyCompoundingPeriod implements CompoundingPeriod {
 

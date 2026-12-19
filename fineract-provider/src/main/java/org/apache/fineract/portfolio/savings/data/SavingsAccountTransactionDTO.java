@@ -18,17 +18,17 @@
  */
 package org.apache.fineract.portfolio.savings.data;
 
+import org.apache.fineract.infrastructure.core.service.UserDateFormat;
 import java.math.BigDecimal;
 import java.util.Date;
 
 import org.apache.fineract.portfolio.paymentdetail.domain.PaymentDetail;
 import org.apache.fineract.useradministration.domain.AppUser;
-import org.joda.time.LocalDate;
-import org.joda.time.format.DateTimeFormatter;
+import java.time.LocalDate;
 
 public class SavingsAccountTransactionDTO {
 
-    private final DateTimeFormatter formatter;
+    private final UserDateFormat formatter;
     private final LocalDate transactionDate;
     private final BigDecimal transactionAmount;
     private final PaymentDetail paymentDetail;
@@ -37,7 +37,7 @@ public class SavingsAccountTransactionDTO {
     private final AppUser appUser;
     private final Integer depositAccountType;
 
-    public SavingsAccountTransactionDTO(final DateTimeFormatter formatter, final LocalDate transactionDate,
+    public SavingsAccountTransactionDTO(final UserDateFormat formatter, final LocalDate transactionDate,
             final BigDecimal transactionAmount, final PaymentDetail paymentDetail, final Date createdDate, final AppUser appUser, final Integer depositAccountType) {
         this.formatter = formatter;
         this.transactionDate = transactionDate;
@@ -59,7 +59,7 @@ public class SavingsAccountTransactionDTO {
      * @param createdDate
      * @param savingsAccountId
      */
-    public SavingsAccountTransactionDTO(DateTimeFormatter formatter, LocalDate transactionDate, BigDecimal transactionAmount,
+    public SavingsAccountTransactionDTO(UserDateFormat formatter, LocalDate transactionDate, BigDecimal transactionAmount,
             PaymentDetail paymentDetail, Date createdDate, Long savingsAccountId, AppUser appUser, final Integer depositAccountType) {
         this.formatter = formatter;
         this.transactionDate = transactionDate;
@@ -71,7 +71,7 @@ public class SavingsAccountTransactionDTO {
         this.depositAccountType = depositAccountType;
     }
 
-    public DateTimeFormatter getFormatter() {
+    public UserDateFormat getFormatter() {
         return this.formatter;
     }
 
