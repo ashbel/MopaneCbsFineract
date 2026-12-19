@@ -64,7 +64,7 @@ dependencies {
                 [group: 'org.mnode.ical4j', name: 'ical4j', version: '4.5.0'],
                 [group: 'org.flywaydb', name: 'flyway-core', version: '10.22.0'],
                 [group: 'org.flywaydb', name: 'flyway-mysql', version: '10.22.0'],
-                [group: 'org.quartz-scheduler', name: 'quartz', version: '2.3.2'],
+                [group: 'org.quartz-scheduler', name: 'quartz', version: '2.4.1'],
                 [group: 'software.amazon.awssdk', name: 's3', version: '2.34.0'],
                 [group: 'com.github.ben-manes.caffeine', name: 'caffeine'],
                 [group: 'org.dom4j', name: 'dom4j', version: '2.1.4'],
