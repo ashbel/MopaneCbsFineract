@@ -55,6 +55,8 @@ public class RecurrenceRuleTest {
         assertEquals("Negative value not allowed: -1", rejected("FREQ=WEEKLY;BYMONTH=-1"));
         assertEquals("Missing expected token, last token: INTERVAL", rejected("FREQ=WEEKLY;INTERVAL"));
         assertThrows(NumberFormatException.class, () -> RecurrenceRule.parse("FREQ=WEEKLY;INTERVAL=x"));
+        // 1.0.4 failed on a one-letter day with StringIndexOutOfBoundsException
+        assertEquals("Invalid day: M", rejected("FREQ=WEEKLY;BYDAY=M"));
         assertEquals(2, CalendarUtils.getInterval("FREQ=WEEKLY;;INTERVAL=2"));
         assertEquals(-1, CalendarUtils.getInterval("FREQ=WEEKLY;FOO=BAR;BYDAY=TU"));
         assertEquals(CalendarWeekDaysType.TU, CalendarUtils.getRepeatsOnDay("FREQ=WEEKLY;FOO=BAR;BYDAY=TU"));
@@ -63,6 +65,11 @@ public class RecurrenceRuleTest {
         // only an unreadable UNTIL date is a parse error
         assertThrows(ParseException.class, () -> RecurrenceRule.parse("FREQ=DAILY;UNTIL=2020"));
         assertNull(CalendarUtils.getICalRecur("FREQ=DAILY;UNTIL=2020"));
+        // a date must be exactly yyyyMMdd and a real day; a date-time was read leniently, as 1.0.4 read it
+        assertThrows(ParseException.class, () -> RecurrenceRule.parse("FREQ=DAILY;UNTIL=20270615xyz"));
+        assertThrows(ParseException.class, () -> RecurrenceRule.parse("FREQ=DAILY;UNTIL=20270231"));
+        assertEquals(day("2027-06-15"), RecurrenceRule.parse("FREQ=DAILY;UNTIL=20270615").getUntil());
+        assertEquals(day("2027-06-15"), RecurrenceRule.parse("FREQ=DAILY;UNTIL=20270615T183000Zjunk").getUntil());
         assertThrows(PlatformDataIntegrityException.class, () -> CalendarUtils.getRRuleReadable(day("2024-09-05"), "FREQ=WEEKLY;UNTIL=2027"));
         assertEquals("Every 2 weeks on Tuesday, until 15 June 27",
                 CalendarUtils.getRRuleReadable(day("2024-09-05"), "FREQ=WEEKLY;INTERVAL=2;BYDAY=TU;UNTIL=20270615T183000Z"));

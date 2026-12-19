@@ -30,6 +30,7 @@ import java.time.temporal.ChronoUnit;
 import java.time.temporal.TemporalAdjusters;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.GregorianCalendar;
 import java.util.List;
 import java.util.StringTokenizer;
 import java.util.TimeZone;
@@ -183,6 +184,10 @@ public final class RecurrenceRule {
         final StringTokenizer tokens = new StringTokenizer(value, ",");
         while (tokens.hasMoreTokens()) {
             final String day = tokens.nextToken();
+            if (day.length() < 2) {
+                // ical4j 1.0.4 failed here with StringIndexOutOfBoundsException; reject it as any other bad day
+                throw new IllegalArgumentException("Invalid day: " + day);
+            }
             if (day.length() > 2) {
                 parseInt(day.substring(0, day.length() - 2));
             }
@@ -200,12 +205,32 @@ public final class RecurrenceRule {
      */
     private static LocalDate parseUntil(final String value) throws ParseException {
         if (value.indexOf('T') < 0) {
-            return parseDate(value, "yyyyMMdd", TimeZone.getDefault(), false);
+            return parseDay(value);
         }
         if (value.endsWith("Z")) {
             return parseDate(value, "yyyyMMdd'T'HHmmss'Z'", TimeZone.getTimeZone("UTC"), false);
         }
         return parseDate(value, "yyyyMMdd'T'HHmmss", TimeZone.getDefault(), true);
+    }
+
+    /**
+     * A date as ical4j 1.0.4's own strict {@code yyyyMMdd} parser read it: exactly eight characters, each field read with
+     * {@link Integer#parseInt}, and the date checked by a strict calendar.
+     */
+    private static LocalDate parseDay(final String value) throws ParseException {
+        if (value.length() > 8) {
+            throw new ParseException("Unparseable date: \"" + value + "\"", 8);
+        }
+        try {
+            final GregorianCalendar calendar = new GregorianCalendar(TimeZone.getDefault());
+            calendar.setLenient(false);
+            calendar.set(Integer.parseInt(value.substring(0, 4)), Integer.parseInt(value.substring(4, 6)) - 1,
+                    Integer.parseInt(value.substring(6, 8)), 0, 0, 0);
+            calendar.set(java.util.Calendar.MILLISECOND, 0);
+            return calendar.getTime().toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+        } catch (final RuntimeException e) {
+            throw new ParseException("Unparseable date: \"" + value + "\"", 0);
+        }
     }
 
     private static LocalDate parseDate(final String value, final String pattern, final TimeZone zone, final boolean lenient)
