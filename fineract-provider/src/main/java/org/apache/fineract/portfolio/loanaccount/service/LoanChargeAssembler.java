@@ -40,7 +40,7 @@ import org.apache.fineract.portfolio.loanaccount.domain.LoanTrancheDisbursementC
 import org.apache.fineract.portfolio.loanproduct.domain.LoanProduct;
 import org.apache.fineract.portfolio.loanproduct.domain.LoanProductRepository;
 import org.apache.fineract.portfolio.loanproduct.exception.LoanProductNotFoundException;
-import org.joda.time.LocalDate;
+import java.time.LocalDate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -115,7 +115,7 @@ public class LoanChargeAssembler {
                     final Integer chargeCalculationType = this.fromApiJsonHelper.extractIntegerNamed("chargeCalculationType",
                             loanChargeElement, locale);
                     final LocalDate dueDate = this.fromApiJsonHelper
-                            .extractLocalDateNamed("dueDate", loanChargeElement, dateFormat, locale);
+                            .extractJavaLocalDateNamed("dueDate", loanChargeElement, dateFormat, locale);
                     final Integer chargePaymentMode = this.fromApiJsonHelper.extractIntegerNamed("chargePaymentMode", loanChargeElement,
                             locale);
                     if (id == null) {
@@ -154,7 +154,7 @@ public class LoanChargeAssembler {
                                 final JsonArray disbursementArray = topLevelJsonElement.get("disbursementData").getAsJsonArray();
                                 if (disbursementArray.size() > 0) {
                                     JsonObject disbursementDataElement = disbursementArray.get(0).getAsJsonObject();
-                                    expectedDisbursementDate = this.fromApiJsonHelper.extractLocalDateNamed(
+                                    expectedDisbursementDate = this.fromApiJsonHelper.extractJavaLocalDateNamed(
                                             LoanApiConstants.disbursementDateParameterName, disbursementDataElement, dateFormat, locale);
                                 }
                             }

@@ -1489,7 +1489,7 @@ public class DepositAccountReadPlatformServiceImpl implements DepositAccountRead
             final boolean isRegularTransaction = false;
             final boolean isExceptionForBalanceCheck = false;
             final LocalDate transactionDate = JdbcSupport.getJavaLocalDate(rs, "transactionDate");
-            return new AccountTransferDTO(DateUtils.toJodaLocalDate(transactionDate), transactionAmount, // Joda boundary: account transfers still on Joda-Time
+            return new AccountTransferDTO(transactionDate, transactionAmount,
                     PortfolioAccountType.SAVINGS, PortfolioAccountType.SAVINGS,
                     fromAccountId, toAccountId, "trasfer interest to savings", null, null, null, null, null, null, null,
                     AccountTransferType.INTEREST_TRANSFER.getValue(), null, null, null, null, null, null, isRegularTransaction,

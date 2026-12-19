@@ -18,13 +18,14 @@
  */
 package org.apache.fineract.portfolio.loanaccount.data;
 
+import org.apache.fineract.infrastructure.core.service.DateUtils;
 import java.math.BigDecimal;
 import java.util.Date;
 import java.util.Map;
 
 import org.apache.fineract.organisation.monetary.data.CurrencyData;
 import org.apache.fineract.portfolio.common.domain.PeriodFrequencyType;
-import org.joda.time.LocalDate;
+import java.time.LocalDate;
 
 public class LoanScheduleAccrualData {
 
@@ -89,7 +90,7 @@ public class LoanScheduleAccrualData {
     }
 
     public Date getDueDate() {
-        return this.dueDate.toDate();
+        return DateUtils.toDateAtStartOfDay(this.dueDate);
     }
 
     public LocalDate getDueDateAsLocaldate() {

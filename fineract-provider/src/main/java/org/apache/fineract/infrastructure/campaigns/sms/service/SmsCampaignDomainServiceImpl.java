@@ -37,7 +37,6 @@ import org.apache.fineract.infrastructure.campaigns.sms.domain.SmsCampaign;
 import org.apache.fineract.infrastructure.campaigns.sms.domain.SmsCampaignRepository;
 import org.apache.fineract.infrastructure.campaigns.sms.exception.SmsRuntimeException;
 import org.apache.fineract.infrastructure.campaigns.sms.serialization.SmsCampaignValidator;
-import org.apache.fineract.infrastructure.core.service.DateUtils;
 import org.apache.fineract.infrastructure.sms.domain.SmsMessage;
 import org.apache.fineract.infrastructure.sms.domain.SmsMessageRepository;
 import org.apache.fineract.infrastructure.sms.scheduler.SmsMessageScheduledJobService;
@@ -347,7 +346,7 @@ public class SmsCampaignDomainServiceImpl implements SmsCampaignDomainService {
         }
         
         smsParams.put("repaymentAmount", loanTransaction.getAmount(loan.getCurrency()));
-        final java.time.LocalDateTime createdDateTime = DateUtils.toJavaLocalDateTime(loanTransaction.getCreatedDateTime());
+        final java.time.LocalDateTime createdDateTime = loanTransaction.getCreatedDateTime();
         smsParams.put("RepaymentDate", createdDateTime.format(MESSAGE_DATE));
         smsParams.put("RepaymentTime", createdDateTime.format(MESSAGE_TIME));
         

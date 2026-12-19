@@ -34,7 +34,7 @@ import org.apache.fineract.portfolio.charge.domain.ChargePaymentMode;
 import org.apache.fineract.portfolio.charge.domain.ChargeTimeType;
 import org.apache.fineract.portfolio.charge.service.ChargeEnumerations;
 import org.apache.fineract.portfolio.loanaccount.data.LoanChargeData;
-import org.joda.time.LocalDate;
+import java.time.LocalDate;
 import org.junit.Before;
 import org.junit.Test;
 import org.mockito.Mockito;
@@ -93,7 +93,7 @@ public class LoanCapitalizedFeeTest {
         MonetaryCurrency usd = new MonetaryCurrency("USD", 2, 0);
         Money hundred = Money.of(usd, new BigDecimal("100"));
         LoanTransaction tx = LoanTransaction.capitalizedFee(loan, office, hundred, LocalDate.parse("2025-03-01"),
-                org.apache.fineract.infrastructure.core.service.DateUtils.getLocalDateTimeOfTenant(), null);
+                org.apache.fineract.infrastructure.core.service.DateUtils.getJavaLocalDateTimeOfTenant(), null);
         assertTrue(tx.isCapitalisedFee());
         assertTrue(tx.getPrincipalPortion(usd).isEqualTo(hundred));
     }

@@ -18,6 +18,7 @@
  */
 package org.apache.fineract.portfolio.loanaccount.rescheduleloan.service;
 
+import org.apache.fineract.infrastructure.core.service.UserDateFormat;
 import java.math.BigDecimal;
 import java.math.MathContext;
 import java.math.RoundingMode;
@@ -81,9 +82,7 @@ import org.apache.fineract.portfolio.loanaccount.rescheduleloan.exception.LoanRe
 import org.apache.fineract.portfolio.loanaccount.service.LoanAssembler;
 import org.apache.fineract.portfolio.loanaccount.service.LoanUtilService;
 import org.apache.fineract.useradministration.domain.AppUser;
-import org.joda.time.LocalDate;
-import org.joda.time.format.DateTimeFormat;
-import org.joda.time.format.DateTimeFormatter;
+import java.time.LocalDate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -220,11 +219,11 @@ public class LoanRescheduleRequestWritePlatformServiceImpl implements LoanResche
             if (jsonCommand.hasParameter(RescheduleLoansApiConstants.submittedOnDateParamName)) {
                 // create a LocalDate object from the "submittedOnDate" Date
                 // string
-                LocalDate localDate = jsonCommand.localDateValueOfParameterNamed(RescheduleLoansApiConstants.submittedOnDateParamName);
+                LocalDate localDate = jsonCommand.javaLocalDateValueOfParameterNamed(RescheduleLoansApiConstants.submittedOnDateParamName);
 
                 if (localDate != null) {
                     // update the value of the "submittedOnDate" variable
-                    submittedOnDate = localDate.toDate();
+                    submittedOnDate = DateUtils.toDateAtStartOfDay(localDate);
                 }
             }
 
@@ -241,7 +240,7 @@ public class LoanRescheduleRequestWritePlatformServiceImpl implements LoanResche
             if (jsonCommand.hasParameter(RescheduleLoansApiConstants.rescheduleFromDateParamName)) {
                 // create a LocalDate object from the "rescheduleFromDate" Date
                 // string
-                LocalDate localDate = jsonCommand.localDateValueOfParameterNamed(RescheduleLoansApiConstants.rescheduleFromDateParamName);
+                LocalDate localDate = jsonCommand.javaLocalDateValueOfParameterNamed(RescheduleLoansApiConstants.rescheduleFromDateParamName);
 
                 if (localDate != null) {
                     // get installment by due date
@@ -249,18 +248,18 @@ public class LoanRescheduleRequestWritePlatformServiceImpl implements LoanResche
                     rescheduleFromInstallment = installment.getInstallmentNumber();
 
                     // update the value of the "rescheduleFromDate" variable
-                    rescheduleFromDate = localDate.toDate();
+                    rescheduleFromDate = DateUtils.toDateAtStartOfDay(localDate);
                 }
             }
 
             if (jsonCommand.hasParameter(RescheduleLoansApiConstants.adjustedDueDateParamName)) {
                 // create a LocalDate object from the "adjustedDueDate" Date
                 // string
-                LocalDate localDate = jsonCommand.localDateValueOfParameterNamed(RescheduleLoansApiConstants.adjustedDueDateParamName);
+                LocalDate localDate = jsonCommand.javaLocalDateValueOfParameterNamed(RescheduleLoansApiConstants.adjustedDueDateParamName);
 
                 if (localDate != null) {
                     // update the value of the "adjustedDueDate"variable
-                    adjustedDueDate = localDate.toDate();
+                    adjustedDueDate = DateUtils.toDateAtStartOfDay(localDate);
                 }
             }
 
@@ -372,13 +371,13 @@ public class LoanRescheduleRequestWritePlatformServiceImpl implements LoanResche
             final AppUser appUser = this.platformSecurityContext.authenticatedUser();
             final Map<String, Object> changes = new LinkedHashMap<>();
 
-            LocalDate approvedOnDate = jsonCommand.localDateValueOfParameterNamed("approvedOnDate");
-            final DateTimeFormatter dateTimeFormatter = DateTimeFormat.forPattern(jsonCommand.dateFormat()).withLocale(
+            LocalDate approvedOnDate = jsonCommand.javaLocalDateValueOfParameterNamed("approvedOnDate");
+            final UserDateFormat dateTimeFormatter = UserDateFormat.of(jsonCommand.dateFormat(), 
                     jsonCommand.extractLocale());
 
             changes.put("locale", jsonCommand.locale());
             changes.put("dateFormat", jsonCommand.dateFormat());
-            changes.put("approvedOnDate", approvedOnDate.toString(dateTimeFormatter));
+            changes.put("approvedOnDate", dateTimeFormatter.format(approvedOnDate));
             changes.put("approvedByUserId", appUser.getId());
 
             Loan loan = loanRescheduleRequest.getLoan();
@@ -407,7 +406,7 @@ public class LoanRescheduleRequestWritePlatformServiceImpl implements LoanResche
                             && activeLoanTermVariation.fetchDateValue().equals(dueDateVariationInCurrentRequest.fetchTermApplicaDate())) {
                         activeLoanTermVariation.markAsInactive();
                         rescheduleFromDate = activeLoanTermVariation.fetchTermApplicaDate();
-                        dueDateVariationInCurrentRequest.setTermApplicableFrom(rescheduleFromDate.toDate());
+                        dueDateVariationInCurrentRequest.setTermApplicableFrom(DateUtils.toDateAtStartOfDay(rescheduleFromDate));
                     } else if (!activeLoanTermVariation.fetchTermApplicaDate().isBefore(fromScheduleDate)) {
                         while (currentScheduleDate.isBefore(activeLoanTermVariation.fetchTermApplicaDate())) {
                             currentScheduleDate = this.scheduledDateGenerator.generateNextRepaymentDate(currentScheduleDate,
@@ -417,8 +416,7 @@ public class LoanRescheduleRequestWritePlatformServiceImpl implements LoanResche
                             changeMap.put(currentScheduleDate, modifiedScheduleDate);
                         }
                         if (changeMap.containsKey(activeLoanTermVariation.fetchTermApplicaDate())) {
-                            activeLoanTermVariation.setTermApplicableFrom(changeMap.get(activeLoanTermVariation.fetchTermApplicaDate())
-                                    .toDate());
+                            activeLoanTermVariation.setTermApplicableFrom(DateUtils.toDateAtStartOfDay(changeMap.get(activeLoanTermVariation.fetchTermApplicaDate())));
                         }
                     }
                 }
@@ -467,7 +465,7 @@ public class LoanRescheduleRequestWritePlatformServiceImpl implements LoanResche
             }
 
             loan.updateRescheduledByUser(appUser);
-            loan.updateRescheduledOnDate(DateUtils.getLocalDateOfTenant());
+            loan.updateRescheduledOnDate(DateUtils.getJavaLocalDateOfTenant());
 
             // update the status of the request
             loanRescheduleRequest.approve(appUser, approvedOnDate);
@@ -549,13 +547,13 @@ public class LoanRescheduleRequestWritePlatformServiceImpl implements LoanResche
             final AppUser appUser = this.platformSecurityContext.authenticatedUser();
             final Map<String, Object> changes = new LinkedHashMap<>();
 
-            LocalDate rejectedOnDate = jsonCommand.localDateValueOfParameterNamed("rejectedOnDate");
-            final DateTimeFormatter dateTimeFormatter = DateTimeFormat.forPattern(jsonCommand.dateFormat()).withLocale(
+            LocalDate rejectedOnDate = jsonCommand.javaLocalDateValueOfParameterNamed("rejectedOnDate");
+            final UserDateFormat dateTimeFormatter = UserDateFormat.of(jsonCommand.dateFormat(), 
                     jsonCommand.extractLocale());
 
             changes.put("locale", jsonCommand.locale());
             changes.put("dateFormat", jsonCommand.dateFormat());
-            changes.put("rejectedOnDate", rejectedOnDate.toString(dateTimeFormatter));
+            changes.put("rejectedOnDate", dateTimeFormatter.format(rejectedOnDate));
             changes.put("rejectedByUserId", appUser.getId());
 
             if (!changes.isEmpty()) {

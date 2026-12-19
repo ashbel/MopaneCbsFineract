@@ -21,7 +21,7 @@ package org.apache.fineract.portfolio.loanaccount.data;
 import java.math.BigDecimal;
 
 import org.apache.fineract.infrastructure.bulkimport.constants.TemplatePopulateImportConstants;
-import org.joda.time.LocalDate;
+import java.time.LocalDate;
 
 /**
  * Immutable data object representing disbursement information.

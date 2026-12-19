@@ -18,6 +18,7 @@
  */
 package org.apache.fineract.portfolio.loanaccount.rescheduleloan.domain;
 
+import org.apache.fineract.infrastructure.core.service.DateUtils;
 import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
@@ -40,7 +41,7 @@ import org.apache.fineract.portfolio.loanaccount.domain.LoanRescheduleRequestToT
 import org.apache.fineract.portfolio.loanaccount.domain.LoanStatus;
 import org.apache.fineract.portfolio.loanaccount.domain.LoanTermVariations;
 import org.apache.fineract.useradministration.domain.AppUser;
-import org.joda.time.LocalDate;
+import java.time.LocalDate;
 import org.apache.fineract.infrastructure.core.domain.AbstractPersistableCustom;
 
 @Entity
@@ -168,7 +169,7 @@ public class LoanRescheduleRequest extends AbstractPersistableCustom<Long> {
 		LocalDate localDate = null;
 		
 		if(this.rescheduleFromDate != null) {
-			localDate = new LocalDate(this.rescheduleFromDate);
+			localDate = DateUtils.toJavaLocalDate(this.rescheduleFromDate);
 		}
 		
 		return localDate;
@@ -195,7 +196,7 @@ public class LoanRescheduleRequest extends AbstractPersistableCustom<Long> {
 		LocalDate localDate = null;
 		
 		if(this.submittedOnDate != null) {
-			localDate = new LocalDate(this.submittedOnDate);
+			localDate = DateUtils.toJavaLocalDate(this.submittedOnDate);
 		}
 		
 		return localDate;
@@ -215,7 +216,7 @@ public class LoanRescheduleRequest extends AbstractPersistableCustom<Long> {
 		LocalDate localDate = null;
 		
 		if(this.approvedOnDate != null) {
-			localDate = new LocalDate(this.approvedOnDate);
+			localDate = DateUtils.toJavaLocalDate(this.approvedOnDate);
 		}
 		
 		return localDate;
@@ -235,7 +236,7 @@ public class LoanRescheduleRequest extends AbstractPersistableCustom<Long> {
 		LocalDate localDate = null;
 		
 		if(this.rejectedOnDate != null) {
-			localDate = new LocalDate(this.rejectedOnDate);
+			localDate = DateUtils.toJavaLocalDate(this.rejectedOnDate);
 		}
 		
 		return localDate;
@@ -273,7 +274,7 @@ public class LoanRescheduleRequest extends AbstractPersistableCustom<Long> {
 		
 		if(approvedOnDate != null) {
 			this.approvedByUser = approvedByUser;
-			this.approvedOnDate = approvedOnDate.toDate();
+			this.approvedOnDate = DateUtils.toDateAtStartOfDay(approvedOnDate);
 			this.statusEnum = LoanStatus.APPROVED.getValue();
 		}
 	}
@@ -290,7 +291,7 @@ public class LoanRescheduleRequest extends AbstractPersistableCustom<Long> {
 		
 		if(approvedOnDate != null) {
 			this.rejectedByUser = approvedByUser;
-			this.rejectedOnDate = approvedOnDate.toDate();
+			this.rejectedOnDate = DateUtils.toDateAtStartOfDay(approvedOnDate);
 			this.statusEnum = LoanStatus.REJECTED.getValue();
 		}
 	}

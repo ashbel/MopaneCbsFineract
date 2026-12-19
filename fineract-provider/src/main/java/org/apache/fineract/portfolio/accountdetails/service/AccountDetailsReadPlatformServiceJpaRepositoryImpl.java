@@ -514,7 +514,7 @@ public class AccountDetailsReadPlatformServiceJpaRepositoryImpl implements Accou
             BigDecimal amount = BigDecimal.ZERO;
             if (loanStatus.id().intValue() >= 300 && this.loanRepositoryWrapper != null) {
                 final Loan loan = this.loanRepositoryWrapper.findOneWithNotFoundDetection(id, true);
-                Money[] receivables = loan.retriveAccruedInterestTillToday(DateUtils.toJodaLocalDate(DateUtils.getJavaLocalDateOfTenant())); // Joda boundary: loans still on Joda-Time
+                Money[] receivables = loan.retriveAccruedInterestTillToday(DateUtils.getJavaLocalDateOfTenant());
                 amount = receivables[0].getAmount();
                 if (loan.isNoneOrCashOrUpfrontAccrualAccountingEnabledOnLoanProduct()) {
                     amount = BigDecimal.ZERO;

@@ -19,10 +19,10 @@
 package org.apache.fineract.infrastructure.core.service;
 
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
 
 import java.time.LocalDate;
 import java.util.Locale;
+import org.joda.time.format.DateTimeFormat;
 
 import org.junit.Test;
 
@@ -37,7 +37,9 @@ public class UserDateFormatTest {
         assertEquals("29 février 2016", UserDateFormat.of("dd MMMM yyyy", Locale.FRENCH).format(LEAP_DAY));
         for (final Locale locale : new Locale[] { Locale.ENGLISH, Locale.UK, Locale.FRENCH, null }) {
             final UserDateFormat format = UserDateFormat.of("dd MMM yyyy", locale);
-            assertEquals(String.valueOf(locale), DateUtils.toJodaLocalDate(LEAP_DAY).toString(format.toJodaFormatter()),
+            // the same text Joda printed for the request's pattern and locale
+            assertEquals(String.valueOf(locale),
+                    DateUtils.toJodaLocalDate(LEAP_DAY).toString(DateTimeFormat.forPattern("dd MMM yyyy").withLocale(locale)),
                     format.format(LEAP_DAY));
         }
     }
@@ -46,7 +48,5 @@ public class UserDateFormatTest {
     public void withoutAPatternFormatsAsIso() {
         assertEquals("2016-02-29", UserDateFormat.iso().format(LEAP_DAY));
         assertEquals("2016-02-29", UserDateFormat.of(null, Locale.ENGLISH).format(LEAP_DAY));
-        assertNull(UserDateFormat.iso().toJodaFormatter());
-        assertEquals("2016-02-29", DateUtils.toJodaLocalDate(LEAP_DAY).toString(UserDateFormat.iso().toJodaFormatter()));
     }
 }

@@ -18,11 +18,11 @@
  */
 package org.apache.fineract.portfolio.loanaccount.loanschedule.data;
 
+import java.time.temporal.ChronoUnit;
 import java.math.BigDecimal;
 
 import org.apache.fineract.infrastructure.core.service.DateUtils;
-import org.joda.time.Days;
-import org.joda.time.LocalDate;
+import java.time.LocalDate;
 
 /**
  * Immutable data object that represents a period of a loan schedule.
@@ -147,7 +147,7 @@ public class LoanSchedulePeriodData {
         this.obligationsMetOnDate = null;
         this.complete = null;
         if (fromDate != null) {
-            this.daysInPeriod = Days.daysBetween(this.fromDate, this.dueDate).getDays();
+            this.daysInPeriod = (int) ChronoUnit.DAYS.between(this.fromDate, this.dueDate);
         } else {
             this.daysInPeriod = null;
         }
@@ -195,7 +195,7 @@ public class LoanSchedulePeriodData {
         this.totalOutstandingForPeriod = this.feeChargesOutstanding;
         this.totalActualCostOfLoanForPeriod = this.feeChargesDue;
         this.totalInstallmentAmountForPeriod = null;
-        if (dueDate.isBefore(DateUtils.getLocalDateOfTenant())) {
+        if (dueDate.isBefore(DateUtils.getJavaLocalDateOfTenant())) {
             this.totalOverdue = this.totalOutstandingForPeriod;
         } else {
             this.totalOverdue = null;
@@ -216,7 +216,7 @@ public class LoanSchedulePeriodData {
         this.obligationsMetOnDate = null;
         this.complete = null;
         if (fromDate != null) {
-            this.daysInPeriod = Days.daysBetween(this.fromDate, this.dueDate).getDays();
+            this.daysInPeriod = (int) ChronoUnit.DAYS.between(this.fromDate, this.dueDate);
         } else {
             this.daysInPeriod = null;
         }
@@ -258,7 +258,7 @@ public class LoanSchedulePeriodData {
         this.totalActualCostOfLoanForPeriod = interestDueOnPrincipalOutstanding.add(feeChargesDueForPeriod);
         this.totalInstallmentAmountForPeriod = totalInstallmentAmountForPeriod;
 
-        if (dueDate.isBefore(DateUtils.getLocalDateOfTenant())) {
+        if (dueDate.isBefore(DateUtils.getJavaLocalDateOfTenant())) {
             this.totalOverdue = this.totalOutstandingForPeriod;
         } else {
             this.totalOverdue = null;
@@ -287,7 +287,7 @@ public class LoanSchedulePeriodData {
         this.obligationsMetOnDate = obligationsMetOnDate;
         this.complete = complete;
         if (fromDate != null) {
-            this.daysInPeriod = Days.daysBetween(this.fromDate, this.dueDate).getDays();
+            this.daysInPeriod = (int) ChronoUnit.DAYS.between(this.fromDate, this.dueDate);
         } else {
             this.daysInPeriod = null;
         }
@@ -329,7 +329,7 @@ public class LoanSchedulePeriodData {
         this.totalActualCostOfLoanForPeriod = totalActualCostOfLoanForPeriod;
         this.totalInstallmentAmountForPeriod = totalInstallmentAmountForPeriod;
 
-        if (dueDate.isBefore(DateUtils.getLocalDateOfTenant())) {
+        if (dueDate.isBefore(DateUtils.getJavaLocalDateOfTenant())) {
             this.totalOverdue = this.totalOutstandingForPeriod;
         } else {
             this.totalOverdue = null;

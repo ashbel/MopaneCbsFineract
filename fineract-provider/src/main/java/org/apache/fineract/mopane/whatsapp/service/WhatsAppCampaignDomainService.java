@@ -174,7 +174,7 @@ public class WhatsAppCampaignDomainService {
                 final Map<String, Object> extra = new HashMap<>();
                 extra.put("repaymentAmount", String.valueOf(transaction.getAmount(loan.getCurrency()).getAmount()));
                 extra.put("LoanOutstanding", String.valueOf(transaction.getOutstandingLoanBalance()));
-                extra.put("RepaymentDate", DateUtils.formatJavaLocalDate(DateUtils.toJavaLocalDateTime(transaction.getCreatedDateTime()).toLocalDate(), "MMM:d:yyyy",
+                extra.put("RepaymentDate", DateUtils.formatJavaLocalDate(transaction.getCreatedDateTime().toLocalDate(), "MMM:d:yyyy",
                         Locale.getDefault()));
                 notifyLoanClients(loan, WhatsAppConstants.TYPE_LOAN_REPAYMENT, extra);
             }

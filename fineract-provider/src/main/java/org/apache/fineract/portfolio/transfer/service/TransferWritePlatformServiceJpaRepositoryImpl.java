@@ -229,9 +229,9 @@ public class TransferWritePlatformServiceJpaRepositoryImpl implements TransferWr
                 loan.updateGroup(destinationGroup);
                 if (inheritDestinationGroupLoanOfficer != null && inheritDestinationGroupLoanOfficer == true
                         && destinationGroupLoanOfficer != null) {
-                    loan.reassignLoanOfficer(destinationGroupLoanOfficer, DateUtils.getLocalDateOfTenant());
+                    loan.reassignLoanOfficer(destinationGroupLoanOfficer, DateUtils.getJavaLocalDateOfTenant());
                 } else if (newLoanOfficer != null) {
-                    loan.reassignLoanOfficer(newLoanOfficer, DateUtils.getLocalDateOfTenant());
+                    loan.reassignLoanOfficer(newLoanOfficer, DateUtils.getJavaLocalDateOfTenant());
                 }
                 this.loanRepositoryWrapper.saveAndFlush(loan);
             }
@@ -387,17 +387,17 @@ public class TransferWritePlatformServiceJpaRepositoryImpl implements TransferWr
                 if (loan.isDisbursed() && !loan.isClosed()) {
                     switch (transferEventType) {
                         case ACCEPTANCE:
-                            this.loanWritePlatformService.acceptLoanTransfer(loan, DateUtils.getLocalDateOfTenant(),
+                            this.loanWritePlatformService.acceptLoanTransfer(loan, DateUtils.getJavaLocalDateOfTenant(),
                                     destinationOffice, staff);
                         break;
                         case PROPOSAL:
-                            this.loanWritePlatformService.initiateLoanTransfer(loan, DateUtils.getLocalDateOfTenant());
+                            this.loanWritePlatformService.initiateLoanTransfer(loan, DateUtils.getJavaLocalDateOfTenant());
                         break;
                         case REJECTION:
                             this.loanWritePlatformService.rejectLoanTransfer(loan);
                         break;
                         case WITHDRAWAL:
-                            this.loanWritePlatformService.withdrawLoanTransfer(loan, DateUtils.getLocalDateOfTenant());
+                            this.loanWritePlatformService.withdrawLoanTransfer(loan, DateUtils.getJavaLocalDateOfTenant());
                     }
                 }
             }

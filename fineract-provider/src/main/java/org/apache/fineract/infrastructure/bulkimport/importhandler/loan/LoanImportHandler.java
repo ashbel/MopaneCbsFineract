@@ -18,7 +18,6 @@
  */
 package org.apache.fineract.infrastructure.bulkimport.importhandler.loan;
 
-import org.apache.fineract.infrastructure.core.service.DateUtils;
 import java.time.LocalDate;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
@@ -110,7 +109,7 @@ public class LoanImportHandler implements ImportHandler {
          linkAccountId =  ImportHandlerUtils.readAsLong(LoanConstants.LINK_ACCOUNT_ID, row).toString();
 
         if (disbursedDate!=null) {
-            return DisbursementData.importInstance(DateUtils.toJodaLocalDate(disbursedDate),linkAccountId,row.getRowNum(),locale,dateFormat); // Joda boundary: loans still on Joda-Time
+            return DisbursementData.importInstance(disbursedDate,linkAccountId,row.getRowNum(),locale,dateFormat);
         }
         return null;
     }

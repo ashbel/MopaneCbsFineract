@@ -596,8 +596,8 @@ public class LoanReadPlatformServiceImpl implements LoanReadPlatformService {
 
         final LocalDate earliestUnpaidInstallmentDate = DateUtils.getJavaLocalDateOfTenant();
         final LocalDate recalculateFrom = null;
-        final ScheduleGeneratorDTO scheduleGeneratorDTO = loanUtilService.buildScheduleGeneratorDTO(loan, DateUtils.toJodaLocalDate(recalculateFrom)); // Joda boundary: loan domain still on Joda-Time
-        final LoanRepaymentScheduleInstallment loanRepaymentScheduleInstallment = loan.fetchPrepaymentDetail(scheduleGeneratorDTO, DateUtils.toJodaLocalDate(onDate)); // Joda boundary: loan domain still on Joda-Time
+        final ScheduleGeneratorDTO scheduleGeneratorDTO = loanUtilService.buildScheduleGeneratorDTO(loan, recalculateFrom);
+        final LoanRepaymentScheduleInstallment loanRepaymentScheduleInstallment = loan.fetchPrepaymentDetail(scheduleGeneratorDTO, onDate);
         final LoanTransactionEnumData transactionType = LoanEnumerations.transactionType(LoanTransactionType.REPAYMENT);
         final Collection<PaymentTypeData> paymentOptions = this.paymentTypeReadPlatformService.retrieveAllPaymentTypes();
         final BigDecimal outstandingLoanBalance = loanRepaymentScheduleInstallment.getPrincipalOutstanding(currency).getAmount();
@@ -643,7 +643,7 @@ public class LoanReadPlatformServiceImpl implements LoanReadPlatformService {
         final ApplicationCurrency applicationCurrency = this.applicationCurrencyRepository.findOneWithNotFoundDetection(currency);
         final CurrencyData currencyData = applicationCurrency.toData();
 
-        final LoanTransaction waiveOfInterest = loan.deriveDefaultInterestWaiverTransaction(DateUtils.getLocalDateTimeOfTenant(), // Joda boundary: loan domain still on Joda-Time
+        final LoanTransaction waiveOfInterest = loan.deriveDefaultInterestWaiverTransaction(DateUtils.getJavaLocalDateTimeOfTenant(),
                 currentUser);
 
         final LoanTransactionEnumData transactionType = LoanEnumerations.transactionType(LoanTransactionType.WAIVE_INTEREST);
@@ -651,7 +651,7 @@ public class LoanReadPlatformServiceImpl implements LoanReadPlatformService {
         final BigDecimal amount = waiveOfInterest.getAmount(currency).getAmount();
         final BigDecimal outstandingLoanBalance = null;
         final BigDecimal unrecognizedIncomePortion = null;
-        return new LoanTransactionData(null, null, null, transactionType, null, currencyData, DateUtils.toJavaLocalDate(waiveOfInterest.getTransactionDate()), amount,
+        return new LoanTransactionData(null, null, null, transactionType, null, currencyData, waiveOfInterest.getTransactionDate(), amount,
                 null, null, null, null, null, null, null, null, outstandingLoanBalance, unrecognizedIncomePortion, false);
     }
 
@@ -681,8 +681,8 @@ public class LoanReadPlatformServiceImpl implements LoanReadPlatformService {
         if (paymentDetailsRequired) {
             paymentOptions = this.paymentTypeReadPlatformService.retrieveAllPaymentTypes();
         }
-        return LoanTransactionData.LoanTransactionDataForDisbursalTemplate(transactionType, DateUtils.toJavaLocalDate(loan.getExpectedDisbursedOnLocalDateForTemplate()), loan.getDisburseAmountForTemplate(), 
-        		paymentOptions, loan.retriveLastEmiAmount(), DateUtils.toJavaLocalDate(loan.getNextPossibleRepaymentDateForRescheduling()));
+        return LoanTransactionData.LoanTransactionDataForDisbursalTemplate(transactionType, loan.getExpectedDisbursedOnLocalDateForTemplate(), loan.getDisburseAmountForTemplate(), 
+        		paymentOptions, loan.retriveLastEmiAmount(), loan.getNextPossibleRepaymentDateForRescheduling());
 
     }
 
@@ -1052,7 +1052,7 @@ public class LoanReadPlatformServiceImpl implements LoanReadPlatformService {
                 // Both collections must be touched inside findOneWithNotFoundDetectionForAccruedInterest's own
                 // transaction - touching them here, after the entity comes back detached, leaves them null.
                 final Loan loan = this.loanRepositoryWrapper.findOneWithNotFoundDetectionForAccruedInterest(id);
-                Money[] receivables = loan.retriveAccruedInterestTillToday(DateUtils.getLocalDateOfTenant()); // Joda boundary: loan domain still on Joda-Time
+                Money[] receivables = loan.retriveAccruedInterestTillToday(DateUtils.getJavaLocalDateOfTenant());
                 BigDecimal accruedInterest = receivables[0].getAmount();
                 
                 if(loan.isNoneOrCashOrUpfrontAccrualAccountingEnabledOnLoanProduct()) {
@@ -1244,7 +1244,7 @@ public class LoanReadPlatformServiceImpl implements LoanReadPlatformService {
 			this.currency = repaymentScheduleRelatedLoanData.getCurrency();
             this.disbursement = repaymentScheduleRelatedLoanData.disbursementData();
             this.totalFeeChargesDueAtDisbursement = repaymentScheduleRelatedLoanData.getTotalFeeChargesAtDisbursement();
-            this.lastDueDate = DateUtils.toJavaLocalDate(this.disbursement.disbursementDate());
+            this.lastDueDate = this.disbursement.disbursementDate();
             this.outstandingLoanPrincipalBalance = this.disbursement.amount();
             this.disbursementData = disbursementData;
             this.excludePastUndisbursed = isInterestRecalculationEnabled;
@@ -1258,7 +1258,7 @@ public class LoanReadPlatformServiceImpl implements LoanReadPlatformService {
 			this.currency = repaymentScheduleRelatedLoanData.getCurrency();
             this.disbursement = repaymentScheduleRelatedLoanData.disbursementData();
             this.totalFeeChargesDueAtDisbursement = repaymentScheduleRelatedLoanData.getTotalFeeChargesAtDisbursement();
-            this.lastDueDate = DateUtils.toJavaLocalDate(this.disbursement.disbursementDate());
+            this.lastDueDate = this.disbursement.disbursementDate();
             this.outstandingLoanPrincipalBalance = this.disbursement.amount();
             this.disbursementData = disbursementData;
             this.excludePastUndisbursed = isInterestRecalculationEnabled;
@@ -1372,7 +1372,7 @@ public class LoanReadPlatformServiceImpl implements LoanReadPlatformService {
                 if (disbursementData != null) {
                     BigDecimal principal = BigDecimal.ZERO;
                     for (final DisbursementData data : disbursementData) {
-                        if (fromDate.equals(DateUtils.toJavaLocalDate(this.disbursement.disbursementDate())) && fromDate.equals(DateUtils.toJavaLocalDate(data.disbursementDate()))) {
+                        if (fromDate.equals(this.disbursement.disbursementDate()) && fromDate.equals(data.disbursementDate())) {
                             if (periods.size() == 0) {
                                 principal = principal.add(data.amount());
                                 LoanSchedulePeriodData periodData = null;
@@ -1388,9 +1388,9 @@ public class LoanReadPlatformServiceImpl implements LoanReadPlatformService {
                                 }
                                 this.outstandingLoanPrincipalBalance = this.outstandingLoanPrincipalBalance.add(data.amount());
                             }
-                        } else if (data.isDueForDisbursement(DateUtils.toJodaLocalDate(fromDate), DateUtils.toJodaLocalDate(dueDate))) { // Joda boundary: loan domain still on Joda-Time
+                        } else if (data.isDueForDisbursement(fromDate, dueDate)) {
                             if (!excludePastUndisbursed
-                                    || (excludePastUndisbursed && (data.isDisbursed() || !DateUtils.toJavaLocalDate(data.disbursementDate()).isBefore(DateUtils.getJavaLocalDateOfTenant())))) {
+                                    || (excludePastUndisbursed && (data.isDisbursed() || !data.disbursementDate().isBefore(DateUtils.getJavaLocalDateOfTenant())))) {
                                 principal = principal.add(data.amount());
                                 LoanSchedulePeriodData periodData = null;
                                 if (data.getChargeAmount() == null) {
@@ -1490,8 +1490,8 @@ public class LoanReadPlatformServiceImpl implements LoanReadPlatformService {
                 
 
 
-                final LoanSchedulePeriodData periodData = LoanSchedulePeriodData.repaymentPeriodWithPayments(loanId, period, DateUtils.toJodaLocalDate(fromDate), // Joda boundary: loan domain still on Joda-Time
-                        DateUtils.toJodaLocalDate(dueDate), DateUtils.toJodaLocalDate(obligationsMetOnDate), complete, principalDue, principalPaid, principalWrittenOff, principalOutstanding, // Joda boundary: loan domain still on Joda-Time
+                final LoanSchedulePeriodData periodData = LoanSchedulePeriodData.repaymentPeriodWithPayments(loanId, period, fromDate,
+                        dueDate, obligationsMetOnDate, complete, principalDue, principalPaid, principalWrittenOff, principalOutstanding,
                         outstandingPrincipalBalanceOfLoan, interestExpectedDue, interestPaid, interestWaived, interestWrittenOff,
                         interestOutstanding, feeChargesExpectedDue, feeChargesPaid, feeChargesWaived, feeChargesWrittenOff,
                         feeChargesOutstanding, penaltyChargesExpectedDue, penaltyChargesPaid, penaltyChargesWaived,
@@ -1919,7 +1919,7 @@ public class LoanReadPlatformServiceImpl implements LoanReadPlatformService {
             BigDecimal chargeAmount = rs.getBigDecimal("chargeAmount");
             final BigDecimal waivedAmount = rs.getBigDecimal("waivedAmount");
             if (chargeAmount != null && waivedAmount != null) chargeAmount = chargeAmount.subtract(waivedAmount);
-            final DisbursementData disbursementData = new DisbursementData(id, DateUtils.toJodaLocalDate(expectedDisbursementdate), DateUtils.toJodaLocalDate(actualDisbursementdate), principal, // Joda boundary: loan domain still on Joda-Time
+            final DisbursementData disbursementData = new DisbursementData(id, expectedDisbursementdate, actualDisbursementdate, principal,
                     loanChargeId, chargeAmount, waivedAmount);
             return disbursementData;
         }
@@ -1993,7 +1993,7 @@ public class LoanReadPlatformServiceImpl implements LoanReadPlatformService {
             final boolean isSpecificToInstallment = rs.getBoolean("isSpecificToInstallment");
 
             final LoanTermVariationsData loanTermVariationsData = new LoanTermVariationsData(id,
-                    LoanEnumerations.loanvariationType(LoanTermVariationType.EMI_AMOUNT), DateUtils.toJodaLocalDate(variationApplicableFrom), decimalValue, DateUtils.toJodaLocalDate(dateValue), // Joda boundary: loan domain still on Joda-Time
+                    LoanEnumerations.loanvariationType(LoanTermVariationType.EMI_AMOUNT), variationApplicableFrom, decimalValue, dateValue,
                     isSpecificToInstallment);
             return loanTermVariationsData;
         }
@@ -2112,9 +2112,9 @@ public class LoanReadPlatformServiceImpl implements LoanReadPlatformService {
             final CurrencyData currencyData = new CurrencyData(currencyCode, currencyName, currencyDigits, inMultiplesOf,
                     currencyDisplaySymbol, currencyNameCode);
 
-            return new LoanScheduleAccrualData(loanId, officeId, installmentNumber, DateUtils.toJodaLocalDate(accruedTill), frequency, repayEvery, DateUtils.toJodaLocalDate(dueDate), DateUtils.toJodaLocalDate(fromDate), // Joda boundary: loan domain still on Joda-Time
+            return new LoanScheduleAccrualData(loanId, officeId, installmentNumber, accruedTill, frequency, repayEvery, dueDate, fromDate,
                     repaymentScheduleId, loanProductId, interestIncome, feeIncome, penaltyIncome, accruedInterestIncome, accruedFeeIncome,
-                    accruedPenaltyIncome, currencyData, DateUtils.toJodaLocalDate(interestCalculatedFrom), interestIncomeWaived); // Joda boundary: loan domain still on Joda-Time
+                    accruedPenaltyIncome, currencyData, interestCalculatedFrom, interestIncomeWaived);
         }
 
     }
@@ -2171,9 +2171,9 @@ public class LoanReadPlatformServiceImpl implements LoanReadPlatformService {
             final PeriodFrequencyType frequency = null;
             final Integer repayEvery = null;
             final LocalDate interestCalculatedFrom = null;
-            return new LoanScheduleAccrualData(loanId, officeId, installmentNumber, DateUtils.toJodaLocalDate(accruedTill), frequency, repayEvery, DateUtils.toJodaLocalDate(dueDate), DateUtils.toJodaLocalDate(fromdate), // Joda boundary: loan domain still on Joda-Time
+            return new LoanScheduleAccrualData(loanId, officeId, installmentNumber, accruedTill, frequency, repayEvery, dueDate, fromdate,
                     repaymentScheduleId, loanProductId, interestIncome, feeIncome, penaltyIncome, accruedInterestIncome, accruedFeeIncome,
-                    accruedPenaltyIncome, currencyData, DateUtils.toJodaLocalDate(interestCalculatedFrom), interestIncomeWaived); // Joda boundary: loan domain still on Joda-Time
+                    accruedPenaltyIncome, currencyData, interestCalculatedFrom, interestIncomeWaived);
         }
     }
 
@@ -2371,7 +2371,7 @@ public class LoanReadPlatformServiceImpl implements LoanReadPlatformService {
             final BigDecimal totalPaid = null;
             final BigDecimal totalInstallmentAmount = null;
 
-            return LoanSchedulePeriodData.repaymentPeriodWithPayments(loanId, period, DateUtils.toJodaLocalDate(fromDate), DateUtils.toJodaLocalDate(dueDate), DateUtils.toJodaLocalDate(obligationsMetOnDate), complete, // Joda boundary: loan domain still on Joda-Time
+            return LoanSchedulePeriodData.repaymentPeriodWithPayments(loanId, period, fromDate, dueDate, obligationsMetOnDate, complete,
                     principalOriginalDue, principalPaid, principalWrittenOff, principalOutstanding, outstandingPrincipalBalanceOfLoan,
                     interestDueOnPrincipalOutstanding, interestPaid, interestWaived, interestWrittenOff, interestOutstanding,
                     feeChargesDue, feeChargesPaid, feeChargesWaived, feeChargesWrittenOff, feeChargesOutstanding, penaltyChargesDue,
@@ -2503,7 +2503,7 @@ public class LoanReadPlatformServiceImpl implements LoanReadPlatformService {
         this.context.authenticatedUser();
 
         final Loan loan = this.loanRepositoryWrapper.findOneWithNotFoundDetection(loanId, true);
-        loan.validateForForeclosure(DateUtils.toJodaLocalDate(transactionDate)); // Joda boundary: loan domain still on Joda-Time
+        loan.validateForForeclosure(transactionDate);
         final MonetaryCurrency currency = loan.getCurrency();
         final ApplicationCurrency applicationCurrency = this.applicationCurrencyRepository.findOneWithNotFoundDetection(currency);
 
@@ -2511,7 +2511,7 @@ public class LoanReadPlatformServiceImpl implements LoanReadPlatformService {
 
         final LocalDate earliestUnpaidInstallmentDate = DateUtils.getJavaLocalDateOfTenant();
 
-        final LoanRepaymentScheduleInstallment loanRepaymentScheduleInstallment = loan.fetchLoanForeclosureDetail(DateUtils.toJodaLocalDate(transactionDate)); // Joda boundary: loan domain still on Joda-Time
+        final LoanRepaymentScheduleInstallment loanRepaymentScheduleInstallment = loan.fetchLoanForeclosureDetail(transactionDate);
         BigDecimal unrecognizedIncomePortion = null;
         final LoanTransactionEnumData transactionType = LoanEnumerations.transactionType(LoanTransactionType.REPAYMENT);
         final Collection<PaymentTypeData> paymentTypeOptions = this.paymentTypeReadPlatformService.retrieveAllPaymentTypes();

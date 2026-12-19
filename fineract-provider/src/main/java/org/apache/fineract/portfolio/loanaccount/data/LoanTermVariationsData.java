@@ -22,7 +22,7 @@ import java.math.BigDecimal;
 
 import org.apache.fineract.infrastructure.core.data.EnumOptionData;
 import org.apache.fineract.portfolio.loanaccount.domain.LoanTermVariationType;
-import org.joda.time.LocalDate;
+import java.time.LocalDate;
 
 public class LoanTermVariationsData implements Comparable<LoanTermVariationsData> {
 

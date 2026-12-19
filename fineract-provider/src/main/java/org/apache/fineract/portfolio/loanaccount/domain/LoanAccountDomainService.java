@@ -24,7 +24,7 @@ import java.util.Map;
 import org.apache.fineract.infrastructure.core.data.CommandProcessingResultBuilder;
 import org.apache.fineract.portfolio.loanaccount.data.HolidayDetailDTO;
 import org.apache.fineract.portfolio.paymentdetail.domain.PaymentDetail;
-import org.joda.time.LocalDate;
+import java.time.LocalDate;
 import org.springframework.transaction.annotation.Transactional;
 
 public interface LoanAccountDomainService {

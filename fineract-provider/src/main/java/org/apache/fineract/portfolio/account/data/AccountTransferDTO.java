@@ -18,6 +18,7 @@
  */
 package org.apache.fineract.portfolio.account.data;
 
+import org.apache.fineract.infrastructure.core.service.UserDateFormat;
 import java.math.BigDecimal;
 import java.util.Locale;
 
@@ -26,8 +27,7 @@ import org.apache.fineract.portfolio.account.domain.AccountTransferDetails;
 import org.apache.fineract.portfolio.loanaccount.domain.Loan;
 import org.apache.fineract.portfolio.paymentdetail.domain.PaymentDetail;
 import org.apache.fineract.portfolio.savings.domain.SavingsAccount;
-import org.joda.time.LocalDate;
-import org.joda.time.format.DateTimeFormatter;
+import java.time.LocalDate;
 
 public class AccountTransferDTO {
 
@@ -39,7 +39,7 @@ public class AccountTransferDTO {
     private final Long toAccountId;
     private final String description;
     private final Locale locale;
-    private final DateTimeFormatter fmt;
+    private final UserDateFormat fmt;
     private final PaymentDetail paymentDetail;
     private final Integer fromTransferType;
     private final Integer toTransferType;
@@ -59,7 +59,7 @@ public class AccountTransferDTO {
 
     public AccountTransferDTO(final LocalDate transactionDate, final BigDecimal transactionAmount,
             final PortfolioAccountType fromAccountType, final PortfolioAccountType toAccountType, final Long fromAccountId,
-            final Long toAccountId, final String description, final Locale locale, final DateTimeFormatter fmt,
+            final Long toAccountId, final String description, final Locale locale, final UserDateFormat fmt,
             final PaymentDetail paymentDetail, final Integer fromTransferType, final Integer toTransferType, final Long chargeId,
             Integer loanInstallmentNumber, Integer transferType, final AccountTransferDetails accountTransferDetails,
             final String noteText, final String txnExternalId, final Loan loan, SavingsAccount toSavingsAccount,
@@ -93,7 +93,7 @@ public class AccountTransferDTO {
 
     public AccountTransferDTO(final LocalDate transactionDate, final BigDecimal transactionAmount,
             final PortfolioAccountType fromAccountType, final PortfolioAccountType toAccountType, final Long fromAccountId,
-            final Long toAccountId, final String description, final Locale locale, final DateTimeFormatter fmt,
+            final Long toAccountId, final String description, final Locale locale, final UserDateFormat fmt,
             final Integer fromTransferType, final Integer toTransferType, final String txnExternalId,
             final Loan fromLoan, final Loan toLoan) {
         this.transactionDate = transactionDate;
@@ -155,8 +155,9 @@ public class AccountTransferDTO {
         return this.locale;
     }
 
-    public DateTimeFormatter getFmt() {
-        return this.fmt;
+    public UserDateFormat getFmt() {
+        // a transfer built without a format writes ISO dates, as Joda's toString(null) did
+        return this.fmt == null ? UserDateFormat.iso() : this.fmt;
     }
 
     public PaymentDetail getPaymentDetail() {

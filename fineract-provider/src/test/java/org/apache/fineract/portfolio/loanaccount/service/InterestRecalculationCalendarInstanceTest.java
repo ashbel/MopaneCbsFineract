@@ -37,7 +37,7 @@ import org.apache.fineract.portfolio.loanaccount.domain.LoanInterestRecalculatio
 import org.apache.fineract.portfolio.loanaccount.domain.LoanRepositoryWrapper;
 import org.apache.fineract.portfolio.loanproduct.domain.InterestRecalculationCompoundingMethod;
 import org.apache.fineract.portfolio.loanproduct.domain.RecalculationFrequencyType;
-import org.joda.time.LocalDate;
+import java.time.LocalDate;
 import org.junit.Before;
 import org.junit.Test;
 import org.mockito.ArgumentCaptor;
@@ -71,7 +71,7 @@ public class InterestRecalculationCalendarInstanceTest {
         this.loan = mock(Loan.class);
         this.details = mock(LoanInterestRecalculationDetails.class);
         when(this.loan.loanInterestRecalculationDetails()).thenReturn(this.details);
-        when(this.loan.getExpectedDisbursedOnLocalDate()).thenReturn(new LocalDate(2026, 1, 15));
+        when(this.loan.getExpectedDisbursedOnLocalDate()).thenReturn(LocalDate.of(2026, 1, 15));
         when(this.details.getRestFrequencyType()).thenReturn(RecalculationFrequencyType.DAILY);
         when(this.details.getRestInterval()).thenReturn(1);
         when(this.details.getInterestRecalculationCompoundingMethod()).thenReturn(InterestRecalculationCompoundingMethod.NONE);

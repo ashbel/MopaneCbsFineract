@@ -37,8 +37,8 @@ import org.apache.fineract.organisation.monetary.domain.MonetaryCurrency;
 import org.apache.fineract.organisation.monetary.domain.Money;
 import org.apache.fineract.organisation.monetary.domain.MoneyHelper;
 import org.apache.fineract.organisation.office.domain.Office;
-import org.joda.time.LocalDate;
-import org.joda.time.LocalDateTime;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import org.junit.Before;
 import org.junit.Test;
 import org.mockito.Mockito;
@@ -75,7 +75,7 @@ public class LoanTransactionRepaymentScheduleMappingTest {
     @Test
     public void addingMappingsSetsTheBackReference() throws Exception {
         LoanTransaction transaction = repayment();
-        LoanTransactionToRepaymentScheduleMapping mapping = mapping(newInstallment(new LocalDate(2026, 12, 8)), "2482.76");
+        LoanTransactionToRepaymentScheduleMapping mapping = mapping(newInstallment(LocalDate.of(2026, 12, 8)), "2482.76");
 
         transaction.updateLoanTransactionToRepaymentScheduleMappings(Collections.singletonList(mapping));
 
@@ -89,7 +89,7 @@ public class LoanTransactionRepaymentScheduleMappingTest {
         // original transaction when the amounts match. The original is the one that gets persisted.
         LoanTransaction original = repayment();
         LoanTransaction reprocessedCopy = repayment();
-        LoanTransactionToRepaymentScheduleMapping mapping = mapping(newInstallment(new LocalDate(2026, 12, 8)), "2482.76");
+        LoanTransactionToRepaymentScheduleMapping mapping = mapping(newInstallment(LocalDate.of(2026, 12, 8)), "2482.76");
         reprocessedCopy.updateLoanTransactionToRepaymentScheduleMappings(Collections.singletonList(mapping));
 
         original.updateLoanTransactionToRepaymentScheduleMappings(reprocessedCopy.getLoanTransactionToRepaymentScheduleMappings());
@@ -107,7 +107,7 @@ public class LoanTransactionRepaymentScheduleMappingTest {
 
     private LoanTransaction repayment() {
         return LoanTransaction.repayment(Mockito.mock(Office.class), Money.of(this.currency, new BigDecimal("2528.91")), null,
-                new LocalDate(2026, 12, 8), null, new LocalDateTime(), null);
+                LocalDate.of(2026, 12, 8), null, LocalDateTime.now(), null);
     }
 
     private LoanTransactionToRepaymentScheduleMapping mapping(LoanRepaymentScheduleInstallment installment, String principal) {

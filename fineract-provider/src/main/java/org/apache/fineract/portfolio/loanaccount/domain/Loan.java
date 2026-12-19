@@ -18,6 +18,8 @@
  */
 package org.apache.fineract.portfolio.loanaccount.domain;
 
+import java.time.temporal.ChronoUnit;
+import org.apache.fineract.infrastructure.core.service.UserDateFormat;
 import java.math.BigDecimal;
 import java.math.MathContext;
 import java.math.RoundingMode;
@@ -53,7 +55,6 @@ import jakarta.persistence.Transient;
 import jakarta.persistence.UniqueConstraint;
 import jakarta.persistence.Version;
 
-import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.fineract.infrastructure.codes.domain.CodeValue;
 import org.apache.fineract.infrastructure.core.api.JsonCommand;
@@ -136,11 +137,8 @@ import org.apache.fineract.portfolio.loanproduct.domain.RecalculationFrequencyTy
 import org.apache.fineract.portfolio.loanproduct.service.LoanEnumerations;
 import org.apache.fineract.portfolio.paymentdetail.domain.PaymentDetail;
 import org.apache.fineract.useradministration.domain.AppUser;
-import org.joda.time.Days;
-import org.joda.time.LocalDate;
-import org.joda.time.LocalDateTime;
-import org.joda.time.format.DateTimeFormat;
-import org.joda.time.format.DateTimeFormatter;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import org.springframework.stereotype.Component;
 
 import com.google.gson.JsonArray;
@@ -683,7 +681,7 @@ public class Loan extends AbstractPersistableCustom<Long> {
             final Money fee = c.getAmountOutstanding(getCurrency());
             c.markAsFullyPaid();
             final LoanTransaction cap = LoanTransaction.capitalizedFee(this, getOffice(), fee, disbursementDate,
-                    DateUtils.getLocalDateTimeOfTenant(), currentUser);
+                    DateUtils.getJavaLocalDateTimeOfTenant(), currentUser);
             cap.getLoanChargesPaid().add(new LoanChargePaidBy(cap, c, fee.getAmount(), null));
             cap.updateLoan(this);
             addLoanTransaction(cap);
@@ -721,12 +719,12 @@ public class Loan extends AbstractPersistableCustom<Long> {
         final Money fee = loanCharge.getAmount(currency);
         loanCharge.markAsFullyPaid();
         if (capitalizationDate == null) {
-            capitalizationDate = DateUtils.getLocalDateOfTenant();
+            capitalizationDate = DateUtils.getJavaLocalDateOfTenant();
         }
         if (getDisbursementDate() != null && capitalizationDate.isBefore(getDisbursementDate())) {
             capitalizationDate = getDisbursementDate();
         }
-        capFeeResult = LoanTransaction.capitalizedFee(this, getOffice(), fee, capitalizationDate, DateUtils.getLocalDateTimeOfTenant(),
+        capFeeResult = LoanTransaction.capitalizedFee(this, getOffice(), fee, capitalizationDate, DateUtils.getJavaLocalDateTimeOfTenant(),
                 currentUser);
         capFeeResult.getLoanChargesPaid().add(new LoanChargePaidBy(capFeeResult, loanCharge, fee.getAmount(), null));
         capFeeResult.updateLoan(this);
@@ -790,7 +788,7 @@ public class Loan extends AbstractPersistableCustom<Long> {
             transactionDate = suppliedTransactionDate;
         } else {
             transactionDate = loanCharge.getDueLocalDate();
-            final LocalDate currentDate = DateUtils.getLocalDateOfTenant();
+            final LocalDate currentDate = DateUtils.getJavaLocalDateOfTenant();
 
             // if loan charge is to be applied on a future date, the loan
             // transaction would show todays date as applied date
@@ -800,7 +798,7 @@ public class Loan extends AbstractPersistableCustom<Long> {
         }
 
         final LoanTransaction applyLoanChargeTransaction = LoanTransaction.accrueLoanCharge(this, getOffice(), chargeAmount,
-                transactionDate, feeCharges, penaltyCharges, DateUtils.getLocalDateTimeOfTenant(), currentUser);
+                transactionDate, feeCharges, penaltyCharges, DateUtils.getJavaLocalDateTimeOfTenant(), currentUser);
         Integer installmentNumber = null;
         final LoanChargePaidBy loanChargePaidBy = new LoanChargePaidBy(applyLoanChargeTransaction, loanCharge, loanCharge.getAmount(
                 getCurrency()).getAmount(), installmentNumber);
@@ -1130,8 +1128,8 @@ public class Loan extends AbstractPersistableCustom<Long> {
 
         LocalDate transactionDate = getDisbursementDate();
         if (loanCharge.isDueDateCharge()) {
-            if (loanCharge.getDueLocalDate().isAfter(DateUtils.getLocalDateOfTenant())) {
-                transactionDate = DateUtils.getLocalDateOfTenant();
+            if (loanCharge.getDueLocalDate().isAfter(DateUtils.getJavaLocalDateOfTenant())) {
+                transactionDate = DateUtils.getJavaLocalDateOfTenant();
             } else {
                 transactionDate = loanCharge.getDueLocalDate();
             }
@@ -1146,14 +1144,14 @@ public class Loan extends AbstractPersistableCustom<Long> {
         existingReversedTransactionIds.addAll(findExistingReversedTransactionIds());
 
         final LoanTransaction waiveLoanChargeTransaction = LoanTransaction.waiveLoanCharge(this, getOffice(), amountWaived,
-                transactionDate, feeChargesWaived, penaltyChargesWaived, unrecognizedIncome, DateUtils.getLocalDateTimeOfTenant(),
+                transactionDate, feeChargesWaived, penaltyChargesWaived, unrecognizedIncome, DateUtils.getJavaLocalDateTimeOfTenant(),
                 currentUser);
         final LoanChargePaidBy loanChargePaidBy = new LoanChargePaidBy(waiveLoanChargeTransaction, loanCharge, waiveLoanChargeTransaction
                 .getAmount(getCurrency()).getAmount(), loanInstallmentNumber);
         waiveLoanChargeTransaction.getLoanChargesPaid().add(loanChargePaidBy);
         addLoanTransaction(waiveLoanChargeTransaction) ;
         if (this.repaymentScheduleDetail().isInterestRecalculationEnabled()
-                && (loanCharge.getDueLocalDate() == null || DateUtils.getLocalDateOfTenant().isAfter(loanCharge.getDueLocalDate()))) {
+                && (loanCharge.getDueLocalDate() == null || DateUtils.getJavaLocalDateOfTenant().isAfter(loanCharge.getDueLocalDate()))) {
             regenerateRepaymentScheduleWithInterestRecalculation(scheduleGeneratorDTO, currentUser);
         }
         // Waive of charges whose due date falls after latest 'repayment'
@@ -1381,7 +1379,7 @@ public class Loan extends AbstractPersistableCustom<Long> {
             }
         }
         if (latestAccrualDate != null) {
-            this.accruedTill = latestAccrualDate.toDate();
+            this.accruedTill = DateUtils.toDateAtStartOfDay(latestAccrualDate);
         }
     }
 
@@ -1392,7 +1390,7 @@ public class Loan extends AbstractPersistableCustom<Long> {
             if (loanTransaction.getInterestPortion(getCurrency()).isGreaterThanZero()) {
                 if (loanTransaction.getInterestPortion(getCurrency()).isNotEqualTo(interestApplied)) {
                     loanTransaction.reverse();
-                    final LocalDateTime currentDateTime = DateUtils.getLocalDateTimeOfTenant();
+                    final LocalDateTime currentDateTime = DateUtils.getJavaLocalDateTimeOfTenant();
                     final LoanTransaction interestAppliedTransaction = LoanTransaction.accrueInterest(getOffice(), this, interestApplied,
                             getDisbursementDate(), currentDateTime, currentUser);
                     addLoanTransaction(interestAppliedTransaction) ;
@@ -1414,8 +1412,8 @@ public class Loan extends AbstractPersistableCustom<Long> {
     }
 
     public void updateLoanScheduleDependentDerivedFields() {
-        this.expectedMaturityDate = determineExpectedMaturityDate().toDate();
-        this.actualMaturityDate = determineExpectedMaturityDate().toDate();
+        this.expectedMaturityDate = DateUtils.toDateAtStartOfDay(determineExpectedMaturityDate());
+        this.actualMaturityDate = DateUtils.toDateAtStartOfDay(determineExpectedMaturityDate());
     }
 
     private void updateLoanSummaryDerivedFields() {
@@ -1557,40 +1555,40 @@ public class Loan extends AbstractPersistableCustom<Long> {
         }
 
         final String submittedOnDateParamName = "submittedOnDate";
-        if (command.isChangeInLocalDateParameterNamed(submittedOnDateParamName, getSubmittedOnDate())) {
+        if (command.isChangeInJavaLocalDateParameterNamed(submittedOnDateParamName, getSubmittedOnDate())) {
             final String valueAsInput = command.stringValueOfParameterNamed(submittedOnDateParamName);
             actualChanges.put(submittedOnDateParamName, valueAsInput);
             actualChanges.put("dateFormat", dateFormatAsInput);
             actualChanges.put("locale", localeAsInput);
 
-            final LocalDate newValue = command.localDateValueOfParameterNamed(submittedOnDateParamName);
-            this.submittedOnDate = newValue.toDate();
+            final LocalDate newValue = command.javaLocalDateValueOfParameterNamed(submittedOnDateParamName);
+            this.submittedOnDate = DateUtils.toDateAtStartOfDay(newValue);
         }
 
         final String expectedDisbursementDateParamName = "expectedDisbursementDate";
-        if (command.isChangeInLocalDateParameterNamed(expectedDisbursementDateParamName, getExpectedDisbursedOnLocalDate())) {
+        if (command.isChangeInJavaLocalDateParameterNamed(expectedDisbursementDateParamName, getExpectedDisbursedOnLocalDate())) {
             final String valueAsInput = command.stringValueOfParameterNamed(expectedDisbursementDateParamName);
             actualChanges.put(expectedDisbursementDateParamName, valueAsInput);
             actualChanges.put("dateFormat", dateFormatAsInput);
             actualChanges.put("locale", localeAsInput);
             actualChanges.put("recalculateLoanSchedule", true);
 
-            final LocalDate newValue = command.localDateValueOfParameterNamed(expectedDisbursementDateParamName);
-            this.expectedDisbursementDate = newValue.toDate();
+            final LocalDate newValue = command.javaLocalDateValueOfParameterNamed(expectedDisbursementDateParamName);
+            this.expectedDisbursementDate = DateUtils.toDateAtStartOfDay(newValue);
             removeFirstDisbursementTransaction();
         }
 
         final String repaymentsStartingFromDateParamName = "repaymentsStartingFromDate";
-        if (command.isChangeInLocalDateParameterNamed(repaymentsStartingFromDateParamName, getExpectedFirstRepaymentOnDate())) {
+        if (command.isChangeInJavaLocalDateParameterNamed(repaymentsStartingFromDateParamName, getExpectedFirstRepaymentOnDate())) {
             final String valueAsInput = command.stringValueOfParameterNamed(repaymentsStartingFromDateParamName);
             actualChanges.put(repaymentsStartingFromDateParamName, valueAsInput);
             actualChanges.put("dateFormat", dateFormatAsInput);
             actualChanges.put("locale", localeAsInput);
             actualChanges.put("recalculateLoanSchedule", true);
 
-            final LocalDate newValue = command.localDateValueOfParameterNamed(repaymentsStartingFromDateParamName);
+            final LocalDate newValue = command.javaLocalDateValueOfParameterNamed(repaymentsStartingFromDateParamName);
             if (newValue != null) {
-                this.expectedFirstRepaymentOnDate = newValue.toDate();
+                this.expectedFirstRepaymentOnDate = DateUtils.toDateAtStartOfDay(newValue);
             } else {
                 this.expectedFirstRepaymentOnDate = null;
             }
@@ -1604,37 +1602,37 @@ public class Loan extends AbstractPersistableCustom<Long> {
         }
 
         final String interestChargedFromDateParamName = "interestChargedFromDate";
-        if (command.isChangeInLocalDateParameterNamed(interestChargedFromDateParamName, getInterestChargedFromDate())) {
+        if (command.isChangeInJavaLocalDateParameterNamed(interestChargedFromDateParamName, getInterestChargedFromDate())) {
             final String valueAsInput = command.stringValueOfParameterNamed(interestChargedFromDateParamName);
             actualChanges.put(interestChargedFromDateParamName, valueAsInput);
             actualChanges.put("dateFormat", dateFormatAsInput);
             actualChanges.put("locale", localeAsInput);
             actualChanges.put("recalculateLoanSchedule", true);
 
-            final LocalDate newValue = command.localDateValueOfParameterNamed(interestChargedFromDateParamName);
+            final LocalDate newValue = command.javaLocalDateValueOfParameterNamed(interestChargedFromDateParamName);
             if (newValue != null) {
-                this.interestChargedFromDate = newValue.toDate();
+                this.interestChargedFromDate = DateUtils.toDateAtStartOfDay(newValue);
             } else {
                 this.interestChargedFromDate = null;
             }
         }
 
         // the comparison should be done with the tenant date
-        // (DateUtils.getLocalDateOfTenant()) and not the server date (new
+        // (DateUtils.getJavaLocalDateOfTenant()) and not the server date (new
         // LocalDate())
-        if (getSubmittedOnDate().isAfter(DateUtils.getLocalDateOfTenant())) {
+        if (getSubmittedOnDate().isAfter(DateUtils.getJavaLocalDateOfTenant())) {
             final String errorMessage = "The date on which a loan is submitted cannot be in the future.";
             throw new InvalidLoanStateTransitionException("submittal", "cannot.be.a.future.date", errorMessage, getSubmittedOnDate());
         }
 
         if (!(this.client == null)) {
-            if (getSubmittedOnDate().isBefore(DateUtils.toJodaLocalDate(this.client.getActivationLocalDate()))) {
+            if (getSubmittedOnDate().isBefore(this.client.getActivationLocalDate())) {
                 final String errorMessage = "The date on which a loan is submitted cannot be earlier than client's activation date.";
                 throw new InvalidLoanStateTransitionException("submittal", "cannot.be.before.client.activation.date", errorMessage,
                         getSubmittedOnDate());
             }
         } else if (!(this.loanGroup == null)) {
-            if (getSubmittedOnDate().isBefore(DateUtils.toJodaLocalDate(this.loanGroup.getActivationLocalDate()))) {
+            if (getSubmittedOnDate().isBefore(this.loanGroup.getActivationLocalDate())) {
                 final String errorMessage = "The date on which a loan is submitted cannot be earlier than groups's activation date.";
                 throw new InvalidLoanStateTransitionException("submittal", "cannot.be.before.group.activation.date", errorMessage,
                         getSubmittedOnDate());
@@ -1785,7 +1783,7 @@ public class Loan extends AbstractPersistableCustom<Long> {
 
     private BigDecimal calculateOverdueAmountPercentageAppliedTo(final LoanCharge loanCharge, final int penaltyWaitPeriod) {
         LoanRepaymentScheduleInstallment installment = loanCharge.getOverdueInstallmentCharge().getInstallment();
-        LocalDate graceDate = DateUtils.getLocalDateOfTenant().minusDays(penaltyWaitPeriod);
+        LocalDate graceDate = DateUtils.getJavaLocalDateOfTenant().minusDays(penaltyWaitPeriod);
         Money amount = Money.zero(getCurrency());
         if (graceDate.isAfter(installment.getDueDate())) {
             amount = calculateOverdueAmountPercentageAppliedTo(installment, loanCharge.getChargeCalculation());
@@ -1844,10 +1842,10 @@ public class Loan extends AbstractPersistableCustom<Long> {
             final JsonPrimitive primitive = jsonObject.get(LoanApiConstants.disbursementDateParameterName).getAsJsonPrimitive();
             final String valueAsString = primitive.getAsString();
             if (StringUtils.isNotBlank(valueAsString)) {
-                LocalDate date = JsonParserHelper.convertFrom(valueAsString, LoanApiConstants.disbursementDateParameterName, dateFormat,
-                        locale);
+                LocalDate date = DateUtils.toJavaLocalDate(JsonParserHelper.convertFrom(valueAsString,
+                        LoanApiConstants.disbursementDateParameterName, dateFormat, locale));
                 if (date != null) {
-                    returnObject.put(LoanApiConstants.disbursementDateParameterName, date.toDate());
+                    returnObject.put(LoanApiConstants.disbursementDateParameterName, DateUtils.toDateAtStartOfDay(date));
                 }
             }
         }
@@ -1975,7 +1973,7 @@ public class Loan extends AbstractPersistableCustom<Long> {
             this.disbursementDetails.add(disbursementDetails);
             for (LoanTrancheCharge trancheCharge : trancheCharges) {
                 Charge chargeDefinition = trancheCharge.getCharge();
-                final LoanCharge loanCharge = LoanCharge.createNewWithoutLoan(chargeDefinition, principal, null, null, null, new LocalDate(
+                final LoanCharge loanCharge = LoanCharge.createNewWithoutLoan(chargeDefinition, principal, null, null, null, DateUtils.toJavaLocalDateOrToday(
                         expectedDisbursementDate), null, null);
                 loanCharge.update(this);
                 LoanTrancheDisbursementCharge loanTrancheDisbursementCharge = new LoanTrancheDisbursementCharge(loanCharge,
@@ -2089,27 +2087,27 @@ public class Loan extends AbstractPersistableCustom<Long> {
         this.externalId = externalId;
         this.termFrequency = loanApplicationTerms.getLoanTermFrequency();
         this.termPeriodFrequencyType = loanApplicationTerms.getLoanTermPeriodFrequencyType().getValue();
-        this.submittedOnDate = submittedOn.toDate();
+        this.submittedOnDate = DateUtils.toDateAtStartOfDay(submittedOn);
         this.submittedBy = currentUser;
-        this.expectedDisbursementDate = loanApplicationTerms.getExpectedDisbursementDate().toDate();
+        this.expectedDisbursementDate = DateUtils.toDateAtStartOfDay(loanApplicationTerms.getExpectedDisbursementDate());
         this.expectedFirstRepaymentOnDate = loanApplicationTerms.getRepaymentStartFromDate();
         this.interestChargedFromDate = loanApplicationTerms.getInterestChargedFromDate();
 
         updateLoanScheduleDependentDerivedFields();
 
-        if (submittedOn.isAfter(DateUtils.getLocalDateOfTenant())) {
+        if (submittedOn.isAfter(DateUtils.getJavaLocalDateOfTenant())) {
             final String errorMessage = "The date on which a loan is submitted cannot be in the future.";
             throw new InvalidLoanStateTransitionException("submittal", "cannot.be.a.future.date", errorMessage, submittedOn);
         }
 
-        if (this.client != null && this.client.isActivatedAfter(DateUtils.toJavaLocalDate(submittedOn))) {
+        if (this.client != null && this.client.isActivatedAfter(submittedOn)) {
             final String errorMessage = "The date on which a loan is submitted cannot be earlier than client's activation date.";
             throw new InvalidLoanStateTransitionException("submittal", "cannot.be.before.client.activation.date", errorMessage, submittedOn);
         }
 
         validateActivityNotBeforeClientOrGroupTransferDate(LoanEvent.LOAN_CREATED, submittedOn);
 
-        if (this.loanGroup != null && this.loanGroup.isActivatedAfter(DateUtils.toJavaLocalDate(submittedOn))) {
+        if (this.loanGroup != null && this.loanGroup.isActivatedAfter(submittedOn)) {
             final String errorMessage = "The date on which a loan is submitted cannot be earlier than groups's activation date.";
             throw new InvalidLoanStateTransitionException("submittal", "cannot.be.before.group.activation.date", errorMessage, submittedOn);
         }
@@ -2172,20 +2170,20 @@ public class Loan extends AbstractPersistableCustom<Long> {
             this.loanStatus = statusEnum.getValue();
             actualChanges.put("status", LoanEnumerations.status(this.loanStatus));
 
-            final LocalDate rejectedOn = command.localDateValueOfParameterNamed("rejectedOnDate");
+            final LocalDate rejectedOn = command.javaLocalDateValueOfParameterNamed("rejectedOnDate");
 
             final Locale locale = new Locale(command.locale());
-            final DateTimeFormatter fmt = DateTimeFormat.forPattern(command.dateFormat()).withLocale(locale);
+            final UserDateFormat fmt = UserDateFormat.of(command.dateFormat(), locale);
 
-            this.rejectedOnDate = rejectedOn.toDate();
+            this.rejectedOnDate = DateUtils.toDateAtStartOfDay(rejectedOn);
             this.rejectedBy = currentUser;
-            this.closedOnDate = rejectedOn.toDate();
+            this.closedOnDate = DateUtils.toDateAtStartOfDay(rejectedOn);
             this.closedBy = currentUser;
 
             actualChanges.put("locale", command.locale());
             actualChanges.put("dateFormat", command.dateFormat());
-            actualChanges.put("rejectedOnDate", rejectedOn.toString(fmt));
-            actualChanges.put("closedOnDate", rejectedOn.toString(fmt));
+            actualChanges.put("rejectedOnDate", fmt.format(rejectedOn));
+            actualChanges.put("closedOnDate", fmt.format(rejectedOn));
 
             if (rejectedOn.isBefore(getSubmittedOnDate())) {
                 final String errorMessage = "The date on which a loan is rejected cannot be before its submittal date: "
@@ -2196,7 +2194,7 @@ public class Loan extends AbstractPersistableCustom<Long> {
 
             validateActivityNotBeforeClientOrGroupTransferDate(LoanEvent.LOAN_REJECTED, rejectedOn);
 
-            if (rejectedOn.isAfter(DateUtils.getLocalDateOfTenant())) {
+            if (rejectedOn.isAfter(DateUtils.getJavaLocalDateOfTenant())) {
                 final String errorMessage = "The date on which a loan is rejected cannot be in the future.";
                 throw new InvalidLoanStateTransitionException("reject", "cannot.be.a.future.date", errorMessage, rejectedOn);
             }
@@ -2218,23 +2216,23 @@ public class Loan extends AbstractPersistableCustom<Long> {
             this.loanStatus = statusEnum.getValue();
             actualChanges.put("status", LoanEnumerations.status(this.loanStatus));
 
-            LocalDate withdrawnOn = command.localDateValueOfParameterNamed("withdrawnOnDate");
+            LocalDate withdrawnOn = command.javaLocalDateValueOfParameterNamed("withdrawnOnDate");
             if (withdrawnOn == null) {
-                withdrawnOn = command.localDateValueOfParameterNamed("eventDate");
+                withdrawnOn = command.javaLocalDateValueOfParameterNamed("eventDate");
             }
 
             final Locale locale = new Locale(command.locale());
-            final DateTimeFormatter fmt = DateTimeFormat.forPattern(command.dateFormat()).withLocale(locale);
+            final UserDateFormat fmt = UserDateFormat.of(command.dateFormat(), locale);
 
-            this.withdrawnOnDate = withdrawnOn.toDate();
+            this.withdrawnOnDate = DateUtils.toDateAtStartOfDay(withdrawnOn);
             this.withdrawnBy = currentUser;
-            this.closedOnDate = withdrawnOn.toDate();
+            this.closedOnDate = DateUtils.toDateAtStartOfDay(withdrawnOn);
             this.closedBy = currentUser;
 
             actualChanges.put("locale", command.locale());
             actualChanges.put("dateFormat", command.dateFormat());
-            actualChanges.put("withdrawnOnDate", withdrawnOn.toString(fmt));
-            actualChanges.put("closedOnDate", withdrawnOn.toString(fmt));
+            actualChanges.put("withdrawnOnDate", fmt.format(withdrawnOn));
+            actualChanges.put("closedOnDate", fmt.format(withdrawnOn));
 
             if (withdrawnOn.isBefore(getSubmittedOnDate())) {
                 final String errorMessage = "The date on which a loan is withdrawn cannot be before its submittal date: "
@@ -2245,7 +2243,7 @@ public class Loan extends AbstractPersistableCustom<Long> {
 
             validateActivityNotBeforeClientOrGroupTransferDate(LoanEvent.LOAN_WITHDRAWN, withdrawnOn);
 
-            if (withdrawnOn.isAfter(DateUtils.getLocalDateOfTenant())) {
+            if (withdrawnOn.isAfter(DateUtils.getJavaLocalDateOfTenant())) {
                 final String errorMessage = "The date on which a loan is withdrawn cannot be in the future.";
                 throw new InvalidLoanStateTransitionException("withdraw", "cannot.be.a.future.date", errorMessage, command);
             }
@@ -2286,14 +2284,14 @@ public class Loan extends AbstractPersistableCustom<Long> {
             actualChanges.put("status", LoanEnumerations.status(this.loanStatus));
 
             // only do below if status has changed in the 'approval' case
-            LocalDate approvedOn = command.localDateValueOfParameterNamed("approvedOnDate");
+            LocalDate approvedOn = command.javaLocalDateValueOfParameterNamed("approvedOnDate");
             String approvedOnDateChange = command.stringValueOfParameterNamed("approvedOnDate");
             if (approvedOn == null) {
-                approvedOn = command.localDateValueOfParameterNamed("eventDate");
+                approvedOn = command.javaLocalDateValueOfParameterNamed("eventDate");
                 approvedOnDateChange = command.stringValueOfParameterNamed("eventDate");
             }
 
-            LocalDate expecteddisbursementDate = command.localDateValueOfParameterNamed("expectedDisbursementDate");
+            LocalDate expecteddisbursementDate = command.javaLocalDateValueOfParameterNamed("expectedDisbursementDate");
 
             BigDecimal approvedLoanAmount = command.bigDecimalValueOfParameterNamed(LoanApiConstants.approvedLoanAmountParameterName);
 
@@ -2343,13 +2341,13 @@ public class Loan extends AbstractPersistableCustom<Long> {
                             loanProduct.maxTrancheCount(), disbursementDetails.size());
                 }
             }
-            this.approvedOnDate = approvedOn.toDate();
+            this.approvedOnDate = DateUtils.toDateAtStartOfDay(approvedOn);
             this.approvedBy = currentUser;
             actualChanges.put("locale", command.locale());
             actualChanges.put("dateFormat", command.dateFormat());
             actualChanges.put("approvedOnDate", approvedOnDateChange);
 
-            final LocalDate submittalDate = new LocalDate(this.submittedOnDate);
+            final LocalDate submittalDate = DateUtils.toJavaLocalDateOrToday(this.submittedOnDate);
             if (approvedOn.isBefore(submittalDate)) {
                 final String errorMessage = "The date on which a loan is approved cannot be before its submittal date: "
                         + submittalDate.toString();
@@ -2358,7 +2356,7 @@ public class Loan extends AbstractPersistableCustom<Long> {
             }
 
             if (expecteddisbursementDate != null) {
-                this.expectedDisbursementDate = expecteddisbursementDate.toDate();
+                this.expectedDisbursementDate = DateUtils.toDateAtStartOfDay(expecteddisbursementDate);
                 actualChanges.put("expectedDisbursementDate", expectedDisbursementDate);
 
                 if (expecteddisbursementDate.isBefore(approvedOn)) {
@@ -2371,7 +2369,7 @@ public class Loan extends AbstractPersistableCustom<Long> {
 
             validateActivityNotBeforeClientOrGroupTransferDate(LoanEvent.LOAN_APPROVED, approvedOn);
 
-            if (approvedOn.isAfter(DateUtils.getLocalDateOfTenant())) {
+            if (approvedOn.isAfter(DateUtils.getJavaLocalDateOfTenant())) {
                 final String errorMessage = "The date on which a loan is approved cannot be in the future.";
                 throw new InvalidLoanStateTransitionException("approval", "cannot.be.a.future.date", errorMessage, getApprovedOnDate());
             }
@@ -2446,7 +2444,7 @@ public class Loan extends AbstractPersistableCustom<Long> {
         final LoanStatus statusEnum = this.loanLifecycleStateMachine.transition(LoanEvent.LOAN_DISBURSED,
                 LoanStatus.fromInt(this.loanStatus));
 
-        final LocalDate actualDisbursementDate = command.localDateValueOfParameterNamed("actualDisbursementDate");
+        final LocalDate actualDisbursementDate = command.javaLocalDateValueOfParameterNamed("actualDisbursementDate");
 
         this.loanStatus = statusEnum.getValue();
         actualChanges.put("status", LoanEnumerations.status(this.loanStatus));
@@ -2465,14 +2463,14 @@ public class Loan extends AbstractPersistableCustom<Long> {
         validateDisbursementDateIsOnHoliday(holidayDetailDTO.isAllowTransactionsOnHoliday(), holidayDetailDTO.getHolidays());
 
         if (this.repaymentScheduleDetail().isInterestRecalculationEnabled()
-                && (fetchRepaymentScheduleInstallment(1).getDueDate().isBefore(DateUtils.getLocalDateOfTenant()) || isDisbursementMissed())) {
+                && (fetchRepaymentScheduleInstallment(1).getDueDate().isBefore(DateUtils.getJavaLocalDateOfTenant()) || isDisbursementMissed())) {
             regenerateRepaymentScheduleWithInterestRecalculation(scheduleGeneratorDTO, currentUser);
         }
 
         updateSummaryWithTotalFeeChargesDueAtDisbursement(deriveSumTotalOfChargesDueAtDisbursement());
         //updateSummaryWithTotalFeeChargesDueAtDisbursement(deriveSumTotalOfChargesCapitalisedDisbursement());
         updateLoanRepaymentPeriodsDerivedFields(actualDisbursementDate);
-        LocalDateTime createdDate = DateUtils.getLocalDateTimeOfTenant();
+        LocalDateTime createdDate = DateUtils.getJavaLocalDateTimeOfTenant();
         handleDisbursementTransaction(actualDisbursementDate, createdDate, currentUser, paymentDetail);
         updateLoanSummaryDerivedFields();
         final Money interestApplied = Money.of(getCurrency(), this.summary.getTotalInterestCharged());
@@ -2524,9 +2522,9 @@ public class Loan extends AbstractPersistableCustom<Long> {
                 final Date dateValue = null;
                 final boolean isSpecificToInstallment = false;
                 final Boolean isChangeEmiIfRepaymentDateSameAsDisbursementDateEnabled = scheduleGeneratorDTO.isChangeEmiIfRepaymentDateSameAsDisbursementDateEnabled();
-                Date effectiveDateFrom = actualDisbursementDate.toDate();
+                Date effectiveDateFrom = DateUtils.toDateAtStartOfDay(actualDisbursementDate);
                 if(!isChangeEmiIfRepaymentDateSameAsDisbursementDateEnabled && actualDisbursementDate.equals(nextPossibleRepaymentDate)){
-                    effectiveDateFrom = nextPossibleRepaymentDate.plusDays(1).toDate();
+                    effectiveDateFrom = DateUtils.toDateAtStartOfDay(nextPossibleRepaymentDate.plusDays(1));
                 }
                 LoanTermVariations loanVariationTerms = new LoanTermVariations(LoanTermVariationType.EMI_AMOUNT.getValue(),
                         effectiveDateFrom, emiAmount, dateValue, isSpecificToInstallment, this, LoanStatus.ACTIVE.getValue());
@@ -2539,7 +2537,7 @@ public class Loan extends AbstractPersistableCustom<Long> {
         if (rescheduledRepaymentDate != null && this.loanProduct.isMultiDisburseLoan()) {
             final boolean isSpecificToInstallment = false;
             LoanTermVariations loanVariationTerms = new LoanTermVariations(LoanTermVariationType.DUE_DATE.getValue(),
-                    nextPossibleRepaymentDate.toDate(), emiAmount, rescheduledRepaymentDate, isSpecificToInstallment, this,
+                    DateUtils.toDateAtStartOfDay(nextPossibleRepaymentDate), emiAmount, rescheduledRepaymentDate, isSpecificToInstallment, this,
                     LoanStatus.ACTIVE.getValue());
             this.loanTermVariations.add(loanVariationTerms);
         }
@@ -2566,10 +2564,10 @@ public class Loan extends AbstractPersistableCustom<Long> {
             if (details != null) {
                 lastDusburseDate = details.actualDisbursementDate();
             }
-            if (actualDisbursementDate.toDate().before(lastDusburseDate)) {
+            if (DateUtils.toDateAtStartOfDay(actualDisbursementDate).before(lastDusburseDate)) {
                 final String errorMsg = "Loan can't be disbursed before " + lastDusburseDate;
                 throw new LoanDisbursalException(errorMsg, "actualdisbursementdate.before.lastdusbursedate", lastDusburseDate,
-                        actualDisbursementDate.toDate());
+                        DateUtils.toDateAtStartOfDay(actualDisbursementDate));
             }
             isMultiTrancheDisburse = true;
         }
@@ -2580,7 +2578,7 @@ public class Loan extends AbstractPersistableCustom<Long> {
         Money disburseAmount = this.loanRepaymentScheduleDetail.getPrincipal().zero();
         BigDecimal principalDisbursed = command.bigDecimalValueOfParameterNamed(LoanApiConstants.principalDisbursedParameterName);
         if (this.actualDisbursementDate == null) {
-            this.actualDisbursementDate = actualDisbursementDate.toDate();
+            this.actualDisbursementDate = DateUtils.toDateAtStartOfDay(actualDisbursementDate);
         }
         BigDecimal diff = BigDecimal.ZERO;
         Collection<LoanDisbursementDetails> details = fetchUndisbursedDetail();
@@ -2589,7 +2587,7 @@ public class Loan extends AbstractPersistableCustom<Long> {
             if (!details.isEmpty()) {
                 disburseAmount = disburseAmount.zero();
                 for (LoanDisbursementDetails disbursementDetails : details) {
-                    disbursementDetails.updateActualDisbursementDate(actualDisbursementDate.toDate());
+                    disbursementDetails.updateActualDisbursementDate(DateUtils.toDateAtStartOfDay(actualDisbursementDate));
                     disburseAmount = disburseAmount.plus(disbursementDetails.principal());
                 }
             }
@@ -2604,7 +2602,7 @@ public class Loan extends AbstractPersistableCustom<Long> {
                 diff = this.loanRepaymentScheduleDetail.getPrincipal().minus(principalDisbursed).getAmount();
             } else {
                 for (LoanDisbursementDetails disbursementDetails : details) {
-                    disbursementDetails.updateActualDisbursementDate(actualDisbursementDate.toDate());
+                    disbursementDetails.updateActualDisbursementDate(DateUtils.toDateAtStartOfDay(actualDisbursementDate));
                     disbursementDetails.updatePrincipal(principalDisbursed);
                 }
             }
@@ -2694,7 +2692,7 @@ public class Loan extends AbstractPersistableCustom<Long> {
         boolean isDisbursementMissed = false;
         for (LoanDisbursementDetails disbursementDetail : this.disbursementDetails) {
             if (disbursementDetail.actualDisbursementDate() == null
-                    && DateUtils.getLocalDateOfTenant().isAfter(disbursementDetail.expectedDisbursementDateAsLocalDate())) {
+                    && DateUtils.getJavaLocalDateOfTenant().isAfter(disbursementDetail.expectedDisbursementDateAsLocalDate())) {
                 isDisbursementMissed = true;
                 break;
             }
@@ -2803,13 +2801,13 @@ public class Loan extends AbstractPersistableCustom<Long> {
         if (loanProduct.isLinkedToFloatingInterestRate()) {
             floatingRateDTO.resetInterestRateDiff();
             Collection<FloatingRatePeriodData> applicableRates = loanProduct.fetchInterestRates(floatingRateDTO);
-            LocalDate interestRateStartDate = DateUtils.getLocalDateOfTenant();
+            LocalDate interestRateStartDate = DateUtils.getJavaLocalDateOfTenant();
             for (FloatingRatePeriodData periodData : applicableRates) {
                 LoanTermVariationsData loanTermVariation = new LoanTermVariationsData(
-                        LoanEnumerations.loanvariationType(LoanTermVariationType.INTEREST_RATE), DateUtils.toJodaLocalDate(periodData.getFromDateAsLocalDate()),
+                        LoanEnumerations.loanvariationType(LoanTermVariationType.INTEREST_RATE), periodData.getFromDateAsLocalDate(),
                         periodData.getInterestRate(), dateValue, isSpecificToInstallment);
-                if (!interestRateStartDate.isBefore(DateUtils.toJodaLocalDate(periodData.getFromDateAsLocalDate()))) {
-                    interestRateStartDate = DateUtils.toJodaLocalDate(periodData.getFromDateAsLocalDate());
+                if (!interestRateStartDate.isBefore(periodData.getFromDateAsLocalDate())) {
+                    interestRateStartDate = periodData.getFromDateAsLocalDate();
                     interestRate = periodData.getInterestRate();
                 }
                 loanTermVariations.add(loanTermVariation);
@@ -2848,10 +2846,10 @@ public class Loan extends AbstractPersistableCustom<Long> {
         for (final LoanCharge charge : charges()) {
             Date actualDisbursementDate = getActualDisbursementDate(charge);
             if (((charge.getCharge().getChargeTimeType() == ChargeTimeType.DISBURSEMENT.getValue()) //|| charge.getCharge().getChargeTimeType() == ChargeTimeType.DISBURSEMENT_CAPITALISED.getValue())
-                    && disbursedOn.equals(new LocalDate(actualDisbursementDate)) && actualDisbursementDate != null && !charge.isWaived() && !charge
+                    && disbursedOn.equals(DateUtils.toJavaLocalDate(actualDisbursementDate)) && actualDisbursementDate != null && !charge.isWaived() && !charge
                         .isFullyPaid())
                     || (charge.getCharge().getChargeTimeType() == ChargeTimeType.TRANCHE_DISBURSEMENT.getValue()
-                            && disbursedOn.equals(new LocalDate(actualDisbursementDate)) && actualDisbursementDate != null
+                            && disbursedOn.equals(DateUtils.toJavaLocalDate(actualDisbursementDate)) && actualDisbursementDate != null
                             && !charge.isWaived() && !charge.isFullyPaid())) {
                 if (totalFeeChargesDueAtDisbursement.isGreaterThanZero() && !charge.getChargePaymentMode().isPaymentModeAccountTransfer()) {
                 	if(charge.getCharge().getChargeTimeType() == ChargeTimeType.DISBURSEMENT.getValue()) {
@@ -2863,7 +2861,7 @@ public class Loan extends AbstractPersistableCustom<Long> {
                 	}
                     disbursentMoney = disbursentMoney.plus(charge.amount());
                 }
-            } else if (disbursedOn.equals(new LocalDate(this.actualDisbursementDate))) {
+            } else if (disbursedOn.equals(DateUtils.toJavaLocalDateOrToday(this.actualDisbursementDate))) {
                 /**
                  * create a Charge applied transaction if Up front Accrual, None
                  * or Cash based accounting is enabled. Skip principal-capitalising
@@ -2905,7 +2903,7 @@ public class Loan extends AbstractPersistableCustom<Long> {
 
         if (getExpectedFirstRepaymentOnDate() != null
                 && (disbursedOn.isAfter(this.fetchRepaymentScheduleInstallment(1).getDueDate()) || disbursedOn
-                        .isAfter(getExpectedFirstRepaymentOnDate())) && disbursedOn.toDate().equals(this.actualDisbursementDate)) {
+                        .isAfter(getExpectedFirstRepaymentOnDate())) && DateUtils.toDateAtStartOfDay(disbursedOn).equals(this.actualDisbursementDate)) {
             final String errorMessage = "submittedOnDate cannot be after the loans  expectedFirstRepaymentOnDate: "
                     + getExpectedFirstRepaymentOnDate().toString();
             throw new InvalidLoanStateTransitionException("disbursal", "cannot.be.after.expected.first.repayment.date", errorMessage,
@@ -2914,7 +2912,7 @@ public class Loan extends AbstractPersistableCustom<Long> {
 
         validateActivityNotBeforeClientOrGroupTransferDate(LoanEvent.LOAN_DISBURSED, disbursedOn);
 
-        if (disbursedOn.isAfter(DateUtils.getLocalDateOfTenant())) {
+        if (disbursedOn.isAfter(DateUtils.getJavaLocalDateOfTenant())) {
             final String errorMessage = "The date on which a loan with identifier : " + this.accountNumber
                     + " is disbursed cannot be in the future.";
             throw new InvalidLoanStateTransitionException("disbursal", "cannot.be.a.future.date", errorMessage, disbursedOn);
@@ -3105,7 +3103,7 @@ public class Loan extends AbstractPersistableCustom<Long> {
         validateRepaymentDateIsOnNonWorkingDay(paymentTransaction.getTransactionDate(), holidayDetailDTO.getWorkingDays(),
                 holidayDetailDTO.isAllowTransactionsOnNonWorkingDay());
 
-        if (paymentTransaction.getTransactionDate().isAfter(DateUtils.getLocalDateOfTenant())) {
+        if (paymentTransaction.getTransactionDate().isAfter(DateUtils.getJavaLocalDateOfTenant())) {
             final String errorMessage = "The date on which a loan charge paid cannot be in the future.";
             throw new InvalidLoanStateTransitionException("charge.payment", "cannot.be.a.future.date", errorMessage,
                     paymentTransaction.getTransactionDate());
@@ -3197,7 +3195,7 @@ public class Loan extends AbstractPersistableCustom<Long> {
                     loanTransactionDate, getDisbursementDate());
         }
 
-        if (loanTransactionDate.isAfter(DateUtils.getLocalDateOfTenant())) {
+        if (loanTransactionDate.isAfter(DateUtils.getJavaLocalDateOfTenant())) {
             final String errorMessage = "The transaction date cannot be in the future.";
             throw new InvalidLoanStateTransitionException("transaction", "cannot.be.a.future.date", errorMessage, loanTransactionDate);
         }
@@ -3231,7 +3229,7 @@ public class Loan extends AbstractPersistableCustom<Long> {
         boolean reprocess = true;
 
         if (!isForeclosure() && isTransactionChronologicallyLatest && adjustedTransaction == null
-                && loanTransaction.getTransactionDate().isEqual(DateUtils.getLocalDateOfTenant()) && currentInstallment != null
+                && loanTransaction.getTransactionDate().isEqual(DateUtils.getJavaLocalDateOfTenant()) && currentInstallment != null
                 && currentInstallment.getTotalOutstanding(getCurrency()).isEqualTo(loanTransaction.getAmount(getCurrency()))) {
             reprocess = false;
         }
@@ -3417,8 +3415,8 @@ public class Loan extends AbstractPersistableCustom<Long> {
                     LoanStatus.fromInt(this.loanStatus));
             this.loanStatus = statusEnum.getValue();
 
-            this.closedOnDate = transactionDate.toDate();
-            this.actualMaturityDate = transactionDate.toDate();
+            this.closedOnDate = DateUtils.toDateAtStartOfDay(transactionDate);
+            this.actualMaturityDate = DateUtils.toDateAtStartOfDay(transactionDate);
         } else if (LoanStatus.fromInt(this.loanStatus).isOverpaid()) {
             final LoanStatus statusEnum = loanLifecycleStateMachine.transition(LoanEvent.LOAN_REPAYMENT_OR_WAIVER,
                     LoanStatus.fromInt(this.loanStatus));
@@ -3433,7 +3431,7 @@ public class Loan extends AbstractPersistableCustom<Long> {
         if (this.loanInterestRecalculationDetails != null && this.loanInterestRecalculationDetails.isCompoundingToBePostedAsTransaction()
                 && this.status().isClosedObligationsMet()) {
             Date closedDate = this.getClosedOnDate();
-            LocalDate closedLocalDate = new LocalDate(closedDate);
+            LocalDate closedLocalDate = DateUtils.toJavaLocalDateOrToday(closedDate);
             reverseTransactionsOnOrAfter(retreiveListOfIncomePostingTransactions(), closedDate);
             reverseTransactionsOnOrAfter(retreiveListOfAccrualTransactions(), closedDate);
             HashMap<String, BigDecimal> cumulativeIncomeFromInstallments = new HashMap<>();
@@ -3558,7 +3556,7 @@ public class Loan extends AbstractPersistableCustom<Long> {
     }
 
     public LocalDate possibleNextRepaymentDate() {
-        LocalDate earliestUnpaidInstallmentDate = DateUtils.getLocalDateOfTenant();
+        LocalDate earliestUnpaidInstallmentDate = DateUtils.getJavaLocalDateOfTenant();
         List<LoanRepaymentScheduleInstallment> installments = getRepaymentScheduleInstallments() ;
         for (final LoanRepaymentScheduleInstallment installment : installments) {
             if (installment.isNotFullyPaidOff()) {
@@ -3599,7 +3597,7 @@ public class Loan extends AbstractPersistableCustom<Long> {
 
         final Money totalInterestOutstanding = getTotalInterestOutstandingOnLoan();
         Money possibleInterestToWaive = totalInterestOutstanding.copy();
-        LocalDate transactionDate = DateUtils.getLocalDateOfTenant();
+        LocalDate transactionDate = DateUtils.getJavaLocalDateOfTenant();
 
         if (totalInterestOutstanding.isGreaterThanZero()) {
             // find earliest known instance of overdue interest and default to
@@ -3608,7 +3606,7 @@ public class Loan extends AbstractPersistableCustom<Long> {
             for (final LoanRepaymentScheduleInstallment scheduledRepayment : installments) {
 
                 final Money outstandingForPeriod = scheduledRepayment.getInterestOutstanding(loanCurrency());
-                if (scheduledRepayment.isOverdueOn(DateUtils.getLocalDateOfTenant()) && scheduledRepayment.isNotFullyPaidOff()
+                if (scheduledRepayment.isOverdueOn(DateUtils.getJavaLocalDateOfTenant()) && scheduledRepayment.isNotFullyPaidOff()
                         && outstandingForPeriod.isGreaterThanZero()) {
                     transactionDate = scheduledRepayment.getDueDate();
                     possibleInterestToWaive = outstandingForPeriod;
@@ -3767,11 +3765,11 @@ public class Loan extends AbstractPersistableCustom<Long> {
             existingTransactionIds.addAll(findExistingTransactionIds());
             existingReversedTransactionIds.addAll(findExistingReversedTransactionIds());
 
-            final LocalDate writtenOffOnLocalDate = command.localDateValueOfParameterNamed("transactionDate");
+            final LocalDate writtenOffOnLocalDate = command.javaLocalDateValueOfParameterNamed("transactionDate");
             final String txnExternalId = command.stringValueOfParameterNamedAllowingNull("externalId");
 
-            this.closedOnDate = writtenOffOnLocalDate.toDate();
-            this.writtenOffOnDate = writtenOffOnLocalDate.toDate();
+            this.closedOnDate = DateUtils.toDateAtStartOfDay(writtenOffOnLocalDate);
+            this.writtenOffOnDate = DateUtils.toDateAtStartOfDay(writtenOffOnLocalDate);
             this.closedBy = currentUser;
             changes.put("closedOnDate", command.stringValueOfParameterNamed("transactionDate"));
             changes.put("writtenOffOnDate", command.stringValueOfParameterNamed("transactionDate"));
@@ -3785,12 +3783,12 @@ public class Loan extends AbstractPersistableCustom<Long> {
 
             validateActivityNotBeforeClientOrGroupTransferDate(LoanEvent.WRITE_OFF_OUTSTANDING, writtenOffOnLocalDate);
 
-            if (writtenOffOnLocalDate.isAfter(DateUtils.getLocalDateOfTenant())) {
+            if (writtenOffOnLocalDate.isAfter(DateUtils.getJavaLocalDateOfTenant())) {
                 final String errorMessage = "The date on which a loan is written off cannot be in the future.";
                 throw new InvalidLoanStateTransitionException("writeoff", "cannot.be.a.future.date", errorMessage, writtenOffOnLocalDate);
             }
 
-            LocalDateTime createdDate = DateUtils.getLocalDateTimeOfTenant();
+            LocalDateTime createdDate = DateUtils.getJavaLocalDateTimeOfTenant();
             loanTransaction = LoanTransaction.writeoff(this, getOffice(), writtenOffOnLocalDate, txnExternalId, createdDate, currentUser);
             LocalDate lastTransactionDate = getLastUserTransactionDate();
             if (lastTransactionDate.isAfter(writtenOffOnLocalDate)) {
@@ -3855,10 +3853,10 @@ public class Loan extends AbstractPersistableCustom<Long> {
         existingTransactionIds.addAll(findExistingTransactionIds());
         existingReversedTransactionIds.addAll(findExistingReversedTransactionIds());
 
-        final LocalDate closureDate = command.localDateValueOfParameterNamed("transactionDate");
+        final LocalDate closureDate = command.javaLocalDateValueOfParameterNamed("transactionDate");
         final String txnExternalId = command.stringValueOfParameterNamedAllowingNull("externalId");
 
-        this.closedOnDate = closureDate.toDate();
+        this.closedOnDate = DateUtils.toDateAtStartOfDay(closureDate);
         changes.put("closedOnDate", command.stringValueOfParameterNamed("transactionDate"));
 
         validateActivityNotBeforeClientOrGroupTransferDate(LoanEvent.REPAID_IN_FULL, closureDate);
@@ -3869,7 +3867,7 @@ public class Loan extends AbstractPersistableCustom<Long> {
                     getDisbursementDate());
         }
 
-        if (closureDate.isAfter(DateUtils.getLocalDateOfTenant())) {
+        if (closureDate.isAfter(DateUtils.getJavaLocalDateOfTenant())) {
             final String errorMessage = "The date on which a loan is closed cannot be in the future.";
             throw new InvalidLoanStateTransitionException("close", "cannot.be.a.future.date", errorMessage, closureDate);
         }
@@ -3889,9 +3887,9 @@ public class Loan extends AbstractPersistableCustom<Long> {
                     this.loanStatus = statusEnum.getValue();
                     changes.put("status", LoanEnumerations.status(this.loanStatus));
                 }
-                this.closedOnDate = closureDate.toDate();
+                this.closedOnDate = DateUtils.toDateAtStartOfDay(closureDate);
                 loanTransaction = LoanTransaction.writeoff(this, getOffice(), closureDate, txnExternalId,
-                        DateUtils.getLocalDateTimeOfTenant(), currentUser);
+                        DateUtils.getJavaLocalDateTimeOfTenant(), currentUser);
                 final boolean isLastTransaction = isChronologicallyLatestTransaction(loanTransaction, getLoanTransactions());
                 if (!isLastTransaction) {
                     final String errorMessage = "The closing date of the loan must be on or after latest transaction date.";
@@ -3923,7 +3921,7 @@ public class Loan extends AbstractPersistableCustom<Long> {
                     this.loanStatus = statusEnum.getValue();
                     changes.put("status", LoanEnumerations.status(this.loanStatus));
                 }
-                this.closedOnDate = closureDate.toDate();
+                this.closedOnDate = DateUtils.toDateAtStartOfDay(closureDate);
             } else if (totalLoanOverpayment.isGreaterThanZero()) {
                 final String errorMessage = "The loan is marked as 'Overpaid' and cannot be moved to 'Closed (obligations met).";
                 throw new InvalidLoanStateTransitionException("close", "loan.is.overpaid", errorMessage, totalLoanOverpayment.toString());
@@ -3944,7 +3942,7 @@ public class Loan extends AbstractPersistableCustom<Long> {
     public void closeAsMarkedForReschedule(final JsonCommand command, final LoanLifecycleStateMachine loanLifecycleStateMachine,
             final Map<String, Object> changes) {
 
-        final LocalDate rescheduledOn = command.localDateValueOfParameterNamed("transactionDate");
+        final LocalDate rescheduledOn = command.javaLocalDateValueOfParameterNamed("transactionDate");
 
         final LoanStatus statusEnum = loanLifecycleStateMachine.transition(LoanEvent.LOAN_RESCHEDULE, LoanStatus.fromInt(this.loanStatus));
         if (!statusEnum.hasStateOf(LoanStatus.fromInt(this.loanStatus))) {
@@ -3952,12 +3950,12 @@ public class Loan extends AbstractPersistableCustom<Long> {
             changes.put("status", LoanEnumerations.status(this.loanStatus));
         }
 
-        this.closedOnDate = rescheduledOn.toDate();
-        this.rescheduledOnDate = rescheduledOn.toDate();
+        this.closedOnDate = DateUtils.toDateAtStartOfDay(rescheduledOn);
+        this.rescheduledOnDate = DateUtils.toDateAtStartOfDay(rescheduledOn);
         changes.put("closedOnDate", command.stringValueOfParameterNamed("transactionDate"));
         changes.put("rescheduledOnDate", command.stringValueOfParameterNamed("transactionDate"));
 
-        final LocalDate rescheduledOnLocalDate = new LocalDate(this.rescheduledOnDate);
+        final LocalDate rescheduledOnLocalDate = DateUtils.toJavaLocalDateOrToday(this.rescheduledOnDate);
         if (rescheduledOnLocalDate.isBefore(getDisbursementDate())) {
             final String errorMessage = "The date on which a loan is rescheduled cannot be before the loan disbursement date: "
                     + getDisbursementDate().toString();
@@ -3965,7 +3963,7 @@ public class Loan extends AbstractPersistableCustom<Long> {
                     rescheduledOnLocalDate, getDisbursementDate());
         }
 
-        if (rescheduledOnLocalDate.isAfter(DateUtils.getLocalDateOfTenant())) {
+        if (rescheduledOnLocalDate.isAfter(DateUtils.getJavaLocalDateOfTenant())) {
             final String errorMessage = "The date on which a loan is rescheduled cannot be in the future.";
             throw new InvalidLoanStateTransitionException("close.reschedule", "cannot.be.a.future.date", errorMessage,
                     rescheduledOnLocalDate);
@@ -4056,17 +4054,17 @@ public class Loan extends AbstractPersistableCustom<Long> {
     }
 
     public boolean isSubmittedOnDateAfter(final LocalDate compareDate) {
-        return this.submittedOnDate == null ? false : new LocalDate(this.submittedOnDate).isAfter(compareDate);
+        return this.submittedOnDate == null ? false : DateUtils.toJavaLocalDate(this.submittedOnDate).isAfter(compareDate);
     }
 
     public LocalDate getSubmittedOnDate() {
-        return (LocalDate) ObjectUtils.defaultIfNull(new LocalDate(this.submittedOnDate), null);
+        return DateUtils.toJavaLocalDateOrToday(this.submittedOnDate);
     }
 
     public LocalDate getApprovedOnDate() {
         LocalDate date = null;
         if (this.approvedOnDate != null) {
-            date = new LocalDate(this.approvedOnDate);
+            date = DateUtils.toJavaLocalDate(this.approvedOnDate);
         }
         return date;
     }
@@ -4074,7 +4072,7 @@ public class Loan extends AbstractPersistableCustom<Long> {
     public LocalDate getExpectedDisbursedOnLocalDate() {
         LocalDate expectedDisbursementDate = null;
         if (this.expectedDisbursementDate != null) {
-            expectedDisbursementDate = new LocalDate(this.expectedDisbursementDate);
+            expectedDisbursementDate = DateUtils.toJavaLocalDate(this.expectedDisbursementDate);
         }
         return expectedDisbursementDate;
     }
@@ -4082,7 +4080,7 @@ public class Loan extends AbstractPersistableCustom<Long> {
     public LocalDate getDisbursementDate() {
         LocalDate disbursementDate = getExpectedDisbursedOnLocalDate();
         if (this.actualDisbursementDate != null) {
-            disbursementDate = new LocalDate(this.actualDisbursementDate);
+            disbursementDate = DateUtils.toJavaLocalDate(this.actualDisbursementDate);
         }
         return disbursementDate;
     }
@@ -4094,7 +4092,7 @@ public class Loan extends AbstractPersistableCustom<Long> {
 	public LocalDate getWrittenOffDate() {
         LocalDate writtenOffDate = null;
         if (this.writtenOffOnDate != null) {
-            writtenOffDate = new LocalDate(this.writtenOffOnDate);
+            writtenOffDate = DateUtils.toJavaLocalDate(this.writtenOffOnDate);
         }
         return writtenOffDate;
     }
@@ -4103,13 +4101,13 @@ public class Loan extends AbstractPersistableCustom<Long> {
 
         LocalDate expectedDisbursementDate = null;
         if (this.expectedDisbursementDate != null) {
-            expectedDisbursementDate = new LocalDate(this.expectedDisbursementDate);
+            expectedDisbursementDate = DateUtils.toJavaLocalDate(this.expectedDisbursementDate);
         }
 
         Collection<LoanDisbursementDetails> details = fetchUndisbursedDetail();
         if (!details.isEmpty()) {
             for (LoanDisbursementDetails disbursementDetails : details) {
-                expectedDisbursementDate = new LocalDate(disbursementDetails.expectedDisbursementDate());
+                expectedDisbursementDate = DateUtils.toJavaLocalDate(disbursementDetails.expectedDisbursementDate());
             }
         }
         return expectedDisbursementDate;
@@ -4134,7 +4132,7 @@ public class Loan extends AbstractPersistableCustom<Long> {
     public LocalDate getExpectedFirstRepaymentOnDate() {
         LocalDate firstRepaymentDate = null;
         if (this.expectedFirstRepaymentOnDate != null) {
-            firstRepaymentDate = new LocalDate(this.expectedFirstRepaymentOnDate);
+            firstRepaymentDate = DateUtils.toJavaLocalDate(this.expectedFirstRepaymentOnDate);
         }
         return firstRepaymentDate;
     }
@@ -4147,7 +4145,7 @@ public class Loan extends AbstractPersistableCustom<Long> {
                 isRegenerationRequired = true;
             }
         }
-        return !new LocalDate(this.expectedDisbursementDate).isEqual(actualDisbursedOnDate) || isRegenerationRequired;
+        return !DateUtils.toJavaLocalDateOrToday(this.expectedDisbursementDate).isEqual(actualDisbursedOnDate) || isRegenerationRequired;
     }
 
     private boolean isRepaymentScheduleRegenerationRequiredForDisbursement(final LocalDate actualDisbursementDate) {
@@ -4195,7 +4193,7 @@ public class Loan extends AbstractPersistableCustom<Long> {
         for (final LoanRepaymentScheduleInstallment scheduledRepayment : installments) {
 
             final Money interestOutstandingForPeriod = scheduledRepayment.getInterestOutstanding(loanCurrency());
-            if (scheduledRepayment.isOverdueOn(DateUtils.getLocalDateOfTenant())) {
+            if (scheduledRepayment.isOverdueOn(DateUtils.getJavaLocalDateOfTenant())) {
                 cumulativeInterestOverdue = cumulativeInterestOverdue.plus(interestOutstandingForPeriod);
             }
         }
@@ -4226,7 +4224,7 @@ public class Loan extends AbstractPersistableCustom<Long> {
     public LocalDate getInterestChargedFromDate() {
         LocalDate interestChargedFrom = null;
         if (this.interestChargedFromDate != null) {
-            interestChargedFrom = new LocalDate(this.interestChargedFromDate);
+            interestChargedFrom = DateUtils.toJavaLocalDate(this.interestChargedFromDate);
         }
         return interestChargedFrom;
     }
@@ -4269,7 +4267,7 @@ public class Loan extends AbstractPersistableCustom<Long> {
             throw new LoanOfficerAssignmentDateException("cannot.be.before.previous.unassignement.date", errorMessage, assignmentDate,
                     lastAssignmentRecord.getEndDate());
 
-        } else if (DateUtils.getLocalDateOfTenant().isBefore(assignmentDate)) {
+        } else if (DateUtils.getJavaLocalDateOfTenant().isBefore(assignmentDate)) {
 
             final String errorMessage = "The Loan Officer assignment date (" + assignmentDate + ") cannot be in the future.";
 
@@ -4313,7 +4311,7 @@ public class Loan extends AbstractPersistableCustom<Long> {
 
     private void validateUnassignDate(final LoanOfficerAssignmentHistory latestHistoryRecord, final LocalDate unassignDate) {
 
-        final LocalDate today = DateUtils.getLocalDateOfTenant();
+        final LocalDate today = DateUtils.getJavaLocalDateOfTenant();
 
         if (latestHistoryRecord.getStartDate().isAfter(unassignDate)) {
 
@@ -4543,13 +4541,13 @@ public class Loan extends AbstractPersistableCustom<Long> {
                     // tmpFromDate.plusDays(1) is done to make sure
                     // getNewRepaymentMeetingDate method returns next meeting
                     // date and not the same as tmpFromDate
-                    newRepaymentDate = DateUtils.toJodaLocalDate(CalendarUtils.getNewRepaymentMeetingDate(recuringRule, DateUtils.toJavaLocalDate(tmpFromDate), DateUtils.toJavaLocalDate(tmpFromDate.plusDays(1)),
-                            loanRepaymentInterval, frequency, workingDays, isSkipRepaymentonfirstdayofmonth, numberofDays));
+                    newRepaymentDate = CalendarUtils.getNewRepaymentMeetingDate(recuringRule, tmpFromDate, tmpFromDate.plusDays(1),
+                            loanRepaymentInterval, frequency, workingDays, isSkipRepaymentonfirstdayofmonth, numberofDays);
                 }
 
                 if (isHolidayEnabled) {
-                    newRepaymentDate = DateUtils.toJodaLocalDate(
-                            HolidayUtil.getRepaymentRescheduleDateToIfHoliday(DateUtils.toJavaLocalDate(newRepaymentDate), holidays));
+                    newRepaymentDate = 
+                            HolidayUtil.getRepaymentRescheduleDateToIfHoliday(newRepaymentDate, holidays);
                 }
                 if (latestRepaymentDate == null || latestRepaymentDate.isBefore(newRepaymentDate)) {
                     latestRepaymentDate = newRepaymentDate;
@@ -4568,7 +4566,7 @@ public class Loan extends AbstractPersistableCustom<Long> {
             }
         }
         if (latestRepaymentDate != null) {
-            this.expectedMaturityDate = latestRepaymentDate.toDate();
+            this.expectedMaturityDate = DateUtils.toDateAtStartOfDay(latestRepaymentDate);
         }
     }
 
@@ -4592,22 +4590,22 @@ public class Loan extends AbstractPersistableCustom<Long> {
 
             // FIXME: AA this won't update repayment dates before current date.
 
-            if (oldDueDate.isAfter(seedDate) && oldDueDate.isAfter(DateUtils.getLocalDateOfTenant())) {
+            if (oldDueDate.isAfter(seedDate) && oldDueDate.isAfter(DateUtils.getJavaLocalDateOfTenant())) {
 
-                newRepaymentDate = DateUtils.toJodaLocalDate(CalendarUtils.getNewRepaymentMeetingDate(recuringRule, DateUtils.toJavaLocalDate(seedDate), DateUtils.toJavaLocalDate(oldDueDate), loanRepaymentInterval,
-                        frequency, workingDays, isSkipRepaymentonfirstdayofmonth, numberofDays));
+                newRepaymentDate = CalendarUtils.getNewRepaymentMeetingDate(recuringRule, seedDate, oldDueDate, loanRepaymentInterval,
+                        frequency, workingDays, isSkipRepaymentonfirstdayofmonth, numberofDays);
 
                 final LocalDate maxDateLimitForNewRepayment = getMaxDateLimitForNewRepayment(repaymentPeriodFrequencyType,
                         loanRepaymentInterval, tmpFromDate);
 
                 if (newRepaymentDate.isAfter(maxDateLimitForNewRepayment)) {
-                    newRepaymentDate = DateUtils.toJodaLocalDate(CalendarUtils.getNextRepaymentMeetingDate(recuringRule, DateUtils.toJavaLocalDate(seedDate), DateUtils.toJavaLocalDate(tmpFromDate),
-                            loanRepaymentInterval, frequency, workingDays, isSkipRepaymentonfirstdayofmonth, numberofDays));
+                    newRepaymentDate = CalendarUtils.getNextRepaymentMeetingDate(recuringRule, seedDate, tmpFromDate,
+                            loanRepaymentInterval, frequency, workingDays, isSkipRepaymentonfirstdayofmonth, numberofDays);
                 }
 
                 if (isHolidayEnabled) {
-                    newRepaymentDate = DateUtils.toJodaLocalDate(
-                            HolidayUtil.getRepaymentRescheduleDateToIfHoliday(DateUtils.toJavaLocalDate(newRepaymentDate), holidays));
+                    newRepaymentDate = 
+                            HolidayUtil.getRepaymentRescheduleDateToIfHoliday(newRepaymentDate, holidays);
                 }
                 if (latestRepaymentDate == null || latestRepaymentDate.isBefore(newRepaymentDate)) {
                     latestRepaymentDate = newRepaymentDate;
@@ -4623,7 +4621,7 @@ public class Loan extends AbstractPersistableCustom<Long> {
             }
         }
         if (latestRepaymentDate != null) {
-            this.expectedMaturityDate = latestRepaymentDate.toDate();
+            this.expectedMaturityDate = DateUtils.toDateAtStartOfDay(latestRepaymentDate);
         }
     }
 
@@ -4652,8 +4650,8 @@ public class Loan extends AbstractPersistableCustom<Long> {
     }
 
     public void applyHolidayToRepaymentScheduleDates(final Holiday holiday) {
-        final LocalDate holidayFrom = DateUtils.toJodaLocalDate(holiday.getFromDateLocalDate());
-        final LocalDate holidayTo = DateUtils.toJodaLocalDate(holiday.getToDateLocalDate());
+        final LocalDate holidayFrom = holiday.getFromDateLocalDate();
+        final LocalDate holidayTo = holiday.getToDateLocalDate();
         // first repayment's from date is same as disbursement date.
         LocalDate tmpFromDate = getDisbursementDate();
         // Loop through all loanRepayments
@@ -4675,7 +4673,7 @@ public class Loan extends AbstractPersistableCustom<Long> {
                 // FIXME: AA do we need to apply non-working days.
                 // Assuming holiday's repayment reschedule to date cannot be
                 // created on a non-working day.
-                final LocalDate newRepaymentDate = DateUtils.toJodaLocalDate(holiday.getRepaymentsRescheduledToLocalDate());
+                final LocalDate newRepaymentDate = holiday.getRepaymentsRescheduledToLocalDate();
                 loanRepaymentScheduleInstallment.updateDueDate(newRepaymentDate);
             }
             tmpFromDate = loanRepaymentScheduleInstallment.getDueDate();
@@ -4684,7 +4682,7 @@ public class Loan extends AbstractPersistableCustom<Long> {
 
     private void validateDisbursementDateIsOnNonWorkingDay(final WorkingDays workingDays, final boolean allowTransactionsOnNonWorkingDay) {
         if (!allowTransactionsOnNonWorkingDay) {
-            if (!WorkingDaysUtil.isWorkingDay(workingDays, DateUtils.toJavaLocalDate(getDisbursementDate()))) {
+            if (!WorkingDaysUtil.isWorkingDay(workingDays, getDisbursementDate())) {
                 final String errorMessage = "Expected disbursement date cannot be on a non working day";
                 throw new LoanApplicationDateException("disbursement.date.on.non.working.day", errorMessage,
                         getExpectedDisbursedOnLocalDate());
@@ -4694,7 +4692,7 @@ public class Loan extends AbstractPersistableCustom<Long> {
 
     private void validateDisbursementDateIsOnHoliday(final boolean allowTransactionsOnHoliday, final List<Holiday> holidays) {
         if (!allowTransactionsOnHoliday) {
-            if (HolidayUtil.isHoliday(DateUtils.toJavaLocalDate(getDisbursementDate()), holidays)) {
+            if (HolidayUtil.isHoliday(getDisbursementDate(), holidays)) {
                 final String errorMessage = "Expected disbursement date cannot be on a holiday";
                 throw new LoanApplicationDateException("disbursement.date.on.holiday", errorMessage, getExpectedDisbursedOnLocalDate());
             }
@@ -4704,7 +4702,7 @@ public class Loan extends AbstractPersistableCustom<Long> {
     public void validateRepaymentDateIsOnNonWorkingDay(final LocalDate repaymentDate, final WorkingDays workingDays,
             final boolean allowTransactionsOnNonWorkingDay) {
         if (!allowTransactionsOnNonWorkingDay) {
-            if (!WorkingDaysUtil.isWorkingDay(workingDays, DateUtils.toJavaLocalDate(repaymentDate))) {
+            if (!WorkingDaysUtil.isWorkingDay(workingDays, repaymentDate)) {
                 final String errorMessage = "Repayment date cannot be on a non working day";
                 throw new LoanApplicationDateException("repayment.date.on.non.working.day", errorMessage, repaymentDate);
             }
@@ -4714,7 +4712,7 @@ public class Loan extends AbstractPersistableCustom<Long> {
     public void validateRepaymentDateIsOnHoliday(final LocalDate repaymentDate, final boolean allowTransactionsOnHoliday,
             final List<Holiday> holidays) {
         if (!allowTransactionsOnHoliday) {
-            if (HolidayUtil.isHoliday(DateUtils.toJavaLocalDate(repaymentDate), holidays)) {
+            if (HolidayUtil.isHoliday(repaymentDate, holidays)) {
                 final String errorMessage = "Repayment date cannot be on a holiday";
                 throw new LoanApplicationDateException("repayment.date.on.holiday", errorMessage, repaymentDate);
             }
@@ -4793,7 +4791,7 @@ public class Loan extends AbstractPersistableCustom<Long> {
 
     private void validateActivityNotBeforeClientOrGroupTransferDate(final LoanEvent event, final LocalDate activityDate) {
         if (this.client != null && this.client.getOfficeJoiningLocalDate() != null) {
-            final LocalDate clientOfficeJoiningDate = DateUtils.toJodaLocalDate(this.client.getOfficeJoiningLocalDate());
+            final LocalDate clientOfficeJoiningDate = this.client.getOfficeJoiningLocalDate();
             if (activityDate.isBefore(clientOfficeJoiningDate)) {
                 String errorMessage = null;
                 String action = null;
@@ -5184,8 +5182,8 @@ public class Loan extends AbstractPersistableCustom<Long> {
         final BigDecimal principal = command.bigDecimalValueOfParameterNamed(LoanApiConstants.updatedDisbursementPrincipalParameterName,
                 locale);
         final LocalDate expectedDisbursementDate = command
-                .localDateValueOfParameterNamed(LoanApiConstants.updatedDisbursementDateParameterName);
-        disbursementDetails.updateExpectedDisbursementDateAndAmount(expectedDisbursementDate.toDate(), principal);
+                .javaLocalDateValueOfParameterNamed(LoanApiConstants.updatedDisbursementDateParameterName);
+        disbursementDetails.updateExpectedDisbursementDateAndAmount(DateUtils.toDateAtStartOfDay(expectedDisbursementDate), principal);
         actualChanges.put(LoanApiConstants.disbursementDateParameterName,
                 command.stringValueOfParameterNamed(LoanApiConstants.disbursementDateParameterName));
         actualChanges.put(LoanApiConstants.disbursementIdParameterName,
@@ -5224,7 +5222,7 @@ public class Loan extends AbstractPersistableCustom<Long> {
 
     public BigDecimal retriveLastEmiAmount() {
         BigDecimal emiAmount = this.fixedEmiAmount;
-        Date startDate = this.getDisbursementDate().toDate();
+        Date startDate = DateUtils.toDateAtStartOfDay(this.getDisbursementDate());
         for (LoanTermVariations loanTermVariations : this.loanTermVariations) {
             if (loanTermVariations.getTermType().isEMIAmountVariation() && !startDate.after(loanTermVariations.getTermApplicableFrom())) {
                 startDate = loanTermVariations.getTermApplicableFrom();
@@ -5271,7 +5269,7 @@ public class Loan extends AbstractPersistableCustom<Long> {
     public LocalDate getExpectedMaturityDate() {
         LocalDate expectedMaturityDate = null;
         if (this.expectedMaturityDate != null) {
-            expectedMaturityDate = new LocalDate(this.expectedMaturityDate);
+            expectedMaturityDate = DateUtils.toJavaLocalDate(this.expectedMaturityDate);
         }
         return expectedMaturityDate;
     }
@@ -5279,7 +5277,7 @@ public class Loan extends AbstractPersistableCustom<Long> {
     public LocalDate getMaturityDate() {
         LocalDate maturityDate = getExpectedMaturityDate();
         if (this.actualMaturityDate != null) {
-            maturityDate = new LocalDate(this.actualMaturityDate);
+            maturityDate = DateUtils.toJavaLocalDate(this.actualMaturityDate);
         }
         return maturityDate;
     }
@@ -5397,7 +5395,7 @@ public class Loan extends AbstractPersistableCustom<Long> {
             List<LoanTransaction> incomeTransactions = retreiveListOfIncomePostingTransactions();
             List<LoanTransaction> accrualTransactions = retreiveListOfAccrualTransactions();
             for (LoanInterestRecalcualtionAdditionalDetails compoundingDetail : compoundingDetails) {
-                if (!compoundingDetail.getEffectiveDate().isBefore(DateUtils.getLocalDateOfTenant())) {
+                if (!compoundingDetail.getEffectiveDate().isBefore(DateUtils.getJavaLocalDateOfTenant())) {
                     break;
                 }
                 LoanTransaction incomeTransaction = getTransactionForDate(incomeTransactions, compoundingDetail.getEffectiveDate());
@@ -5414,7 +5412,7 @@ public class Loan extends AbstractPersistableCustom<Long> {
     }
 
     private void reverseTransactionsOnOrAfter(List<LoanTransaction> transactions, Date date) {
-        LocalDate refDate = new LocalDate(date);
+        LocalDate refDate = DateUtils.toJavaLocalDateOrToday(date);
         for (LoanTransaction loanTransaction : transactions) {
             if (!loanTransaction.getTransactionDate().isBefore(refDate)) {
                 loanTransaction.reverse();
@@ -5447,13 +5445,11 @@ public class Loan extends AbstractPersistableCustom<Long> {
         }
 
         if (existingIncomeTransaction == null) {
-            LoanTransaction transaction = LoanTransaction.incomePosting(this, this.getOffice(), compoundingDetail.getEffectiveDate()
-                    .toDate(), compoundingDetail.getAmount(), interest, fee, penalties, currentUser);
+            LoanTransaction transaction = LoanTransaction.incomePosting(this, this.getOffice(), DateUtils.toDateAtStartOfDay(compoundingDetail.getEffectiveDate()), compoundingDetail.getAmount(), interest, fee, penalties, currentUser);
             addLoanTransaction(transaction);
         } else if (existingIncomeTransaction.getAmount(getCurrency()).getAmount().compareTo(compoundingDetail.getAmount()) != 0) {
             existingIncomeTransaction.reverse();
-            LoanTransaction transaction = LoanTransaction.incomePosting(this, this.getOffice(), compoundingDetail.getEffectiveDate()
-                    .toDate(), compoundingDetail.getAmount(), interest, fee, penalties, currentUser);
+            LoanTransaction transaction = LoanTransaction.incomePosting(this, this.getOffice(), DateUtils.toDateAtStartOfDay(compoundingDetail.getEffectiveDate()), compoundingDetail.getAmount(), interest, fee, penalties, currentUser);
             addLoanTransaction(transaction);
         }
 
@@ -5688,14 +5684,14 @@ public class Loan extends AbstractPersistableCustom<Long> {
             feeCharges = feeCharges.plus(scheduledRepayment.getFeeChargesOutstanding(loanCurrency()));
             penaltyCharges = penaltyCharges.plus(scheduledRepayment.getPenaltyChargesOutstanding(loanCurrency()));
         }
-        return new LoanRepaymentScheduleInstallment(null, 0, DateUtils.getLocalDateOfTenant(), DateUtils.getLocalDateOfTenant(), totalPrincipal.getAmount(),
+        return new LoanRepaymentScheduleInstallment(null, 0, DateUtils.getJavaLocalDateOfTenant(), DateUtils.getJavaLocalDateOfTenant(), totalPrincipal.getAmount(),
                 totalInterest.getAmount(), feeCharges.getAmount(), penaltyCharges.getAmount(), false, compoundingDetails);
     }
 
     public LocalDate getAccruedTill() {
         LocalDate accruedTill = null;
         if (this.accruedTill != null) {
-            accruedTill = new LocalDate(this.accruedTill);
+            accruedTill = DateUtils.toJavaLocalDate(this.accruedTill);
         }
         return accruedTill;
     }
@@ -5705,7 +5701,7 @@ public class Loan extends AbstractPersistableCustom<Long> {
         if (this.interestRecalculatedOn == null) {
             interestRecalculatedOn = getDisbursementDate();
         } else {
-            interestRecalculatedOn = new LocalDate(this.interestRecalculatedOn);
+            interestRecalculatedOn = DateUtils.toJavaLocalDate(this.interestRecalculatedOn);
         }
         return interestRecalculatedOn;
     }
@@ -5817,11 +5813,11 @@ public class Loan extends AbstractPersistableCustom<Long> {
             LocalDate actualDisbursementDate = null;
 
             if (loanDisbursementDetails.expectedDisbursementDate() != null) {
-                expectedDisbursementDate = new LocalDate(loanDisbursementDetails.expectedDisbursementDate());
+                expectedDisbursementDate = DateUtils.toJavaLocalDate(loanDisbursementDetails.expectedDisbursementDate());
             }
 
             if (loanDisbursementDetails.actualDisbursementDate() != null) {
-                actualDisbursementDate = new LocalDate(loanDisbursementDetails.actualDisbursementDate());
+                actualDisbursementDate = DateUtils.toJavaLocalDate(loanDisbursementDetails.actualDisbursementDate());
             }
             BigDecimal waivedChargeAmount = null;
             disbursementData.add(new DisbursementData(loanDisbursementDetails.getId(), expectedDisbursementDate, actualDisbursementDate,
@@ -5964,7 +5960,7 @@ public class Loan extends AbstractPersistableCustom<Long> {
     public void updateRescheduledOnDate(LocalDate rescheduledOnDate) {
 
         if (rescheduledOnDate != null) {
-            this.rescheduledOnDate = rescheduledOnDate.toDate();
+            this.rescheduledOnDate = DateUtils.toDateAtStartOfDay(rescheduledOnDate);
         }
     }
 
@@ -6092,7 +6088,7 @@ public class Loan extends AbstractPersistableCustom<Long> {
                     loanTransactionDate, getDisbursementDate());
         }
 
-        if (loanTransactionDate.isAfter(DateUtils.getLocalDateOfTenant())) {
+        if (loanTransactionDate.isAfter(DateUtils.getJavaLocalDateOfTenant())) {
             final String errorMessage = "The transaction date cannot be in the future.";
             throw new InvalidLoanStateTransitionException("transaction", "cannot.be.a.future.date", errorMessage, loanTransactionDate);
         }
@@ -6132,7 +6128,7 @@ public class Loan extends AbstractPersistableCustom<Long> {
 
     public LocalDate possibleNextRefundDate() {
 
-        final LocalDate now = DateUtils.getLocalDateOfTenant();
+        final LocalDate now = DateUtils.getJavaLocalDateOfTenant();
 
         LocalDate lastTransactionDate = null;
         for (final LoanTransaction transaction : this.loanTransactions) {
@@ -6195,8 +6191,8 @@ public class Loan extends AbstractPersistableCustom<Long> {
             if (loanTermVariations.getTermType().isDueDateVariation()
                     && loanTermVariations.fetchDateValue().isAfter(actualDisbursementDate)
                     || loanTermVariations.getTermType().isEMIAmountVariation()
-                    && loanTermVariations.getTermApplicableFrom().equals(actualDisbursementDate.toDate())
-                    || loanTermVariations.getTermApplicableFrom().after(actualDisbursementDate.toDate())) {
+                    && loanTermVariations.getTermApplicableFrom().equals(DateUtils.toDateAtStartOfDay(actualDisbursementDate))
+                    || loanTermVariations.getTermApplicableFrom().after(DateUtils.toDateAtStartOfDay(actualDisbursementDate))) {
                 iterator.remove();
             }
         }
@@ -6235,13 +6231,13 @@ public class Loan extends AbstractPersistableCustom<Long> {
             if (charge.isOverdueInstallmentCharge()) {
                 charge.setActive(false);
             } else if (charge.isTrancheDisbursementCharge()
-                    && actualDisbursementDate.equals(new LocalDate(charge.getTrancheDisbursementCharge().getloanDisbursementDetails()
+                    && actualDisbursementDate.equals(DateUtils.toJavaLocalDateOrToday(charge.getTrancheDisbursementCharge().getloanDisbursementDetails()
                             .actualDisbursementDate()))) {
                 charge.resetToOriginal(loanCurrency());
             }
         }
         for (final LoanDisbursementDetails details : this.disbursementDetails) {
-            if (actualDisbursementDate.equals(new LocalDate(details.actualDisbursementDate()))) {
+            if (actualDisbursementDate.equals(DateUtils.toJavaLocalDateOrToday(details.actualDisbursementDate()))) {
                 this.loanRepaymentScheduleDetail.setPrincipal(getDisbursedAmount().subtract(details.principal()));
                 details.updateActualDisbursementDate(null);
             }
@@ -6304,7 +6300,7 @@ public class Loan extends AbstractPersistableCustom<Long> {
      */
     public LocalDate getNextPossibleRepaymentDateForRescheduling() {
         List<LoanDisbursementDetails> loanDisbursementDetails = this.disbursementDetails;
-        LocalDate nextRepaymentDate = DateUtils.getLocalDateOfTenant();
+        LocalDate nextRepaymentDate = DateUtils.getJavaLocalDateOfTenant();
         for (LoanDisbursementDetails loanDisbursementDetail : loanDisbursementDetails) {
             if (loanDisbursementDetail.actualDisbursementDate() == null) {
                 List<LoanRepaymentScheduleInstallment> installments = getRepaymentScheduleInstallments() ;
@@ -6362,7 +6358,7 @@ public class Loan extends AbstractPersistableCustom<Long> {
         Money totalPrincipal = (Money.of(getCurrency(), this.getSummary().getTotalPrincipalOutstanding().add(this.getSummary().getTotalFeeChargesOutstanding())));
         totalPrincipal = totalPrincipal.minus(receivables[3]).minus(receivables[4]);
         final Set<LoanInterestRecalcualtionAdditionalDetails> compoundingDetails = null;
-        final LocalDate currentDate = DateUtils.getLocalDateOfTenant();
+        final LocalDate currentDate = DateUtils.getJavaLocalDateOfTenant();
         return new LoanRepaymentScheduleInstallment(null, 0, currentDate, currentDate, totalPrincipal.getAmount(),
                 receivables[0].getAmount(), receivables[1].getAmount(), receivables[2].getAmount(), false, compoundingDetails);
     }
@@ -6448,8 +6444,8 @@ public class Loan extends AbstractPersistableCustom<Long> {
         Money interestAccountedForCurrentPeriod=Money.zero(getCurrency());
         Money capitalisedFees = Money.zero(getCurrency());
         Money capitalisedFeesAccountedFor = Money.zero(getCurrency());
-        int totalPeriodDays = Days.daysBetween(installment.getFromDate(), installment.getDueDate()).getDays();
-        int tillDays = Days.daysBetween(installment.getFromDate(), paymentDate).getDays(); 
+        int totalPeriodDays = (int) ChronoUnit.DAYS.between(installment.getFromDate(), installment.getDueDate());
+        int tillDays = (int) ChronoUnit.DAYS.between(installment.getFromDate(), paymentDate); 
         interestForCurrentPeriod = Money.of(getCurrency(),BigDecimal.valueOf(calculateInterestForDays(totalPeriodDays, installment.getInterestCharged(getCurrency())
                 .getAmount(), tillDays)));
         interestAccountedForCurrentPeriod = installment.getInterestWaived(getCurrency()).plus(installment.getInterestPaid(getCurrency()));
@@ -6606,8 +6602,8 @@ public class Loan extends AbstractPersistableCustom<Long> {
             totalAmountAccrued = totalAmountAccrued.plus(installment.getInterestAccrued(getCurrency()));
 
             if (tillDate.isAfter(installment.getFromDate()) && tillDate.isBefore(installment.getDueDate())) {
-                int daysInPeriod = Days.daysBetween(installment.getFromDate(), installment.getDueDate()).getDays();
-                int tillDays = Days.daysBetween(installment.getFromDate(), tillDate).getDays();
+                int daysInPeriod = (int) ChronoUnit.DAYS.between(installment.getFromDate(), installment.getDueDate());
+                int tillDays = (int) ChronoUnit.DAYS.between(installment.getFromDate(), tillDate);
                 double interest = calculateInterestForDays(daysInPeriod, installment.getInterestCharged(getCurrency()).getAmount(),
                         tillDays);
                 actualAmountTobeAccrued = actualAmountTobeAccrued.plus(interest);

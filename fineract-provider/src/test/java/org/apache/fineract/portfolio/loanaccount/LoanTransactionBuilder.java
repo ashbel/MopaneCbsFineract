@@ -19,7 +19,7 @@
 package org.apache.fineract.portfolio.loanaccount;
 
 import org.apache.fineract.organisation.monetary.domain.Money;
-import org.joda.time.LocalDate;
+import java.time.LocalDate;
 
 public class LoanTransactionBuilder {
 

@@ -22,7 +22,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.ListIterator;
-import org.joda.time.LocalDate;
+import java.time.LocalDate;
 
 public class LoanTermVariationsDataWrapper {
 
