@@ -18,7 +18,6 @@
  */
 package org.apache.fineract.infrastructure.core.api;
 
-import org.apache.fineract.infrastructure.core.service.DateUtils;
 import java.lang.reflect.Type;
 import java.math.BigDecimal;
 import java.util.Arrays;
@@ -30,7 +29,7 @@ import org.apache.fineract.infrastructure.core.serialization.FromJsonHelper;
 import org.apache.fineract.infrastructure.security.domain.BasicPasswordEncodablePlatformUser;
 import org.apache.fineract.infrastructure.security.domain.PlatformUser;
 import org.apache.fineract.infrastructure.security.service.PlatformPasswordEncoder;
-import org.joda.time.LocalDate;
+import java.time.LocalDate;
 
 import com.google.gson.JsonElement;
 import com.google.gson.reflect.TypeToken;
@@ -183,8 +182,8 @@ public final class JsonQuery {
         return this.fromApiJsonHelper.extractLocalDateNamed(parameterName, this.parsedQuery);
     }
 
-    public java.time.LocalDate javaLocalDateValueOfParameterNamed(final String parameterName) {
-        return DateUtils.toJavaLocalDate(localDateValueOfParameterNamed(parameterName));
+    public LocalDate javaLocalDateValueOfParameterNamed(final String parameterName) {
+        return localDateValueOfParameterNamed(parameterName);
     }
 
     public boolean isChangeInStringParameterNamed(final String parameterName, final String existingValue) {

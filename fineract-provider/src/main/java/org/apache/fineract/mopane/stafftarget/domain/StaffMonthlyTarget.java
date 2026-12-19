@@ -78,7 +78,7 @@ public class StaffMonthlyTarget extends AbstractPersistableCustom<Long> {
     private StaffMonthlyTarget(final Long staffId, final Long officeId, final String yearMonth, final String currencyCode,
             final BigDecimal collectionsTargetAmount, final BigDecimal disbursementsTargetAmount, final Integer newClientsTarget,
             final Long createdById) {
-        final Date now = DateUtils.getLocalDateTimeOfTenant().toDate();
+        final Date now = DateUtils.toDate(DateUtils.getJavaLocalDateTimeOfTenant());
         this.staffId = staffId;
         this.officeId = officeId;
         this.yearMonth = yearMonth;
@@ -124,7 +124,7 @@ public class StaffMonthlyTarget extends AbstractPersistableCustom<Long> {
         }
         if (!changes.isEmpty()) {
             this.updatedById = updatedById;
-            this.updatedOnUtc = DateUtils.getLocalDateTimeOfTenant().toDate();
+            this.updatedOnUtc = DateUtils.toDate(DateUtils.getJavaLocalDateTimeOfTenant());
         }
         return changes;
     }

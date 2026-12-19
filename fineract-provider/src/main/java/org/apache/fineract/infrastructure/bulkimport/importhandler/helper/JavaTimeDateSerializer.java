@@ -28,7 +28,7 @@ import com.google.gson.JsonSerializationContext;
 import com.google.gson.JsonSerializer;
 
 /**
- * {@link DateSerializer} for java.time: writes a {@link LocalDate} in the import's date format, so the command the
+ * Writes a {@link LocalDate} in the import's date format, so the command the
  * import sends parses the same way.
  */
 public class JavaTimeDateSerializer implements JsonSerializer<LocalDate> {

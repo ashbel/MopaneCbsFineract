@@ -30,7 +30,6 @@ import static org.apache.fineract.portfolio.account.api.StandingInstructionApiCo
 import static org.apache.fineract.portfolio.account.api.StandingInstructionApiConstants.validFromParamName;
 import static org.apache.fineract.portfolio.account.api.StandingInstructionApiConstants.validTillParamName;
 
-import org.apache.fineract.infrastructure.core.service.DateUtils;
 import java.time.MonthDay;
 import java.math.BigDecimal;
 
@@ -71,7 +70,7 @@ public class StandingInstructionAssembler {
         final Integer standingInstructionType = command.integerValueOfParameterNamed(instructionTypeParamName);
         final Integer recurrenceType = command.integerValueOfParameterNamed(recurrenceTypeParamName);
         final Integer recurrenceFrequency = command.integerValueOfParameterNamed(recurrenceFrequencyParamName);
-        final MonthDay recurrenceOnMonthDay = DateUtils.toJavaMonthDay(command.extractMonthDayNamed(recurrenceOnMonthDayParamName));
+        final MonthDay recurrenceOnMonthDay = command.extractMonthDayNamed(recurrenceOnMonthDayParamName);
         final Integer recurrenceInterval = command.integerValueOfParameterNamed(recurrenceIntervalParamName);
         final String name = command.stringValueOfParameterNamed(nameParamName);
         AccountTransferStandingInstruction accountTransferStandingInstruction = AccountTransferStandingInstruction.create(

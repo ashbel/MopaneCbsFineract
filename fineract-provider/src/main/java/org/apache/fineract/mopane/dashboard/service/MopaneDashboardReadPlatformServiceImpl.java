@@ -96,7 +96,7 @@ public class MopaneDashboardReadPlatformServiceImpl implements MopaneDashboardRe
         final Date asOf = DateUtils.getDateOfTenant();
         final Date monthStart = startOfMonth(asOf);
         final String tenantId = ThreadLocalContextUtil.getTenant().getTenantIdentifier();
-        final String asOfKey = DateUtils.getLocalDateOfTenant().toString();
+        final String asOfKey = DateUtils.getJavaLocalDateOfTenant().toString();
         final String cacheKey = MopaneDashboardMetricsCache.buildKey(tenantId, office.id, currencyCode, trendPeriod, activityLimit, asOfKey);
 
         final MopaneDashboardLoanMetricsData cached = this.metricsCache.get(cacheKey);

@@ -22,7 +22,7 @@ import com.google.gson.JsonArray;
 import net.fortuna.ical4j.model.ValidationException;
 import net.fortuna.ical4j.model.property.RRule;
 import org.apache.commons.lang3.StringUtils;
-import org.joda.time.LocalDate;
+import java.time.LocalDate;
 import org.quartz.CronExpression;
 import org.springframework.util.ObjectUtils;
 import java.math.BigDecimal;
@@ -952,27 +952,6 @@ public class DataValidatorBuilder {
         return this;
     }
 
-    /**
-     * {@link #validateDateAfter(LocalDate)} for a value and date moved to {@link java.time.LocalDate}.
-     */
-    public DataValidatorBuilder validateDateAfter(final java.time.LocalDate date) {
-        if (this.value == null && this.ignoreNullValue) { return this; }
-
-        if (this.value != null && date != null) {
-            final java.time.LocalDate dateVal = (java.time.LocalDate) this.value;
-            if (date.isAfter(dateVal)) {
-                final StringBuilder validationErrorCode = new StringBuilder("validation.msg.").append(this.resource).append(".")
-                        .append(this.parameter).append(".is.less.than.date");
-                final StringBuilder defaultEnglishMessage = new StringBuilder("The ").append(this.parameter)
-                        .append(" must be greter than provided date").append(date);
-                final ApiParameterError error = ApiParameterError.parameterError(validationErrorCode.toString(),
-                        defaultEnglishMessage.toString(), this.parameter, dateVal, date);
-                this.dataValidationErrors.add(error);
-            }
-        }
-        return this;
-    }
-
     public DataValidatorBuilder validateDateBefore(final LocalDate date) {
         if (this.value == null && this.ignoreNullValue) { return this; }
 
@@ -991,53 +970,11 @@ public class DataValidatorBuilder {
         return this;
     }
 
-    /**
-     * {@link #validateDateBefore(LocalDate)} for a value and date moved to {@link java.time.LocalDate}.
-     */
-    public DataValidatorBuilder validateDateBefore(final java.time.LocalDate date) {
-        if (this.value == null && this.ignoreNullValue) { return this; }
-
-        if (this.value != null && date != null) {
-            final java.time.LocalDate dateVal = (java.time.LocalDate) this.value;
-            if (date.isBefore(dateVal)) {
-                final StringBuilder validationErrorCode = new StringBuilder("validation.msg.").append(this.resource).append(".")
-                        .append(this.parameter).append(".is.greater.than.date");
-                final StringBuilder defaultEnglishMessage = new StringBuilder("The ").append(this.parameter)
-                        .append(" must be less than provided date").append(date);
-                final ApiParameterError error = ApiParameterError.parameterError(validationErrorCode.toString(),
-                        defaultEnglishMessage.toString(), this.parameter, dateVal, date);
-                this.dataValidationErrors.add(error);
-            }
-        }
-        return this;
-    }
-
     public DataValidatorBuilder validateDateBeforeOrEqual(final LocalDate date) {
         if (this.value == null && this.ignoreNullValue) { return this; }
 
         if (this.value != null && date != null) {
             final LocalDate dateVal = (LocalDate) this.value;
-            if (dateVal.isAfter(date)) {
-                final StringBuilder validationErrorCode = new StringBuilder("validation.msg.").append(this.resource).append(".")
-                        .append(this.parameter).append(".is.greater.than.date");
-                final StringBuilder defaultEnglishMessage = new StringBuilder("The ").append(this.parameter)
-                        .append(" must be less than or equal to provided date").append(date);
-                final ApiParameterError error = ApiParameterError.parameterError(validationErrorCode.toString(),
-                        defaultEnglishMessage.toString(), this.parameter, dateVal, date);
-                this.dataValidationErrors.add(error);
-            }
-        }
-        return this;
-    }
-
-    /**
-     * {@link #validateDateBeforeOrEqual(LocalDate)} for a value and date moved to {@link java.time.LocalDate}.
-     */
-    public DataValidatorBuilder validateDateBeforeOrEqual(final java.time.LocalDate date) {
-        if (this.value == null && this.ignoreNullValue) { return this; }
-
-        if (this.value != null && date != null) {
-            final java.time.LocalDate dateVal = (java.time.LocalDate) this.value;
             if (dateVal.isAfter(date)) {
                 final StringBuilder validationErrorCode = new StringBuilder("validation.msg.").append(this.resource).append(".")
                         .append(this.parameter).append(".is.greater.than.date");

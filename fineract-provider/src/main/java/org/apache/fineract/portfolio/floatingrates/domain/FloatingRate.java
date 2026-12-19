@@ -120,8 +120,8 @@ public class FloatingRate extends AbstractPersistableCustom<Long> {
 		for (final JsonElement ratePeriod : arrayOfParameterNamed) {
 			final JsonObject ratePeriodObject = ratePeriod.getAsJsonObject();
 			final JsonParserHelper helper = new JsonParserHelper();
-			final Date fromDate = DateUtils.toDateAtStartOfDay(DateUtils.toJavaLocalDate(helper.extractLocalDateNamed(
-					"fromDate", ratePeriod, new HashSet<String>())));
+			final Date fromDate = DateUtils.toDateAtStartOfDay(helper.extractLocalDateNamed(
+					"fromDate", ratePeriod, new HashSet<String>()));
 			final BigDecimal interestRate = ratePeriodObject
 					.get("interestRate").getAsBigDecimal();
 			final boolean isDifferentialToBaseLendingRate = helper

@@ -119,7 +119,7 @@ public class SmsMessage extends AbstractPersistableCustom<Long> {
         this.mobileNo = mobileNo;
         this.message = message;
         this.smsCampaign = smsCampaign;
-        this.submittedOnDate = DateUtils.getLocalDateOfTenant().toDate();
+        this.submittedOnDate = DateUtils.getDateOfTenant();
         this.isNotification = isNotification;
     }
 

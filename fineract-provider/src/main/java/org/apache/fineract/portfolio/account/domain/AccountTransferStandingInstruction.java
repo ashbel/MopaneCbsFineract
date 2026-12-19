@@ -216,7 +216,7 @@ public class AccountTransferStandingInstruction extends AbstractPersistableCusto
         }
 
         if (command.hasParameter(recurrenceOnMonthDayParamName)) {
-            final MonthDay monthDay = DateUtils.toJavaMonthDay(command.extractMonthDayNamed(recurrenceOnMonthDayParamName));
+            final MonthDay monthDay = command.extractMonthDayNamed(recurrenceOnMonthDayParamName);
             final String actualValueEntered = command.stringValueOfParameterNamed(recurrenceOnMonthDayParamName);
             final Integer dayOfMonthValue = monthDay.getDayOfMonth();
             if (this.recurrenceOnDay != dayOfMonthValue) {

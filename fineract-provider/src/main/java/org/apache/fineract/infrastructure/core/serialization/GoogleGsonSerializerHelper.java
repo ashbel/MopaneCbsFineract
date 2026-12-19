@@ -26,15 +26,9 @@ import org.apache.fineract.infrastructure.core.api.JavaTimeLocalDateAdapter;
 import org.apache.fineract.infrastructure.core.api.JavaTimeInstantAdapter;
 import org.apache.fineract.infrastructure.core.api.JavaTimeLocalTimeAdapter;
 import org.apache.fineract.infrastructure.core.api.JavaTimeMonthDayAdapter;
-import org.apache.fineract.infrastructure.core.api.JodaDateTimeAdapter;
-import org.apache.fineract.infrastructure.core.api.JodaLocalDateAdapter;
-import org.apache.fineract.infrastructure.core.api.JodaMonthDayAdapter;
 import org.apache.fineract.infrastructure.core.api.ParameterListExclusionStrategy;
 import org.apache.fineract.infrastructure.core.api.ParameterListInclusionStrategy;
 import org.apache.fineract.infrastructure.core.exception.UnsupportedParameterException;
-import org.joda.time.DateTime;
-import org.joda.time.LocalDate;
-import org.joda.time.MonthDay;
 import org.springframework.stereotype.Service;
 
 import com.google.gson.ExclusionStrategy;
@@ -49,9 +43,6 @@ public final class GoogleGsonSerializerHelper {
 
     public Gson createGsonBuilder(final boolean prettyPrint) {
         final GsonBuilder builder = new GsonBuilder();
-        builder.registerTypeAdapter(LocalDate.class, new JodaLocalDateAdapter());
-        builder.registerTypeAdapter(DateTime.class, new JodaDateTimeAdapter());
-        builder.registerTypeAdapter(MonthDay.class, new JodaMonthDayAdapter());
         builder.registerTypeAdapter(java.time.LocalDate.class, new JavaTimeLocalDateAdapter());
         builder.registerTypeAdapter(java.time.MonthDay.class, new JavaTimeMonthDayAdapter());
         builder.registerTypeAdapter(java.time.Instant.class, new JavaTimeInstantAdapter());
@@ -67,9 +58,6 @@ public final class GoogleGsonSerializerHelper {
         final ExclusionStrategy strategy = new ParameterListInclusionStrategy(responseParameters);
 
         final GsonBuilder builder = new GsonBuilder().addSerializationExclusionStrategy(strategy);
-        builder.registerTypeAdapter(LocalDate.class, new JodaLocalDateAdapter());
-        builder.registerTypeAdapter(DateTime.class, new JodaDateTimeAdapter());
-        builder.registerTypeAdapter(MonthDay.class, new JodaMonthDayAdapter());
         builder.registerTypeAdapter(java.time.LocalDate.class, new JavaTimeLocalDateAdapter());
         builder.registerTypeAdapter(java.time.MonthDay.class, new JavaTimeMonthDayAdapter());
         builder.registerTypeAdapter(java.time.Instant.class, new JavaTimeInstantAdapter());
@@ -102,9 +90,6 @@ public final class GoogleGsonSerializerHelper {
         final ExclusionStrategy strategy = new ParameterListExclusionStrategy(parameterNamesToSkip);
 
         final GsonBuilder builder = new GsonBuilder().addSerializationExclusionStrategy(strategy);
-        builder.registerTypeAdapter(LocalDate.class, new JodaLocalDateAdapter());
-        builder.registerTypeAdapter(DateTime.class, new JodaDateTimeAdapter());
-        builder.registerTypeAdapter(MonthDay.class, new JodaMonthDayAdapter());
         builder.registerTypeAdapter(java.time.LocalDate.class, new JavaTimeLocalDateAdapter());
         builder.registerTypeAdapter(java.time.MonthDay.class, new JavaTimeMonthDayAdapter());
         builder.registerTypeAdapter(java.time.Instant.class, new JavaTimeInstantAdapter());

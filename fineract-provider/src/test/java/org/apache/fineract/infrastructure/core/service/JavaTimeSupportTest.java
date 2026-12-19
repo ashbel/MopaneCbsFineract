@@ -48,19 +48,13 @@ public class JavaTimeSupportTest {
     @SuppressWarnings("unused")
     private static final class Dates {
 
-        private final org.joda.time.LocalDate jodaDate;
         private final java.time.LocalDate javaDate;
-        private final org.joda.time.MonthDay jodaMonthDay;
         private final java.time.MonthDay javaMonthDay;
-        private final org.joda.time.DateTime jodaDateTime;
         private final java.time.Instant javaInstant;
 
         Dates(final int year, final int month, final int day) {
-            this.jodaDate = new org.joda.time.LocalDate(year, month, day);
             this.javaDate = java.time.LocalDate.of(year, month, day);
-            this.jodaMonthDay = new org.joda.time.MonthDay(month, day);
             this.javaMonthDay = java.time.MonthDay.of(month, day);
-            this.jodaDateTime = new org.joda.time.DateTime(1456741234567L);
             this.javaInstant = java.time.Instant.ofEpochMilli(1456741234567L);
         }
     }
@@ -71,35 +65,13 @@ public class JavaTimeSupportTest {
     public void apiResponsesWriteJavaTimeDatesLikeJoda() {
         for (final Gson gson : new Gson[] { this.helper.createGsonBuilder(false),
                 this.helper.createGsonBuilderForPartialResponseFiltering(false,
-                        new HashSet<>(Arrays.asList("jodaDate", "javaDate", "jodaMonthDay", "javaMonthDay", "jodaDateTime",
-                                "javaInstant"))),
+                        new HashSet<>(Arrays.asList("javaDate", "javaMonthDay", "javaInstant"))),
                 this.helper.createGsonBuilderWithParameterExclusionSerializationStrategy(Collections.<String> emptySet(), false,
                         Collections.<String> emptySet()) }) {
             final String json = gson.toJson(new Dates(2016, 2, 29));
-            assertEquals("{\"jodaDate\":[2016,2,29],\"javaDate\":[2016,2,29],\"jodaMonthDay\":[2,29],\"javaMonthDay\":[2,29],"
-                    + "\"jodaDateTime\":1456741234567,\"javaInstant\":1456741234567}", json);
+            // the shapes the Joda adapters wrote for Joda's LocalDate, MonthDay and DateTime
+            assertEquals("{\"javaDate\":[2016,2,29],\"javaMonthDay\":[2,29],\"javaInstant\":1456741234567}", json);
         }
-    }
-
-    @Test
-    public void convertsBothWaysAtModuleBoundaries() {
-        final java.time.LocalDate javaDate = java.time.LocalDate.of(1582, 10, 15);
-        assertEquals(new org.joda.time.LocalDate(1582, 10, 15), DateUtils.toJodaLocalDate(javaDate));
-        assertEquals(javaDate, DateUtils.toJavaLocalDate(DateUtils.toJodaLocalDate(javaDate)));
-        assertNull(DateUtils.toJavaLocalDate((org.joda.time.LocalDate) null));
-        assertNull(DateUtils.toJodaLocalDate(null));
-    }
-
-    @Test
-    public void convertsDateTimesLikeJoda() {
-        final Random random = new Random(42);
-        for (int i = 0; i < 1000; i++) {
-            final org.joda.time.LocalDateTime joda = new org.joda.time.LocalDateTime(1900 + random.nextInt(250), 1 + random.nextInt(12),
-                    1 + random.nextInt(28), random.nextInt(24), random.nextInt(60), random.nextInt(60), random.nextInt(1000));
-            final java.time.LocalDateTime converted = DateUtils.toJavaLocalDateTime(joda);
-            assertEquals(joda.toString(), converted.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSS")));
-        }
-        assertNull(DateUtils.toJavaLocalDateTime((org.joda.time.LocalDateTime) null));
     }
 
     @Test
@@ -109,9 +81,12 @@ public class JavaTimeSupportTest {
             // a zone 14 hours ahead of UTC, so its clock differs from the server's wherever this runs
             ThreadLocalContextUtil.setTenant(new FineractPlatformTenant(1L, "default", "default", "Pacific/Kiritimati", null));
             final java.time.LocalDateTime now = DateUtils.getJavaLocalDateTimeOfTenant();
-            final org.joda.time.LocalDateTime joda = DateUtils.getLocalDateTimeOfTenant();
-            final long apartMillis = java.time.Duration.between(now, DateUtils.toJavaLocalDateTime(joda)).abs().toMillis();
+            // what the Joda code took as the tenant's now and today
+            final org.joda.time.LocalDateTime joda = new org.joda.time.LocalDateTime(org.joda.time.DateTimeZone.forID("Pacific/Kiritimati"));
+            final long apartMillis = java.time.Duration.between(now, toJava(joda)).abs().toMillis();
             assertTrue("java.time " + now + " joda " + joda, apartMillis < 5000);
+            assertEquals(toJava(new org.joda.time.LocalDate(org.joda.time.DateTimeZone.forID("Pacific/Kiritimati"))),
+                    DateUtils.getJavaLocalDateOfTenant());
         } finally {
             if (original == null) {
                 ThreadLocalContextUtil.clearTenant();
@@ -131,7 +106,7 @@ public class JavaTimeSupportTest {
                 org.joda.time.DateTimeZone.setDefault(org.joda.time.DateTimeZone.forID(zone));
                 for (final java.time.LocalDate day : new java.time.LocalDate[] { java.time.LocalDate.of(2018, 11, 4),
                         java.time.LocalDate.of(2026, 12, 16) }) {
-                    assertEquals(zone + " " + day, DateUtils.toJodaLocalDate(day).toDate(), DateUtils.toDateAtStartOfDay(day));
+                    assertEquals(zone + " " + day, toJoda(day).toDate(), DateUtils.toDateAtStartOfDay(day));
                 }
             }
         } finally {
@@ -142,24 +117,10 @@ public class JavaTimeSupportTest {
     }
 
     @Test
-    public void bridgeDatesOfEitherKindStartTheSameDay() {
+    public void bridgeDatesStartTheSameDay() {
         final java.time.LocalDate day = java.time.LocalDate.of(2016, 2, 29);
         assertEquals(new org.joda.time.LocalDate(2016, 2, 29).toDate(), DateUtils.bridgeDateAtStartOfDay(day));
-        assertEquals(new org.joda.time.LocalDate(2016, 2, 29).toDate(),
-                DateUtils.bridgeDateAtStartOfDay(new org.joda.time.LocalDate(2016, 2, 29)));
         assertNull(DateUtils.bridgeDateAtStartOfDay(null));
-    }
-
-    @Test
-    public void convertsMonthDaysBothWays() {
-        for (final int[] md : new int[][] { { 2, 29 }, { 1, 1 }, { 12, 31 }, { 4, 30 } }) {
-            final org.joda.time.MonthDay joda = new org.joda.time.MonthDay(md[0], md[1]);
-            final java.time.MonthDay javaTime = java.time.MonthDay.of(md[0], md[1]);
-            assertEquals(javaTime, DateUtils.toJavaMonthDay(joda));
-            assertEquals(joda, DateUtils.toJodaMonthDay(javaTime));
-        }
-        assertNull(DateUtils.toJavaMonthDay(null));
-        assertNull(DateUtils.toJodaMonthDay(null));
     }
 
     @Test
@@ -173,7 +134,7 @@ public class JavaTimeSupportTest {
             // as Joda did
         }
         for (final String text : new String[] { "2016-03-01", "2016-03-01T10:15", "2016-03-01T10:15:30.250", "2016-061" }) {
-            assertEquals(text, DateUtils.toJavaLocalDateTime(org.joda.time.LocalDateTime.parse(text)), DateUtils.parseJavaIsoLocalDateTime(text));
+            assertEquals(text, toJava(org.joda.time.LocalDateTime.parse(text)), DateUtils.parseJavaIsoLocalDateTime(text));
         }
     }
 
@@ -191,7 +152,7 @@ public class JavaTimeSupportTest {
         final ResultSet rs = mock(ResultSet.class);
         when(rs.getDate("joiningDate")).thenReturn(java.sql.Date.valueOf("2016-02-29"));
         assertEquals(java.time.LocalDate.of(2016, 2, 29), JdbcSupport.getJavaLocalDate(rs, "joiningDate"));
-        assertEquals(DateUtils.toJavaLocalDate(JdbcSupport.getLocalDate(rs, "joiningDate")), JdbcSupport.getJavaLocalDate(rs, "joiningDate"));
+        assertEquals(toJava(new org.joda.time.LocalDate(rs.getDate("joiningDate"))), JdbcSupport.getJavaLocalDate(rs, "joiningDate"));
 
         when(rs.getDate("missing")).thenReturn(null);
         assertNull(JdbcSupport.getJavaLocalDate(rs, "missing"));
@@ -201,7 +162,7 @@ public class JavaTimeSupportTest {
     public void readsTimestampColumnsLikeJoda() throws Exception {
         final ResultSet rs = mock(ResultSet.class);
         when(rs.getTimestamp("lastRun")).thenReturn(new Timestamp(1456741234567L));
-        assertEquals(JdbcSupport.getDateTime(rs, "lastRun").getMillis(), JdbcSupport.getInstant(rs, "lastRun").toEpochMilli());
+        assertEquals(new org.joda.time.DateTime(rs.getTimestamp("lastRun").getTime()).getMillis(), JdbcSupport.getInstant(rs, "lastRun").toEpochMilli());
 
         when(rs.getTimestamp("missing")).thenReturn(null);
         assertNull(JdbcSupport.getInstant(rs, "missing"));
@@ -217,7 +178,7 @@ public class JavaTimeSupportTest {
                 for (final java.util.Date date : new java.util.Date[] { new java.util.Date(1541300400000L), // 2018-11-04T03:00Z
                         new java.util.Date(1781650000000L), java.sql.Date.valueOf("2016-02-29"),
                         DateUtils.toDateAtStartOfDay(java.time.LocalDate.of(2018, 11, 4)) }) {
-                    assertEquals(zone + " " + date, DateUtils.toJavaLocalDate(org.joda.time.LocalDate.fromDateFields(date)),
+                    assertEquals(zone + " " + date, toJava(org.joda.time.LocalDate.fromDateFields(date)),
                             DateUtils.toJavaLocalDate(date));
                 }
             }
@@ -249,8 +210,8 @@ public class JavaTimeSupportTest {
                 start = start.withDayOfMonth(start.lengthOfMonth() - random.nextInt(3));
                 end = end.withDayOfMonth(end.lengthOfMonth() - random.nextInt(3));
             }
-            final org.joda.time.LocalDate jodaStart = DateUtils.toJodaLocalDate(start);
-            final org.joda.time.LocalDate jodaEnd = DateUtils.toJodaLocalDate(end);
+            final org.joda.time.LocalDate jodaStart = toJoda(start);
+            final org.joda.time.LocalDate jodaEnd = toJoda(end);
             assertEquals(start + " to " + end, org.joda.time.Months.monthsBetween(jodaStart, jodaEnd).getMonths(),
                     DateUtils.monthsBetween(start, end));
             assertEquals(start + " to " + end, org.joda.time.Years.yearsBetween(jodaStart, jodaEnd).getYears(),
@@ -306,5 +267,18 @@ public class JavaTimeSupportTest {
     private static org.joda.time.LocalDateTime toJoda(final java.time.LocalDateTime dateTime) {
         return new org.joda.time.LocalDateTime(dateTime.getYear(), dateTime.getMonthValue(), dateTime.getDayOfMonth(),
                 dateTime.getHour(), dateTime.getMinute(), dateTime.getSecond(), dateTime.getNano() / 1_000_000);
+    }
+
+    private static org.joda.time.LocalDate toJoda(final java.time.LocalDate date) {
+        return new org.joda.time.LocalDate(date.getYear(), date.getMonthValue(), date.getDayOfMonth());
+    }
+
+    private static java.time.LocalDate toJava(final org.joda.time.LocalDate date) {
+        return java.time.LocalDate.of(date.getYear(), date.getMonthOfYear(), date.getDayOfMonth());
+    }
+
+    private static java.time.LocalDateTime toJava(final org.joda.time.LocalDateTime dateTime) {
+        return java.time.LocalDateTime.of(dateTime.getYear(), dateTime.getMonthOfYear(), dateTime.getDayOfMonth(), dateTime.getHourOfDay(),
+                dateTime.getMinuteOfHour(), dateTime.getSecondOfMinute(), dateTime.getMillisOfSecond() * 1_000_000);
     }
 }

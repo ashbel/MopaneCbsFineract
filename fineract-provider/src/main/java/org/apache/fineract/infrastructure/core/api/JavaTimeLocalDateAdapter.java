@@ -28,8 +28,8 @@ import com.google.gson.JsonSerializationContext;
 import com.google.gson.JsonSerializer;
 
 /**
- * Writes a {@link LocalDate} as {@code [year, month, day]}, the same shape {@link JodaLocalDateAdapter} writes for Joda
- * dates, so responses don't change as code moves from Joda-Time to java.time.
+ * Writes a {@link LocalDate} as {@code [year, month, day]}, the same shape the Joda-Time adapter wrote for Joda
+ * dates, so responses kept their shape when code moved from Joda-Time to java.time.
  */
 public class JavaTimeLocalDateAdapter implements JsonSerializer<LocalDate> {
 

@@ -32,10 +32,9 @@ import java.util.Set;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.fineract.infrastructure.core.exception.InvalidJsonException;
 import org.apache.fineract.infrastructure.core.exception.UnsupportedParameterException;
-import org.apache.fineract.infrastructure.core.service.DateUtils;
-import org.joda.time.LocalDate;
-import org.joda.time.LocalDateTime;
-import org.joda.time.MonthDay;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.MonthDay;
 import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Component;
 
@@ -191,13 +190,13 @@ public class FromJsonHelper {
         return this.helperDelegator.extractMonthDayNamed(parameterName, element);
     }
 
-    public java.time.MonthDay extractJavaMonthDayNamed(final String parameterName, final JsonElement element) {
-        return DateUtils.toJavaMonthDay(extractMonthDayNamed(parameterName, element));
+    public MonthDay extractJavaMonthDayNamed(final String parameterName, final JsonElement element) {
+        return extractMonthDayNamed(parameterName, element);
     }
 
-    public java.time.MonthDay extractJavaMonthDayNamed(final String parameterName, final JsonObject object, final String dateFormat,
+    public MonthDay extractJavaMonthDayNamed(final String parameterName, final JsonObject object, final String dateFormat,
             final Locale clientApplicationLocale) {
-        return DateUtils.toJavaMonthDay(extractMonthDayNamed(parameterName, object, dateFormat, clientApplicationLocale));
+        return extractMonthDayNamed(parameterName, object, dateFormat, clientApplicationLocale);
     }
 
     public MonthDay extractMonthDayNamed(final String parameterName, final JsonObject object, final String dateFormat,
@@ -209,8 +208,8 @@ public class FromJsonHelper {
         return this.helperDelegator.extractLocalDateNamed(parameterName, element, new HashSet<String>());
     }
     
-    public java.time.LocalDate extractJavaLocalDateNamed(final String parameterName, final JsonElement element) {
-        return DateUtils.toJavaLocalDate(extractLocalDateNamed(parameterName, element));
+    public LocalDate extractJavaLocalDateNamed(final String parameterName, final JsonElement element) {
+        return extractLocalDateNamed(parameterName, element);
     }
 
     public LocalDateTime extractLocalTimeNamed(final String parameterName, final JsonElement element) {
@@ -223,9 +222,9 @@ public class FromJsonHelper {
                 new HashSet<String>());
     }
 
-    public java.time.LocalDate extractJavaLocalDateNamed(final String parameterName, final JsonElement element,
+    public LocalDate extractJavaLocalDateNamed(final String parameterName, final JsonElement element,
             final String dateFormat, final Locale locale) {
-        return DateUtils.toJavaLocalDate(extractLocalDateNamed(parameterName, element, dateFormat, locale));
+        return extractLocalDateNamed(parameterName, element, dateFormat, locale);
     }
 
     public LocalDate extractLocalDateNamed(final String parameterName, final JsonElement element,

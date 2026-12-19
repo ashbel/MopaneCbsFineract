@@ -18,7 +18,6 @@
  */
 package org.apache.fineract.portfolio.calendar.serialization;
 
-import org.apache.fineract.infrastructure.core.service.DateUtils;
 import java.time.LocalDateTime;
 import java.time.LocalDate;
 import java.lang.reflect.Type;
@@ -204,8 +203,8 @@ public class CalendarCommandFromApiJsonDeserializer extends AbstractFromApiJsonD
                     .ignoreIfNull().integerGreaterThanZero();
         }
         if (this.fromApiJsonHelper.parameterExists(CALENDAR_SUPPORTED_PARAMETERS.MEETING_TIME.getValue(), element)) {
-            final LocalDateTime meetingTime = DateUtils.toJavaLocalDateTime(this.fromApiJsonHelper.extractLocalTimeNamed(CALENDAR_SUPPORTED_PARAMETERS.MEETING_TIME.getValue(),
-                    element));
+            final LocalDateTime meetingTime = this.fromApiJsonHelper.extractLocalTimeNamed(CALENDAR_SUPPORTED_PARAMETERS.MEETING_TIME.getValue(),
+                    element);
             baseDataValidator.reset().parameter(CALENDAR_SUPPORTED_PARAMETERS.MEETING_TIME.getValue()).value(meetingTime).ignoreIfNull();
         }
                           
@@ -347,8 +346,8 @@ public class CalendarCommandFromApiJsonDeserializer extends AbstractFromApiJsonD
                     .ignoreIfNull();
         }
         if (this.fromApiJsonHelper.parameterExists(CALENDAR_SUPPORTED_PARAMETERS.MEETING_TIME.getValue(), element)) {
-            final LocalDateTime startDate = DateUtils.toJavaLocalDateTime(this.fromApiJsonHelper.extractLocalTimeNamed(CALENDAR_SUPPORTED_PARAMETERS.MEETING_TIME.getValue(),
-                    element));
+            final LocalDateTime startDate = this.fromApiJsonHelper.extractLocalTimeNamed(CALENDAR_SUPPORTED_PARAMETERS.MEETING_TIME.getValue(),
+                    element);
             baseDataValidator.reset().parameter(CALENDAR_SUPPORTED_PARAMETERS.MEETING_TIME.getValue()).value(startDate).ignoreIfNull();
         }
        
