@@ -32,7 +32,7 @@ import org.apache.fineract.infrastructure.core.service.RoutingDataSource;
 import org.apache.fineract.infrastructure.core.service.SearchParameters;
 import org.apache.fineract.infrastructure.security.utils.ColumnValidator;
 import org.apache.fineract.portfolio.savings.data.DepositAccountOnHoldTransactionData;
-import org.joda.time.LocalDate;
+import java.time.LocalDate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
@@ -126,7 +126,7 @@ public class DepositAccountOnHoldTransactionReadPlatformServiceImpl implements D
             final int transactionTypeInt = JdbcSupport.getInteger(rs, "transactionType");
             final EnumOptionData transactionType = SavingsEnumerations.onHoldTransactionType(transactionTypeInt);
 
-            final LocalDate date = JdbcSupport.getLocalDate(rs, "transactionDate");
+            final LocalDate date = JdbcSupport.getJavaLocalDate(rs, "transactionDate");
             final BigDecimal amount = JdbcSupport.getBigDecimalDefaultToZeroIfNull(rs, "transactionAmount");
             final boolean reversed = rs.getBoolean("reversed");
             final String savingsAccountNum = rs.getString("savingsAccNum");

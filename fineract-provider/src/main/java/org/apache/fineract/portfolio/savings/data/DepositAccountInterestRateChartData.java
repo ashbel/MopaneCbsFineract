@@ -18,7 +18,6 @@
  */
 package org.apache.fineract.portfolio.savings.data;
 
-import org.apache.fineract.infrastructure.core.service.DateUtils;
 import java.util.ArrayList;
 import java.util.Collection;
 
@@ -26,7 +25,7 @@ import org.apache.fineract.infrastructure.codes.data.CodeValueData;
 import org.apache.fineract.infrastructure.core.data.EnumOptionData;
 import org.apache.fineract.portfolio.interestratechart.data.InterestRateChartData;
 import org.apache.fineract.portfolio.interestratechart.data.InterestRateChartSlabData;
-import org.joda.time.LocalDate;
+import java.time.LocalDate;
 
 /**
  * Immutable data object representing a deposit account interest rate chart.
@@ -83,7 +82,7 @@ public class DepositAccountInterestRateChartData {
         }
 
         return new DepositAccountInterestRateChartData(id, productChartData.name(), productChartData.description(),
-                DateUtils.toJodaLocalDate(productChartData.fromDate()), DateUtils.toJodaLocalDate(productChartData.endDate()),
+                productChartData.fromDate(), productChartData.endDate(),
                 productChartData.isPrimaryGroupingByAmount(), accountId,
                 accountNumber, fromProdChartSlabs, productChartData.periodTypes(), productChartData.entityTypeOptions(),
                 productChartData.attributeNameOptions(), productChartData.conditionTypeOptions(), productChartData.incentiveTypeOptions(),

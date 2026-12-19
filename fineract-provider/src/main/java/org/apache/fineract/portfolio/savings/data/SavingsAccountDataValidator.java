@@ -67,8 +67,8 @@ import org.apache.fineract.portfolio.savings.SavingsInterestCalculationDaysInYea
 import org.apache.fineract.portfolio.savings.SavingsInterestCalculationType;
 import org.apache.fineract.portfolio.savings.SavingsPostingInterestPeriodType;
 import org.apache.fineract.portfolio.savings.api.SavingsApiSetConstants;
-import org.joda.time.LocalDate;
-import org.joda.time.MonthDay;
+import java.time.LocalDate;
+import java.time.MonthDay;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -122,7 +122,7 @@ public class SavingsAccountDataValidator {
             baseDataValidator.reset().parameter(fieldOfficerIdParamName).value(fieldOfficerId).ignoreIfNull().integerGreaterThanZero();
         }
 
-        final LocalDate submittedOnDate = this.fromApiJsonHelper.extractLocalDateNamed(submittedOnDateParamName, element);
+        final LocalDate submittedOnDate = this.fromApiJsonHelper.extractJavaLocalDateNamed(submittedOnDateParamName, element);
         baseDataValidator.reset().parameter(submittedOnDateParamName).value(submittedOnDate).notNull();
 
         if (this.fromApiJsonHelper.parameterExists(accountNoParamName, element)) {
@@ -249,7 +249,7 @@ public class SavingsAccountDataValidator {
                     baseDataValidator.reset().parameter(amountParamName).value(amount).notNull().positiveAmount();
 
                     if (this.fromApiJsonHelper.parameterExists(feeOnMonthDayParamName, savingsChargeElement)) {
-                        final MonthDay monthDay = this.fromApiJsonHelper.extractMonthDayNamed(feeOnMonthDayParamName, savingsChargeElement,
+                        final MonthDay monthDay = this.fromApiJsonHelper.extractJavaMonthDayNamed(feeOnMonthDayParamName, savingsChargeElement,
                                 monthDayFormat, locale);
                         baseDataValidator.reset().parameter(feeOnMonthDayParamName).value(monthDay).notNull();
                     }
@@ -324,7 +324,7 @@ public class SavingsAccountDataValidator {
         }
 
         if (this.fromApiJsonHelper.parameterExists(submittedOnDateParamName, element)) {
-            final LocalDate submittedOnDate = this.fromApiJsonHelper.extractLocalDateNamed(submittedOnDateParamName, element);
+            final LocalDate submittedOnDate = this.fromApiJsonHelper.extractJavaLocalDateNamed(submittedOnDateParamName, element);
             baseDataValidator.reset().parameter(submittedOnDateParamName).value(submittedOnDate).notNull();
         }
 
@@ -456,7 +456,7 @@ public class SavingsAccountDataValidator {
         baseDataValidator.reset().parameter("assignmentDate").value(assignmentDateStr).notBlank();
 
         if (!StringUtils.isBlank(assignmentDateStr)) {
-            final LocalDate assignmentDate = this.fromApiJsonHelper.extractLocalDateNamed("assignmentDate", element);
+            final LocalDate assignmentDate = this.fromApiJsonHelper.extractJavaLocalDateNamed("assignmentDate", element);
             baseDataValidator.reset().parameter("assignmentDate").value(assignmentDate).notNull();
         }
         if (!dataValidationErrors.isEmpty()) { throw new PlatformApiDataValidationException("validation.msg.validation.errors.exist",
@@ -481,7 +481,7 @@ public class SavingsAccountDataValidator {
         baseDataValidator.reset().parameter("unassignedDate").value(unassignedDateStr).notBlank();
 
         if (!StringUtils.isBlank(unassignedDateStr)) {
-            final LocalDate unassignedDate = this.fromApiJsonHelper.extractLocalDateNamed("unassignedDate", element);
+            final LocalDate unassignedDate = this.fromApiJsonHelper.extractJavaLocalDateNamed("unassignedDate", element);
             baseDataValidator.reset().parameter("unassignedDate").value(unassignedDate).notNull();
         }
         if (!dataValidationErrors.isEmpty()) { throw new PlatformApiDataValidationException("validation.msg.validation.errors.exist",

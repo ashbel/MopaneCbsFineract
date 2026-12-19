@@ -27,7 +27,6 @@ import java.util.Map;
 
 import org.apache.fineract.accounting.glaccount.data.GLAccountData;
 import org.apache.fineract.infrastructure.core.data.EnumOptionData;
-import org.apache.fineract.infrastructure.core.service.DateUtils;
 import org.apache.fineract.organisation.monetary.data.CurrencyData;
 import org.apache.fineract.portfolio.charge.domain.ChargeTimeType;
 import org.apache.fineract.portfolio.loanaccount.data.LoanChargeData;
@@ -273,7 +272,7 @@ public class ChargeData implements Comparable<ChargeData>, Serializable {
         return SavingsAccountChargeData.instance(savingsChargeId, this.id, savingsAccountId, this.name, this.currency, this.amount,
                 amountPaid, amountWaived, amountWrittenOff, amountOutstanding, this.chargeTimeType, null,
                 this.chargeCalculationType, percentage, amountPercentageAppliedTo, chargeOptions, this.penalty,
-                DateUtils.toJodaMonthDay(this.feeOnMonthDay), this.feeInterval, isActive, null);
+                this.feeOnMonthDay, this.feeInterval, isActive, null);
     }
 
     public ShareAccountChargeData toShareAccountChargeData() {

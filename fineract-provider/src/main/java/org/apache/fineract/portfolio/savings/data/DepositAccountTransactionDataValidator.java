@@ -51,7 +51,7 @@ import org.apache.fineract.portfolio.savings.DepositAccountOnClosureType;
 import org.apache.fineract.portfolio.savings.DepositAccountType;
 import org.apache.fineract.portfolio.savings.DepositsApiConstants;
 import org.apache.fineract.portfolio.savings.SavingsApiConstants;
-import org.joda.time.LocalDate;
+import java.time.LocalDate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -105,7 +105,7 @@ public class DepositAccountTransactionDataValidator {
 
         final JsonElement element = command.parsedJson();
 
-        final LocalDate transactionDate = this.fromApiJsonHelper.extractLocalDateNamed(transactionDateParamName, element);
+        final LocalDate transactionDate = this.fromApiJsonHelper.extractJavaLocalDateNamed(transactionDateParamName, element);
         baseDataValidator.reset().parameter(transactionDateParamName).value(transactionDate).notNull();
 
         final BigDecimal transactionAmount = this.fromApiJsonHelper.extractBigDecimalWithLocaleNamed(transactionAmountParamName, element);
@@ -140,7 +140,7 @@ public class DepositAccountTransactionDataValidator {
 
         final JsonElement element = command.parsedJson();
 
-        final LocalDate effectiveDate = this.fromApiJsonHelper.extractLocalDateNamed(DepositsApiConstants.effectiveDateParamName, element);
+        final LocalDate effectiveDate = this.fromApiJsonHelper.extractJavaLocalDateNamed(DepositsApiConstants.effectiveDateParamName, element);
         baseDataValidator.reset().parameter(DepositsApiConstants.effectiveDateParamName).value(effectiveDate).notNull();
 
         final BigDecimal mandatoryRecommendedDepositAmount = this.fromApiJsonHelper.extractBigDecimalWithLocaleNamed(
@@ -166,7 +166,7 @@ public class DepositAccountTransactionDataValidator {
 
         final JsonElement element = command.parsedJson();
 
-        final LocalDate activationDate = this.fromApiJsonHelper.extractLocalDateNamed(activatedOnDateParamName, element);
+        final LocalDate activationDate = this.fromApiJsonHelper.extractJavaLocalDateNamed(activatedOnDateParamName, element);
         baseDataValidator.reset().parameter(activatedOnDateParamName).value(activationDate).notNull();
 
         throwExceptionIfValidationWarningsExist(dataValidationErrors);
@@ -186,7 +186,7 @@ public class DepositAccountTransactionDataValidator {
 
         final JsonElement element = this.fromApiJsonHelper.parse(json);
 
-        final LocalDate closeDate = this.fromApiJsonHelper.extractLocalDateNamed(closedOnDateParamName, element);
+        final LocalDate closeDate = this.fromApiJsonHelper.extractJavaLocalDateNamed(closedOnDateParamName, element);
         baseDataValidator.reset().parameter(closedOnDateParamName).value(closeDate).notNull();
 
         throwExceptionIfValidationWarningsExist(dataValidationErrors);
@@ -207,7 +207,7 @@ public class DepositAccountTransactionDataValidator {
 
         final JsonElement element = command.parsedJson();
 
-        final LocalDate activationDate = this.fromApiJsonHelper.extractLocalDateNamed(closedOnDateParamName, element);
+        final LocalDate activationDate = this.fromApiJsonHelper.extractJavaLocalDateNamed(closedOnDateParamName, element);
         baseDataValidator.reset().parameter(closedOnDateParamName).value(activationDate).notNull();
 
         final Integer onAccountClosureId = this.fromApiJsonHelper.extractIntegerSansLocaleNamed(onAccountClosureIdParamName, element);

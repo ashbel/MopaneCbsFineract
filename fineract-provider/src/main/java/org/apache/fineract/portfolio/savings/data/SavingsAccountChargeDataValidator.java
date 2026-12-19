@@ -38,8 +38,8 @@ import org.apache.fineract.infrastructure.core.data.DataValidatorBuilder;
 import org.apache.fineract.infrastructure.core.exception.InvalidJsonException;
 import org.apache.fineract.infrastructure.core.exception.PlatformApiDataValidationException;
 import org.apache.fineract.infrastructure.core.serialization.FromJsonHelper;
-import org.joda.time.LocalDate;
-import org.joda.time.MonthDay;
+import java.time.LocalDate;
+import java.time.MonthDay;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -75,12 +75,12 @@ public class SavingsAccountChargeDataValidator {
         baseDataValidator.reset().parameter(amountParamName).value(amount).notNull().positiveAmount();
 
         if (this.fromApiJsonHelper.parameterExists(dueAsOfDateParamName, element)) {
-            final LocalDate transactionDate = this.fromApiJsonHelper.extractLocalDateNamed(dueAsOfDateParamName, element);
+            final LocalDate transactionDate = this.fromApiJsonHelper.extractJavaLocalDateNamed(dueAsOfDateParamName, element);
             baseDataValidator.reset().parameter(dueAsOfDateParamName).value(transactionDate).notNull();
         }
 
         if (this.fromApiJsonHelper.parameterExists(feeOnMonthDayParamName, element)) {
-            final MonthDay monthDay = this.fromApiJsonHelper.extractMonthDayNamed(feeOnMonthDayParamName, element);
+            final MonthDay monthDay = this.fromApiJsonHelper.extractJavaMonthDayNamed(feeOnMonthDayParamName, element);
             baseDataValidator.reset().parameter(feeOnMonthDayParamName).value(monthDay).notNull();
         }
 
@@ -103,14 +103,14 @@ public class SavingsAccountChargeDataValidator {
         baseDataValidator.reset().parameter(amountParamName).value(amount).notNull().positiveAmount();
 
         if (this.fromApiJsonHelper.parameterExists(dueAsOfDateParamName, element)) {
-            final LocalDate transactionDate = this.fromApiJsonHelper.extractLocalDateNamed(dueAsOfDateParamName, element);
+            final LocalDate transactionDate = this.fromApiJsonHelper.extractJavaLocalDateNamed(dueAsOfDateParamName, element);
             baseDataValidator.reset().parameter(dueAsOfDateParamName).value(transactionDate).notNull();
         }
 
         if (this.fromApiJsonHelper.parameterExists(feeOnMonthDayParamName, element)) {
             final String monthDayFormat = this.fromApiJsonHelper.extractMonthDayFormatParameter(element.getAsJsonObject());
             final Locale locale = this.fromApiJsonHelper.extractLocaleParameter(element.getAsJsonObject());
-            final MonthDay monthDay = this.fromApiJsonHelper.extractMonthDayNamed(feeOnMonthDayParamName, element.getAsJsonObject(),
+            final MonthDay monthDay = this.fromApiJsonHelper.extractJavaMonthDayNamed(feeOnMonthDayParamName, element.getAsJsonObject(),
                     monthDayFormat, locale);
             baseDataValidator.reset().parameter(feeOnMonthDayParamName).value(monthDay).notNull();
         }
@@ -138,7 +138,7 @@ public class SavingsAccountChargeDataValidator {
         final BigDecimal amount = this.fromApiJsonHelper.extractBigDecimalWithLocaleNamed(amountParamName, element);
         baseDataValidator.reset().parameter(amountParamName).value(amount).notNull().positiveAmount();
 
-        final LocalDate transactionDate = this.fromApiJsonHelper.extractLocalDateNamed(dueAsOfDateParamName, element);
+        final LocalDate transactionDate = this.fromApiJsonHelper.extractJavaLocalDateNamed(dueAsOfDateParamName, element);
         baseDataValidator.reset().parameter(dueAsOfDateParamName).value(transactionDate).notNull();
 
         throwExceptionIfValidationWarningsExist(dataValidationErrors);

@@ -41,8 +41,8 @@ import org.apache.fineract.portfolio.savings.data.SavingsAccountAnnualFeeData;
 import org.apache.fineract.portfolio.savings.data.SavingsAccountChargeData;
 import org.apache.fineract.portfolio.savings.domain.SavingsAccountStatusType;
 import org.apache.fineract.portfolio.tax.data.TaxGroupData;
-import org.joda.time.LocalDate;
-import org.joda.time.MonthDay;
+import java.time.LocalDate;
+import java.time.MonthDay;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -124,20 +124,20 @@ public class SavingsAccountChargeReadPlatformServiceImpl implements SavingsAccou
             final int chargeTime = rs.getInt("chargeTime");
             final EnumOptionData chargeTimeType = ChargeEnumerations.chargeTimeType(chargeTime);
 
-            final LocalDate dueAsOfDate = JdbcSupport.getLocalDate(rs, "dueAsOfDate");
+            final LocalDate dueAsOfDate = JdbcSupport.getJavaLocalDate(rs, "dueAsOfDate");
             final Integer feeInterval = JdbcSupport.getInteger(rs, "feeInterval");
             MonthDay feeOnMonthDay = null;
             final Integer feeOnMonth = JdbcSupport.getInteger(rs, "feeOnMonth");
             final Integer feeOnDay = JdbcSupport.getInteger(rs, "feeOnDay");
             if (feeOnDay != null && feeOnMonth != null) {
-                feeOnMonthDay = new MonthDay(feeOnMonth, feeOnDay);
+                feeOnMonthDay = MonthDay.of(feeOnMonth, feeOnDay);
             }
 
             final int chargeCalculation = rs.getInt("chargeCalculation");
             final EnumOptionData chargeCalculationType = ChargeEnumerations.chargeCalculationType(chargeCalculation);
             final boolean penalty = rs.getBoolean("penalty");
             final Boolean isActive = rs.getBoolean("isActive");
-            final LocalDate inactivationDate = JdbcSupport.getLocalDate(rs, "inactivationDate");
+            final LocalDate inactivationDate = JdbcSupport.getJavaLocalDate(rs, "inactivationDate");
 
             final Collection<ChargeData> chargeOptions = null;
 
@@ -233,7 +233,7 @@ public class SavingsAccountChargeReadPlatformServiceImpl implements SavingsAccou
             final Long id = rs.getLong("id");
             final Long accountId = rs.getLong("accountId");
             final String accountNo = rs.getString("accountNo");
-            final LocalDate annualFeeNextDueDate = JdbcSupport.getLocalDate(rs, "dueDate");
+            final LocalDate annualFeeNextDueDate = JdbcSupport.getJavaLocalDate(rs, "dueDate");
 
             return SavingsAccountAnnualFeeData.instance(id, accountId, accountNo, annualFeeNextDueDate);
         }

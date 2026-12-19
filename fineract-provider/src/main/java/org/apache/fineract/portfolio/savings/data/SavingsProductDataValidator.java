@@ -72,7 +72,7 @@ import org.apache.fineract.portfolio.savings.SavingsInterestCalculationDaysInYea
 import org.apache.fineract.portfolio.savings.SavingsInterestCalculationType;
 import org.apache.fineract.portfolio.savings.SavingsPostingInterestPeriodType;
 import org.apache.fineract.portfolio.savings.domain.SavingsProduct;
-import org.joda.time.MonthDay;
+import java.time.MonthDay;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -255,14 +255,14 @@ public class SavingsProductDataValidator {
             baseDataValidator.reset().parameter(feeAmountParamName).value(annualFeeAmount).zeroOrPositiveAmount();
 
             if (annualFeeAmount != null) {
-                final MonthDay monthDayOfAnnualFee = this.fromApiJsonHelper.extractMonthDayNamed(feeOnMonthDayParamName, element);
+                final MonthDay monthDayOfAnnualFee = this.fromApiJsonHelper.extractJavaMonthDayNamed(feeOnMonthDayParamName, element);
                 baseDataValidator.reset().parameter(feeOnMonthDayParamName).value(monthDayOfAnnualFee).notNull();
             }
         }
 
         if (this.fromApiJsonHelper.parameterExists(feeOnMonthDayParamName, element)) {
 
-            final MonthDay monthDayOfAnnualFee = this.fromApiJsonHelper.extractMonthDayNamed(feeOnMonthDayParamName, element);
+            final MonthDay monthDayOfAnnualFee = this.fromApiJsonHelper.extractJavaMonthDayNamed(feeOnMonthDayParamName, element);
             if (monthDayOfAnnualFee != null) {
                 final BigDecimal annualFeeAmount = this.fromApiJsonHelper.extractBigDecimalWithLocaleNamed(feeAmountParamName, element);
                 baseDataValidator.reset().parameter(feeAmountParamName).value(annualFeeAmount).notNull().zeroOrPositiveAmount();
@@ -468,7 +468,7 @@ public class SavingsProductDataValidator {
         }
 
         if (this.fromApiJsonHelper.parameterExists(feeOnMonthDayParamName, element)) {
-            final MonthDay monthDayOfAnnualFee = this.fromApiJsonHelper.extractMonthDayNamed(feeOnMonthDayParamName, element);
+            final MonthDay monthDayOfAnnualFee = this.fromApiJsonHelper.extractJavaMonthDayNamed(feeOnMonthDayParamName, element);
             baseDataValidator.reset().parameter(feeOnMonthDayParamName).value(monthDayOfAnnualFee).ignoreIfNull();
         }
 

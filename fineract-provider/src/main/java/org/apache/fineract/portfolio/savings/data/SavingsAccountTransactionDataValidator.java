@@ -54,7 +54,7 @@ import org.apache.fineract.portfolio.savings.SavingsApiConstants;
 import org.apache.fineract.portfolio.savings.domain.SavingsAccount;
 import org.apache.fineract.portfolio.savings.domain.SavingsAccountTransaction;
 import org.apache.fineract.useradministration.domain.AppUser;
-import org.joda.time.LocalDate;
+import java.time.LocalDate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.apache.fineract.organisation.monetary.domain.Money;
@@ -91,7 +91,7 @@ public class SavingsAccountTransactionDataValidator {
 
         final JsonElement element = command.parsedJson();
 
-        final LocalDate transactionDate = this.fromApiJsonHelper.extractLocalDateNamed(transactionDateParamName, element);
+        final LocalDate transactionDate = this.fromApiJsonHelper.extractJavaLocalDateNamed(transactionDateParamName, element);
         baseDataValidator.reset().parameter(transactionDateParamName).value(transactionDate).notNull();
 
         final BigDecimal transactionAmount = this.fromApiJsonHelper.extractBigDecimalWithLocaleNamed(transactionAmountParamName, element);
@@ -117,7 +117,7 @@ public class SavingsAccountTransactionDataValidator {
 
         final JsonElement element = command.parsedJson();
 
-        final LocalDate activationDate = this.fromApiJsonHelper.extractLocalDateNamed(activatedOnDateParamName, element);
+        final LocalDate activationDate = this.fromApiJsonHelper.extractJavaLocalDateNamed(activatedOnDateParamName, element);
         baseDataValidator.reset().parameter(activatedOnDateParamName).value(activationDate).notNull();
 
         throwExceptionIfValidationWarningsExist(dataValidationErrors);
@@ -138,7 +138,7 @@ public class SavingsAccountTransactionDataValidator {
 
         final JsonElement element = command.parsedJson();
 
-        final LocalDate closedonDate = this.fromApiJsonHelper.extractLocalDateNamed(closedOnDateParamName, element);
+        final LocalDate closedonDate = this.fromApiJsonHelper.extractJavaLocalDateNamed(closedOnDateParamName, element);
         baseDataValidator.reset().parameter(closedOnDateParamName).value(closedonDate).notNull();
 
         if (this.fromApiJsonHelper.parameterExists(withdrawBalanceParamName, element)) {
@@ -191,7 +191,7 @@ public class SavingsAccountTransactionDataValidator {
 
         final BigDecimal amount = this.fromApiJsonHelper.extractBigDecimalWithLocaleNamed(transactionAmountParamName, element);
         baseDataValidator.reset().parameter(transactionAmountParamName).value(amount).notNull().positiveAmount();
-        final LocalDate transactionDate = this.fromApiJsonHelper.extractLocalDateNamed(transactionDateParamName, element);
+        final LocalDate transactionDate = this.fromApiJsonHelper.extractJavaLocalDateNamed(transactionDateParamName, element);
         baseDataValidator.reset().parameter(transactionDateParamName).value(transactionDate).notNull();
         boolean isActive = account.isActive();
         
@@ -203,7 +203,7 @@ public class SavingsAccountTransactionDataValidator {
         if (account.getWithdrawableBalance().compareTo(BigDecimal.ZERO)==-1){
             baseDataValidator.reset().failWithCodeNoParameterAddedToErrorCode("insufficient balance", account.getId());
         }
-        LocalDate lastTransactionDate = account.retrieveLastTransactionDate();
+        LocalDate lastTransactionDate = DateUtils.toJavaLocalDate(account.retrieveLastTransactionDate());
         // compare two dates now
         if (lastTransactionDate != null && transactionDate.isBefore(lastTransactionDate)) {
             baseDataValidator.parameter(SavingsApiConstants.dateParamName).value(lastTransactionDate).failWithCode(
@@ -215,7 +215,8 @@ public class SavingsAccountTransactionDataValidator {
         Date createdDate = new Date();
         
         SavingsAccountTransaction transaction = SavingsAccountTransaction.holdAmount(account, account.office(), paymentDetails,
-                transactionDate, Money.of(account.getCurrency(), amount), createdDate, createdUser);
+                DateUtils.toJodaLocalDate(transactionDate), // Joda boundary: savings transactions still on Joda-Time
+                Money.of(account.getCurrency(), amount), createdDate, createdUser);
         return transaction;
     }
 
@@ -242,8 +243,9 @@ public class SavingsAccountTransactionDataValidator {
 
         throwExceptionIfValidationWarningsExist(dataValidationErrors);
         Date createdDate = new Date();
-        LocalDate transactionDate = DateUtils.getLocalDateOfTenant();
-        SavingsAccountTransaction transaction = SavingsAccountTransaction.releaseAmount(holdTransaction, transactionDate, createdDate,
+        LocalDate transactionDate = DateUtils.getJavaLocalDateOfTenant();
+        SavingsAccountTransaction transaction = SavingsAccountTransaction.releaseAmount(holdTransaction, DateUtils.toJodaLocalDate(transactionDate), // Joda boundary: savings transactions still on Joda-Time
+                createdDate,
                 createdUser);
         return transaction;
     }

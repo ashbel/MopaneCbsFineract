@@ -18,7 +18,6 @@
  */
 package org.apache.fineract.infrastructure.bulkimport.importhandler.recurringdeposit;
 
-import org.apache.fineract.infrastructure.core.service.DateUtils;
 import java.time.LocalDate;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
@@ -92,7 +91,7 @@ public class RecurringDepositImportHandler implements ImportHandler {
     private SavingsActivation readSavingsActivation(Row row,String locale, String dateFormat) {
         LocalDate activationDate = ImportHandlerUtils.readAsDate(RecurringDepositConstants.ACTIVATION_DATE_COL, row);
         if (activationDate!=null)
-            return SavingsActivation.importInstance(DateUtils.toJodaLocalDate(activationDate), row.getRowNum(),locale,dateFormat); // Joda boundary: savings and deposits still on Joda-Time
+            return SavingsActivation.importInstance(activationDate, row.getRowNum(),locale,dateFormat);
         else
             return null;
     }
@@ -100,7 +99,7 @@ public class RecurringDepositImportHandler implements ImportHandler {
     private SavingsApproval readSavingsApproval(Row row,String locale, String dateFormat) {
         LocalDate approvalDate = ImportHandlerUtils.readAsDate(RecurringDepositConstants.APPROVED_DATE_COL, row);
         if (approvalDate!=null)
-            return SavingsApproval.importInstance(DateUtils.toJodaLocalDate(approvalDate), row.getRowNum(),locale,dateFormat); // Joda boundary: savings and deposits still on Joda-Time
+            return SavingsApproval.importInstance(approvalDate, row.getRowNum(),locale,dateFormat);
         else
             return null;
     }
@@ -225,11 +224,11 @@ public class RecurringDepositImportHandler implements ImportHandler {
             if (ImportHandlerUtils.readAsDouble(RecurringDepositConstants.CHARGE_AMOUNT_1, row)!=null) {
                 charges.add(new SavingsAccountChargeData(ImportHandlerUtils.readAsLong(RecurringDepositConstants.CHARGE_ID_1, row),
                         BigDecimal.valueOf(ImportHandlerUtils.readAsDouble(RecurringDepositConstants.CHARGE_AMOUNT_1, row)),
-                        DateUtils.toJodaLocalDate(ImportHandlerUtils.readAsDate(RecurringDepositConstants.CHARGE_DUE_DATE_1, row)))); // Joda boundary: savings and deposits still on Joda-Time
+                        ImportHandlerUtils.readAsDate(RecurringDepositConstants.CHARGE_DUE_DATE_1, row)));
             }else {
                 charges.add(new SavingsAccountChargeData(ImportHandlerUtils.readAsLong(RecurringDepositConstants.CHARGE_ID_1, row),
                        null,
-                        DateUtils.toJodaLocalDate(ImportHandlerUtils.readAsDate(RecurringDepositConstants.CHARGE_DUE_DATE_1, row)))); // Joda boundary: savings and deposits still on Joda-Time
+                        ImportHandlerUtils.readAsDate(RecurringDepositConstants.CHARGE_DUE_DATE_1, row)));
             }
         }
 
@@ -237,20 +236,20 @@ public class RecurringDepositImportHandler implements ImportHandler {
             if (ImportHandlerUtils.readAsDouble(RecurringDepositConstants.CHARGE_AMOUNT_2, row)!=null) {
                 charges.add(new SavingsAccountChargeData(ImportHandlerUtils.readAsLong(RecurringDepositConstants.CHARGE_ID_2, row),
                         BigDecimal.valueOf(ImportHandlerUtils.readAsDouble(RecurringDepositConstants.CHARGE_AMOUNT_2, row)),
-                        DateUtils.toJodaLocalDate(ImportHandlerUtils.readAsDate(RecurringDepositConstants.CHARGE_DUE_DATE_2, row)))); // Joda boundary: savings and deposits still on Joda-Time
+                        ImportHandlerUtils.readAsDate(RecurringDepositConstants.CHARGE_DUE_DATE_2, row)));
             }else {
                 charges.add(new SavingsAccountChargeData(ImportHandlerUtils.readAsLong(RecurringDepositConstants.CHARGE_ID_2, row),
                        null,
-                        DateUtils.toJodaLocalDate(ImportHandlerUtils.readAsDate(RecurringDepositConstants.CHARGE_DUE_DATE_2, row)))); // Joda boundary: savings and deposits still on Joda-Time
+                        ImportHandlerUtils.readAsDate(RecurringDepositConstants.CHARGE_DUE_DATE_2, row)));
             }
         }
         String status = ImportHandlerUtils.readAsString(RecurringDepositConstants.STATUS_COL, row);
         statuses.add(status);
         Long clientId = ImportHandlerUtils.getIdByName(workbook.getSheet(TemplatePopulateImportConstants.CLIENT_SHEET_NAME), clientName);
-        return RecurringDepositAccountData.importInstance(clientId, productId, fieldOfficerId, DateUtils.toJodaLocalDate(submittedOnDate), // Joda boundary: savings and deposits still on Joda-Time
+        return RecurringDepositAccountData.importInstance(clientId, productId, fieldOfficerId, submittedOnDate,
                 interestCompoundingPeriodTypeEnum,interestPostingPeriodTypeEnum,interestCalculationTypeEnum,
                 interestCalculationDaysInYearTypeEnum, lockinPeriodFrequency, lockinPeriodFrequencyTypeEnum,
-                depositAmount, depositPeriod, depositPeriodFrequencyId, DateUtils.toJodaLocalDate(depositStartDate), // Joda boundary: savings and deposits still on Joda-Time
+                depositAmount, depositPeriod, depositPeriodFrequencyId, depositStartDate,
                 recurringFrequency, recurringFrequencyTypeEnum, inheritCalendar, isMandatoryDeposit,
                 allowWithdrawal, adjustAdvancePayments, externalId,charges, row.getRowNum(),locale,dateFormat);
     }

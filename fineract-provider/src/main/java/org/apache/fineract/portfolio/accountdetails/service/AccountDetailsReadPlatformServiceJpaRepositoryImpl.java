@@ -372,11 +372,11 @@ public class AccountDetailsReadPlatformServiceJpaRepositoryImpl implements Accou
             
             final LocalDate lastActiveTransactionDate = JdbcSupport.getJavaLocalDate(rs, "lastActiveTransactionDate");
 
-            final SavingsAccountApplicationTimelineData timeline = new SavingsAccountApplicationTimelineData(DateUtils.toJodaLocalDate(submittedOnDate), // Joda boundary: savings still on Joda-Time
-                    submittedByUsername, submittedByFirstname, submittedByLastname, DateUtils.toJodaLocalDate(rejectedOnDate), rejectedByUsername, // Joda boundary: savings still on Joda-Time
-                    rejectedByFirstname, rejectedByLastname, DateUtils.toJodaLocalDate(withdrawnOnDate), withdrawnByUsername, withdrawnByFirstname, // Joda boundary: savings still on Joda-Time
-                    withdrawnByLastname, DateUtils.toJodaLocalDate(approvedOnDate), approvedByUsername, approvedByFirstname, approvedByLastname, DateUtils.toJodaLocalDate(activatedOnDate), // Joda boundary: savings still on Joda-Time
-                    activatedByUsername, activatedByFirstname, activatedByLastname, DateUtils.toJodaLocalDate(closedOnDate), closedByUsername, closedByFirstname, // Joda boundary: savings still on Joda-Time
+            final SavingsAccountApplicationTimelineData timeline = new SavingsAccountApplicationTimelineData(submittedOnDate,
+                    submittedByUsername, submittedByFirstname, submittedByLastname, rejectedOnDate, rejectedByUsername,
+                    rejectedByFirstname, rejectedByLastname, withdrawnOnDate, withdrawnByUsername, withdrawnByFirstname,
+                    withdrawnByLastname, approvedOnDate, approvedByUsername, approvedByFirstname, approvedByLastname, activatedOnDate,
+                    activatedByUsername, activatedByFirstname, activatedByLastname, closedOnDate, closedByUsername, closedByFirstname,
                     closedByLastname);
 
             return new SavingsAccountSummaryData(id, accountNo, externalId, productId, productName, shortProductName, status, currency, accountBalance,
