@@ -18,6 +18,8 @@
  */
 package org.apache.fineract.infrastructure.core.service;
 
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
 import java.text.DateFormatSymbols;
@@ -106,6 +108,20 @@ public class UserDatePatternTest {
             results.check(pattern, pattern, Locale.ROOT, "", joda, mine);
         }
         results.finish();
+    }
+
+    @Test
+    public void cachesStayBoundedWhateverPatternsClientsSend() throws Exception {
+        for (int i = 0; i < 2_000; i++) {
+            final UserDatePattern pattern = UserDatePattern.of("dd-MM-yyyy 'n" + i + "'");
+            assertEquals("05-01-2025 n" + i, pattern.format(LocalDate.of(2025, 1, 5), new Locale("x" + i)));
+        }
+        for (final Class<?> owner : new Class<?>[] { UserDatePattern.class,
+                Class.forName(UserDatePattern.class.getName() + "$Symbols") }) {
+            final java.lang.reflect.Field cache = owner.getDeclaredField("CACHE");
+            cache.setAccessible(true);
+            assertTrue(owner.getSimpleName(), ((Map<?, ?>) cache.get(null)).size() <= 512);
+        }
     }
 
     @Test

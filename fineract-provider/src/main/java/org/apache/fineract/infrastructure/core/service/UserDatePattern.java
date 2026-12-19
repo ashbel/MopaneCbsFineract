@@ -61,6 +61,12 @@ public final class UserDatePattern {
     private static final int MAX_YEAR = 292278994;
     private static final int MAX_YEAR_OF_ERA = 292278993;
 
+    /**
+     * Patterns and locales come from requests, so the caches stop taking new entries when full: a client sending many
+     * distinct patterns or locales costs a compile each time, not memory for the life of the server.
+     */
+    private static final int MAX_CACHED = 512;
+
     private static final Map<String, UserDatePattern> CACHE = new ConcurrentHashMap<>();
 
     /** One element of a pattern: a literal, a number or a name. */
@@ -115,7 +121,7 @@ public final class UserDatePattern {
      */
     public static UserDatePattern of(final String pattern) {
         if (pattern == null || pattern.isEmpty()) { throw new IllegalArgumentException("Invalid pattern specification"); }
-        return CACHE.computeIfAbsent(pattern, UserDatePattern::compile);
+        return cached(CACHE, pattern, UserDatePattern::compile);
     }
 
     public LocalDate parseLocalDate(final String text, final Locale locale) {
@@ -219,6 +225,17 @@ public final class UserDatePattern {
     @Override
     public String toString() {
         return this.pattern;
+    }
+
+    private static <K, V> V cached(final Map<K, V> cache, final K key, final java.util.function.Function<K, V> compute) {
+        final V cached = cache.get(key);
+        if (cached != null) { return cached; }
+        final V value = compute.apply(key);
+        if (cache.size() < MAX_CACHED) {
+            final V raced = cache.putIfAbsent(key, value);
+            if (raced != null) { return raced; }
+        }
+        return value;
     }
 
     // ---- pattern ----
@@ -1143,7 +1160,7 @@ public final class UserDatePattern {
         final int halfdayMaxLength;
 
         static Symbols of(final Locale locale) {
-            return CACHE.computeIfAbsent(locale, Symbols::new);
+            return cached(CACHE, locale, Symbols::new);
         }
 
         private Symbols(final Locale locale) {
