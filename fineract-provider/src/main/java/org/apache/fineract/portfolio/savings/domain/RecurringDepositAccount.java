@@ -1148,7 +1148,7 @@ public class RecurringDepositAccount extends SavingsAccount {
         this.depositScheduleInstallments.clear();
         LocalDate installmentDate = null;
         if (this.isCalendarInherited()) {
-            installmentDate = CalendarUtils.getNextScheduleDate(calendar, accountSubmittedOrActivationDate());
+            installmentDate = DateUtils.toJodaLocalDate(CalendarUtils.getNextScheduleDate(calendar, DateUtils.toJavaLocalDate(accountSubmittedOrActivationDate())));
         } else {
             installmentDate = depositStartDate();
         }

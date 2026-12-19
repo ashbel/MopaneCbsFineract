@@ -18,7 +18,6 @@
  */
 package org.apache.fineract.organisation.workingdays.service;
 
-import org.apache.fineract.infrastructure.core.service.DateUtils;
 import java.time.LocalDate;
 import org.apache.fineract.organisation.workingdays.domain.RepaymentRescheduleType;
 import org.apache.fineract.organisation.workingdays.domain.WorkingDays;
@@ -51,8 +50,7 @@ public class WorkingDaysUtil {
     }
 
     public static boolean isWorkingDay(final WorkingDays workingDays, final LocalDate date) {
-        final var jodaDate = DateUtils.toJodaLocalDate(date); // Joda boundary: calendar still on Joda-Time
-        return CalendarUtils.isValidRedurringDate(workingDays.getRecurrence(), jodaDate, jodaDate);
+        return CalendarUtils.isValidRedurringDate(workingDays.getRecurrence(), date, date);
     }
     
     public static boolean isNonWorkingDay(final WorkingDays workingDays, final LocalDate date) {

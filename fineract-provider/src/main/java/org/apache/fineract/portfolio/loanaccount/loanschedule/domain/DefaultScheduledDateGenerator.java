@@ -66,8 +66,8 @@ public class DefaultScheduledDateGenerator implements ScheduledDateGenerator {
             Calendar currentCalendar = loanApplicationTerms.getLoanCalendar();
             dueRepaymentPeriodDate = getRepaymentPeriodDate(loanApplicationTerms.getRepaymentPeriodFrequencyType(),
                     loanApplicationTerms.getRepaymentEvery(), lastRepaymentDate);
-            dueRepaymentPeriodDate = CalendarUtils.adjustDate(dueRepaymentPeriodDate, loanApplicationTerms.getSeedDate(),
-                    loanApplicationTerms.getRepaymentPeriodFrequencyType());
+            dueRepaymentPeriodDate = DateUtils.toJodaLocalDate(CalendarUtils.adjustDate(DateUtils.toJavaLocalDate(dueRepaymentPeriodDate), DateUtils.toJavaLocalDate(loanApplicationTerms.getSeedDate()),
+                    loanApplicationTerms.getRepaymentPeriodFrequencyType()));
             if (currentCalendar != null) {
                 // If we have currentCalendar object, this means there is a
                 // calendar associated with
@@ -77,23 +77,23 @@ public class DefaultScheduledDateGenerator implements ScheduledDateGenerator {
                 CalendarHistory calendarHistory = null;
                 CalendarHistoryDataWrapper calendarHistoryDataWrapper = loanApplicationTerms.getCalendarHistoryDataWrapper();
                 if(calendarHistoryDataWrapper != null){
-                    calendarHistory = loanApplicationTerms.getCalendarHistoryDataWrapper().getCalendarHistory(dueRepaymentPeriodDate);
+                    calendarHistory = loanApplicationTerms.getCalendarHistoryDataWrapper().getCalendarHistory(DateUtils.toJavaLocalDate(dueRepaymentPeriodDate));
                 }
  
                 // get the start date from the calendar history
                 if (calendarHistory == null) {
-                    seedDate = currentCalendar.getStartDateLocalDate();
+                    seedDate = DateUtils.toJodaLocalDate(currentCalendar.getStartDateLocalDate());
                     reccuringString = currentCalendar.getRecurrence();
                 } else {
-                    seedDate = calendarHistory.getStartDateLocalDate();
+                    seedDate = DateUtils.toJodaLocalDate(calendarHistory.getStartDateLocalDate());
                     reccuringString = calendarHistory.getRecurrence();
                 }
 
-                dueRepaymentPeriodDate = CalendarUtils.getNextRepaymentMeetingDate(reccuringString, seedDate, lastRepaymentDate,
+                dueRepaymentPeriodDate = DateUtils.toJodaLocalDate(CalendarUtils.getNextRepaymentMeetingDate(reccuringString, DateUtils.toJavaLocalDate(seedDate), DateUtils.toJavaLocalDate(lastRepaymentDate),
                         loanApplicationTerms.getRepaymentEvery(),
                         CalendarUtils.getMeetingFrequencyFromPeriodFrequencyType(loanApplicationTerms.getLoanTermPeriodFrequencyType()),
                         loanApplicationTerms.isSkipRepaymentOnFirstDayofMonth(),
-                        loanApplicationTerms.getNumberOfdays());
+                        loanApplicationTerms.getNumberOfdays()));
             }
         }
         
@@ -325,11 +325,11 @@ public class DefaultScheduledDateGenerator implements ScheduledDateGenerator {
                 if (loanCalendar == null) {
                     idealDisbursementDate = firstRepaymentDate.minusMonths(repaidEvery);
                 } else {
-                    idealDisbursementDate = CalendarUtils.getNewRepaymentMeetingDate(loanCalendar.getRecurrence(),
-                            firstRepaymentDate.minusMonths(repaidEvery), firstRepaymentDate.minusMonths(repaidEvery), repaidEvery,
+                    idealDisbursementDate = DateUtils.toJodaLocalDate(CalendarUtils.getNewRepaymentMeetingDate(loanCalendar.getRecurrence(),
+                            DateUtils.toJavaLocalDate(firstRepaymentDate.minusMonths(repaidEvery)), DateUtils.toJavaLocalDate(firstRepaymentDate.minusMonths(repaidEvery)), repaidEvery,
                             CalendarUtils.getMeetingFrequencyFromPeriodFrequencyType(repaymentPeriodFrequencyType),
                             holidayDetailDTO.getWorkingDays(), loanApplicationTerms.isSkipRepaymentOnFirstDayofMonth(),
-                            loanApplicationTerms.getNumberOfdays());
+                            loanApplicationTerms.getNumberOfdays()));
                 }
             break;
             case YEARS:

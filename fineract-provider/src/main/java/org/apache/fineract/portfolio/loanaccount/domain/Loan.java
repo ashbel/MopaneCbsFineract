@@ -4543,8 +4543,8 @@ public class Loan extends AbstractPersistableCustom<Long> {
                     // tmpFromDate.plusDays(1) is done to make sure
                     // getNewRepaymentMeetingDate method returns next meeting
                     // date and not the same as tmpFromDate
-                    newRepaymentDate = CalendarUtils.getNewRepaymentMeetingDate(recuringRule, tmpFromDate, tmpFromDate.plusDays(1),
-                            loanRepaymentInterval, frequency, workingDays, isSkipRepaymentonfirstdayofmonth, numberofDays);
+                    newRepaymentDate = DateUtils.toJodaLocalDate(CalendarUtils.getNewRepaymentMeetingDate(recuringRule, DateUtils.toJavaLocalDate(tmpFromDate), DateUtils.toJavaLocalDate(tmpFromDate.plusDays(1)),
+                            loanRepaymentInterval, frequency, workingDays, isSkipRepaymentonfirstdayofmonth, numberofDays));
                 }
 
                 if (isHolidayEnabled) {
@@ -4594,15 +4594,15 @@ public class Loan extends AbstractPersistableCustom<Long> {
 
             if (oldDueDate.isAfter(seedDate) && oldDueDate.isAfter(DateUtils.getLocalDateOfTenant())) {
 
-                newRepaymentDate = CalendarUtils.getNewRepaymentMeetingDate(recuringRule, seedDate, oldDueDate, loanRepaymentInterval,
-                        frequency, workingDays, isSkipRepaymentonfirstdayofmonth, numberofDays);
+                newRepaymentDate = DateUtils.toJodaLocalDate(CalendarUtils.getNewRepaymentMeetingDate(recuringRule, DateUtils.toJavaLocalDate(seedDate), DateUtils.toJavaLocalDate(oldDueDate), loanRepaymentInterval,
+                        frequency, workingDays, isSkipRepaymentonfirstdayofmonth, numberofDays));
 
                 final LocalDate maxDateLimitForNewRepayment = getMaxDateLimitForNewRepayment(repaymentPeriodFrequencyType,
                         loanRepaymentInterval, tmpFromDate);
 
                 if (newRepaymentDate.isAfter(maxDateLimitForNewRepayment)) {
-                    newRepaymentDate = CalendarUtils.getNextRepaymentMeetingDate(recuringRule, seedDate, tmpFromDate,
-                            loanRepaymentInterval, frequency, workingDays, isSkipRepaymentonfirstdayofmonth, numberofDays);
+                    newRepaymentDate = DateUtils.toJodaLocalDate(CalendarUtils.getNextRepaymentMeetingDate(recuringRule, DateUtils.toJavaLocalDate(seedDate), DateUtils.toJavaLocalDate(tmpFromDate),
+                            loanRepaymentInterval, frequency, workingDays, isSkipRepaymentonfirstdayofmonth, numberofDays));
                 }
 
                 if (isHolidayEnabled) {

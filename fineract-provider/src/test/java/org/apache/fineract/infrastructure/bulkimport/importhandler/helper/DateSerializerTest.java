@@ -123,7 +123,8 @@ public class DateSerializerTest {
         try {
             new GsonBuilder().registerTypeAdapter(java.time.LocalDate.class, new JavaTimeDateSerializer("dd MMMM yyyy"))
                     .registerTypeAdapter(org.joda.time.LocalDate.class, new DateSerializer("dd MMMM yyyy"))
-                    .registerTypeAdapter(java.time.MonthDay.class, new JavaTimeMonthDayAdapter()).create()
+                    .registerTypeAdapter(java.time.MonthDay.class, new JavaTimeMonthDayAdapter())
+                    .registerTypeAdapter(java.time.LocalTime.class, new org.apache.fineract.infrastructure.core.api.JavaTimeLocalTimeAdapter()).create()
                     .getAdapter(LoanAccountData.class);
             fail("expected a Gson without an Instant adapter to refuse LoanAccountData");
         } catch (JsonIOException expected) {
@@ -146,6 +147,28 @@ public class DateSerializerTest {
         } catch (JsonIOException expected) {
             assertTrue(expected.getMessage(), expected.getMessage().contains("java.time.MonthDay"));
         }
+    }
+
+    @Test
+    public void everyGsonThatWritesInstantsAlsoWritesLocalTimes() throws IOException {
+        // calendars hold a java.time LocalTime that Gson cannot reach by reflection on Java 17+
+        final Path root = Paths.get("src/main/java/org/apache/fineract");
+        assertTrue("run from the fineract-provider directory", Files.isDirectory(root));
+        final List<String> offenders = new ArrayList<>();
+        try (Stream<Path> files = Files.walk(root)) {
+            files.filter(p -> p.toString().endsWith(".java")).forEach(p -> {
+                try {
+                    final String source = new String(Files.readAllBytes(p), StandardCharsets.UTF_8);
+                    if (count(source, "Instant.class, new JavaTimeInstantAdapter(") != count(source,
+                            "LocalTime.class, new JavaTimeLocalTimeAdapter(")) {
+                        offenders.add(root.relativize(p).toString());
+                    }
+                } catch (IOException e) {
+                    throw new IllegalStateException(e);
+                }
+            });
+        }
+        assertTrue("Register JavaTimeLocalTimeAdapter next to JavaTimeInstantAdapter in: " + offenders, offenders.isEmpty());
     }
 
     private static int count(final String source, final String needle) {

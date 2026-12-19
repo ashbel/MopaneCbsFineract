@@ -2594,7 +2594,7 @@ public abstract class AbstractLoanScheduleGenerator implements LoanScheduleGener
                     loanApplicationTerms, holidayDetailDTO);
         } else {
             CalendarInstance calendarInstance = loanApplicationTerms.getRestCalendarInstance();
-            nextScheduleDate = CalendarUtils.getNextScheduleDate(calendarInstance.getCalendar(), startDate);
+            nextScheduleDate = DateUtils.toJodaLocalDate(CalendarUtils.getNextScheduleDate(calendarInstance.getCalendar(), DateUtils.toJavaLocalDate(startDate)));
         }
 
         return nextScheduleDate;
@@ -2609,7 +2609,7 @@ public abstract class AbstractLoanScheduleGenerator implements LoanScheduleGener
                     loanApplicationTerms, holidayDetailDTO);
         } else {
             CalendarInstance calendarInstance = loanApplicationTerms.getCompoundingCalendarInstance();
-            nextScheduleDate = CalendarUtils.getNextScheduleDate(calendarInstance.getCalendar(), startDate);
+            nextScheduleDate = DateUtils.toJodaLocalDate(CalendarUtils.getNextScheduleDate(calendarInstance.getCalendar(), DateUtils.toJavaLocalDate(startDate)));
             if (loanApplicationTerms.allowCompoundingOnEod()) {
                 nextScheduleDate = nextScheduleDate.plusDays(1);
             }

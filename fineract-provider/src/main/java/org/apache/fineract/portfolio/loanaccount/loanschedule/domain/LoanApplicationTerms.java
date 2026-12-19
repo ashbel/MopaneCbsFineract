@@ -25,6 +25,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import org.apache.fineract.infrastructure.core.service.DateUtils;
 import org.apache.fineract.organisation.monetary.domain.ApplicationCurrency;
 import org.apache.fineract.organisation.monetary.domain.MonetaryCurrency;
 import org.apache.fineract.organisation.monetary.domain.Money;
@@ -835,20 +836,20 @@ public final class LoanApplicationTerms {
                 int diffDays = 0;
                 if (this.loanCalendar == null) {
                     startDateAfterConsideringMonths = startDate.plusMonths(numberOfMonths);
-                    startDateAfterConsideringMonths = CalendarUtils.adjustDate(startDateAfterConsideringMonths, getSeedDate(),
-                            this.repaymentPeriodFrequencyType);
+                    startDateAfterConsideringMonths = DateUtils.toJodaLocalDate(CalendarUtils.adjustDate(DateUtils.toJavaLocalDate(startDateAfterConsideringMonths), DateUtils.toJavaLocalDate(getSeedDate()),
+                            this.repaymentPeriodFrequencyType));
                     endDateAfterConsideringMonths = startDate.plusMonths(numberOfMonths + 1);
-                    endDateAfterConsideringMonths = CalendarUtils.adjustDate(endDateAfterConsideringMonths, getSeedDate(),
-                            this.repaymentPeriodFrequencyType);
+                    endDateAfterConsideringMonths = DateUtils.toJodaLocalDate(CalendarUtils.adjustDate(DateUtils.toJavaLocalDate(endDateAfterConsideringMonths), DateUtils.toJavaLocalDate(getSeedDate()),
+                            this.repaymentPeriodFrequencyType));
                 } else {
                     LocalDate expectedStartDate = startDate;
                     if (!CalendarUtils.isValidRedurringDate(loanCalendar.getRecurrence(),
-                            loanCalendar.getStartDateLocalDate().minusMonths(getRepaymentEvery()), startDate)) {
-                        expectedStartDate = CalendarUtils.getNewRepaymentMeetingDate(loanCalendar.getRecurrence(),
-                                startDate.minusMonths(getRepaymentEvery()), startDate.minusMonths(getRepaymentEvery()),
+                            loanCalendar.getStartDateLocalDate().minusMonths(getRepaymentEvery()), DateUtils.toJavaLocalDate(startDate))) {
+                        expectedStartDate = DateUtils.toJodaLocalDate(CalendarUtils.getNewRepaymentMeetingDate(loanCalendar.getRecurrence(),
+                                DateUtils.toJavaLocalDate(startDate.minusMonths(getRepaymentEvery())), DateUtils.toJavaLocalDate(startDate.minusMonths(getRepaymentEvery())),
                                 getRepaymentEvery(),
                                 CalendarUtils.getMeetingFrequencyFromPeriodFrequencyType(getLoanTermPeriodFrequencyType()),
-                                this.holidayDetailDTO.getWorkingDays(), isSkipRepaymentOnFirstDayOfMonth, numberOfDays);
+                                this.holidayDetailDTO.getWorkingDays(), isSkipRepaymentOnFirstDayOfMonth, numberOfDays));
                     }
                     if (!expectedStartDate.isEqual(startDate)) {
                         diffDays = Days.daysBetween(startDate, expectedStartDate).getDays();
@@ -856,15 +857,15 @@ public final class LoanApplicationTerms {
                     if (numberOfMonths == 0) {
                         startDateAfterConsideringMonths = expectedStartDate;
                     } else {
-                        startDateAfterConsideringMonths = CalendarUtils.getNewRepaymentMeetingDate(loanCalendar.getRecurrence(),
-                                expectedStartDate, expectedStartDate.plusMonths(numberOfMonths), getRepaymentEvery(),
+                        startDateAfterConsideringMonths = DateUtils.toJodaLocalDate(CalendarUtils.getNewRepaymentMeetingDate(loanCalendar.getRecurrence(),
+                                DateUtils.toJavaLocalDate(expectedStartDate), DateUtils.toJavaLocalDate(expectedStartDate.plusMonths(numberOfMonths)), getRepaymentEvery(),
                                 CalendarUtils.getMeetingFrequencyFromPeriodFrequencyType(getLoanTermPeriodFrequencyType()),
-                                this.holidayDetailDTO.getWorkingDays(), isSkipRepaymentOnFirstDayOfMonth, numberOfDays);
+                                this.holidayDetailDTO.getWorkingDays(), isSkipRepaymentOnFirstDayOfMonth, numberOfDays));
                     }
-                    endDateAfterConsideringMonths = CalendarUtils.getNewRepaymentMeetingDate(loanCalendar.getRecurrence(),
-                            startDateAfterConsideringMonths, startDateAfterConsideringMonths.plusDays(1), getRepaymentEvery(),
+                    endDateAfterConsideringMonths = DateUtils.toJodaLocalDate(CalendarUtils.getNewRepaymentMeetingDate(loanCalendar.getRecurrence(),
+                            DateUtils.toJavaLocalDate(startDateAfterConsideringMonths), DateUtils.toJavaLocalDate(startDateAfterConsideringMonths.plusDays(1)), getRepaymentEvery(),
                             CalendarUtils.getMeetingFrequencyFromPeriodFrequencyType(getLoanTermPeriodFrequencyType()),
-                            this.holidayDetailDTO.getWorkingDays(), isSkipRepaymentOnFirstDayOfMonth, numberOfDays);
+                            this.holidayDetailDTO.getWorkingDays(), isSkipRepaymentOnFirstDayOfMonth, numberOfDays));
                 }
                 int daysLeftAfterMonths = Days.daysBetween(startDateAfterConsideringMonths, endDate).getDays() + diffDays;
                 int daysInPeriodAfterMonths = Days.daysBetween(startDateAfterConsideringMonths, endDateAfterConsideringMonths).getDays();

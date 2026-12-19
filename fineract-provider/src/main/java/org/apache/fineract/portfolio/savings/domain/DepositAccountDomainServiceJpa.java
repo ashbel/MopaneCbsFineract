@@ -350,7 +350,7 @@ public class DepositAccountDomainServiceJpa implements DepositAccountDomainServi
             Calendar parentCalendar = parentCalendarInstance.getCalendar();
             final String recurrence = parentCalendar.getRecurrence();
             final String title = "recurring_savings_" + reinvestedDeposit.getId();
-            final Calendar calendar = Calendar.createRepeatingCalendar(title, calendarStartDate, CalendarType.COLLECTION.getValue(),
+            final Calendar calendar = Calendar.createRepeatingCalendar(title, DateUtils.toJavaLocalDate(calendarStartDate), CalendarType.COLLECTION.getValue(),
                     recurrence);
             calendarInstance = CalendarInstance.from(calendar, reinvestedDeposit.getId(), CalendarEntityType.SAVINGS.getValue());
         }

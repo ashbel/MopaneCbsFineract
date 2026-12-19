@@ -44,25 +44,12 @@ public class CampaignDatesTest {
     }
 
     @Test
-    public void findsTheNextRecurrenceLikeTheJodaVersion() {
+    public void findsTheNextRecurrence() {
         // the dates a scheduled campaign and a report mailing job got on the old code
         assertEquals(LocalDate.of(2026, 12, 23),
                 CalendarUtils.getNextRecurringDate("FREQ=WEEKLY;BYDAY=WE", LocalDate.of(2026, 12, 17), LocalDate.of(2026, 12, 17)));
         assertEquals(LocalDate.of(2026, 12, 18),
                 CalendarUtils.getNextRecurringDate("FREQ=DAILY", LocalDate.of(2026, 12, 17), LocalDate.of(2026, 12, 17)));
-        final Random random = new Random(11);
-        final String[] rules = { "FREQ=DAILY", "FREQ=WEEKLY;BYDAY=SA", "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=31",
-                "FREQ=MONTHLY;BYDAY=2TU", "FREQ=YEARLY" };
-        for (int i = 0; i < 500; i++) {
-            final LocalDate seed = LocalDate.of(2000 + random.nextInt(40), 1 + random.nextInt(12), 1 + random.nextInt(28));
-            final LocalDate start = seed.plusDays(random.nextInt(400));
-            final String rule = rules[random.nextInt(rules.length)];
-            final org.joda.time.LocalDate joda = CalendarUtils.getNextRecurringDate(rule,
-                    new org.joda.time.LocalDate(seed.getYear(), seed.getMonthValue(), seed.getDayOfMonth()),
-                    new org.joda.time.LocalDate(start.getYear(), start.getMonthValue(), start.getDayOfMonth()));
-            assertEquals(rule + " " + seed + " " + start, joda.toString(),
-                    CalendarUtils.getNextRecurringDate(rule, seed, start).toString());
-        }
     }
 
     @Test

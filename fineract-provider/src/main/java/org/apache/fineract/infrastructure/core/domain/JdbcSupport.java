@@ -21,12 +21,12 @@ package org.apache.fineract.infrastructure.core.domain;
 import java.math.BigDecimal;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Time;
 import java.sql.Timestamp;
 import java.util.Date;
 
 import org.joda.time.DateTime;
 import org.joda.time.LocalDate;
-import org.joda.time.LocalTime;
 import org.springframework.jdbc.support.JdbcUtils;
 
 /**
@@ -66,14 +66,15 @@ public class JdbcSupport {
         return value == null ? null : value.toInstant();
     }
 
-    public static LocalTime getLocalTime(final ResultSet rs, final String columnName) throws SQLException {
-        LocalTime localTime = null;
-        final Date timeValue = rs.getTime(columnName);
-        if (timeValue != null) {
-            localTime = new LocalTime(timeValue);
-        }
-        return localTime;
-    } 
+    /**
+     * A time column as a {@link java.time.LocalTime}, read in the server's zone as Joda's {@code new LocalTime(time)}
+     * read it.
+     */
+    public static java.time.LocalTime getJavaLocalTime(final ResultSet rs, final String columnName) throws SQLException {
+        final Time timeValue = rs.getTime(columnName);
+        return timeValue == null ? null : timeValue.toLocalTime();
+    }
+
     public static Long getLong(final ResultSet rs, final String columnName) throws SQLException {
         return (Long) JdbcUtils.getResultSetValue(rs, rs.findColumn(columnName), Long.class);
     }

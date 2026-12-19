@@ -18,6 +18,8 @@
  */
 package org.apache.fineract.portfolio.calendar.service;
 
+import java.time.LocalTime;
+import java.time.LocalDate;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
@@ -34,8 +36,6 @@ import org.apache.fineract.portfolio.calendar.domain.CalendarEntityType;
 import org.apache.fineract.portfolio.calendar.domain.CalendarType;
 import org.apache.fineract.portfolio.calendar.exception.CalendarNotFoundException;
 import org.apache.fineract.portfolio.meeting.data.MeetingData;
-import org.joda.time.LocalDate;
-import org.joda.time.LocalTime;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -79,8 +79,8 @@ public class CalendarReadPlatformServiceImpl implements CalendarReadPlatformServ
             final String title = rs.getString("title");
             final String description = rs.getString("description");
             final String location = rs.getString("location");
-            final LocalDate startDate = JdbcSupport.getLocalDate(rs, "startDate");
-            final LocalDate endDate = JdbcSupport.getLocalDate(rs, "endDate");
+            final LocalDate startDate = JdbcSupport.getJavaLocalDate(rs, "startDate");
+            final LocalDate endDate = JdbcSupport.getJavaLocalDate(rs, "endDate");
             final Integer duration = rs.getInt("duration");
             final Integer typeId = rs.getInt("typeId");
             final EnumOptionData type = CalendarEnumerations.calendarType(typeId);
@@ -102,13 +102,13 @@ public class CalendarReadPlatformServiceImpl implements CalendarReadPlatformServ
                 humanReadable = CalendarUtils.getRRuleReadable(startDate, recurrence);
             }
             Integer monthOnDay = CalendarUtils.getMonthOnDay(recurrence);
-            final LocalDate createdDate = JdbcSupport.getLocalDate(rs, "createdDate");
-            final LocalDate lastUpdatedDate = JdbcSupport.getLocalDate(rs, "updatedDate");
+            final LocalDate createdDate = JdbcSupport.getJavaLocalDate(rs, "createdDate");
+            final LocalDate lastUpdatedDate = JdbcSupport.getJavaLocalDate(rs, "updatedDate");
             final Long createdByUserId = rs.getLong("creatingUserId");
             final String createdByUserName = rs.getString("creatingUserName");
             final Long lastUpdatedByUserId = rs.getLong("updatingUserId");
             final String lastUpdatedByUserName = rs.getString("updatingUserName");
-            final LocalTime meetingTime = JdbcSupport.getLocalTime(rs,"meetingTime");
+            final LocalTime meetingTime = JdbcSupport.getJavaLocalTime(rs, "meetingTime");
 
             return CalendarData.instance(id, calendarInstanceId, entityId, entityType, title, description, location, startDate, endDate,
                     duration, type, repeating, recurrence, frequency, interval, repeatsOnDay, repeatsOnNthDayOfMonth, remindBy, firstReminder, secondReminder,
@@ -223,7 +223,7 @@ public class CalendarReadPlatformServiceImpl implements CalendarReadPlatformServ
     @Override
     public Collection<LocalDate> generateNextTenRecurringDates(CalendarData calendarData) {
         final LocalDate tillDate = null;
-        return generateRecurringDate(calendarData, DateUtils.getLocalDateOfTenant(), tillDate, 10);
+        return generateRecurringDate(calendarData, DateUtils.getJavaLocalDateOfTenant(), tillDate, 10);
     }
 
     private Collection<LocalDate> generateRecurringDate(final CalendarData calendarData, final LocalDate fromDate,
@@ -281,7 +281,7 @@ public class CalendarReadPlatformServiceImpl implements CalendarReadPlatformServ
         if (fromDate != null) {
             periodStartDate = fromDate;
         } else {
-            final LocalDate currentDate = DateUtils.getLocalDateOfTenant();
+            final LocalDate currentDate = DateUtils.getJavaLocalDateOfTenant();
             if (seedDate.isBefore(currentDate.minusYears(1))) {
                 periodStartDate = currentDate.minusYears(1);
             } else {
@@ -293,7 +293,7 @@ public class CalendarReadPlatformServiceImpl implements CalendarReadPlatformServ
 
     private LocalDate getPeriodEndDate(LocalDate endDate, LocalDate tillDate) {
         LocalDate periodEndDate = endDate;
-        final LocalDate currentDate = DateUtils.getLocalDateOfTenant();
+        final LocalDate currentDate = DateUtils.getJavaLocalDateOfTenant();
 
         if (tillDate != null) {
             if (endDate != null) {
@@ -322,7 +322,7 @@ public class CalendarReadPlatformServiceImpl implements CalendarReadPlatformServ
     @Override
     public LocalDate generateNextEligibleMeetingDateForCollection(final CalendarData calendarData, final MeetingData lastMeetingData) {
 
-        final LocalDate lastMeetingDate = (lastMeetingData == null) ? null : DateUtils.toJodaLocalDate(lastMeetingData.getMeetingDate());
+        final LocalDate lastMeetingDate = (lastMeetingData == null) ? null : lastMeetingData.getMeetingDate();
         // get applicable calendar based on meeting date
         CalendarData applicableCalendarData = calendarData;
         LocalDate nextEligibleMeetingDate = null;
@@ -348,7 +348,7 @@ public class CalendarReadPlatformServiceImpl implements CalendarReadPlatformServ
 		}
 
 		if (lastMeetingDate != null && !calendarData.isBetweenStartAndEndDate(lastMeetingDate)
-				&& !calendarData.isBetweenStartAndEndDate(DateUtils.getLocalDateOfTenant())) {
+				&& !calendarData.isBetweenStartAndEndDate(DateUtils.getJavaLocalDateOfTenant())) {
 			applicableCalendarData = this.retrieveApplicableCalendarFromHistory(calendarData.getId(), lastMeetingDate);
 			nextEligibleMeetingDate = CalendarUtils.getRecentEligibleMeetingDate(applicableCalendarData.getRecurrence(),
 					lastMeetingDate, isSkipRepaymentOnFirstMonthEnabled, numberOfDays);
@@ -440,7 +440,7 @@ public class CalendarReadPlatformServiceImpl implements CalendarReadPlatformServ
 
             final String sql = rm.schema() + " where c.calendar_id = ? and date(?) between c.start_date and c.end_date limit 1";
 
-            return this.jdbcTemplate.queryForObject(sql, rm, new Object[] { calendarId, compareDate.toDate() });
+            return this.jdbcTemplate.queryForObject(sql, rm, new Object[] { calendarId, DateUtils.toDateAtStartOfDay(compareDate) });
         } catch (final EmptyResultDataAccessException e) {
             return null;
         }
@@ -478,8 +478,8 @@ public class CalendarReadPlatformServiceImpl implements CalendarReadPlatformServ
             final String title = rs.getString("title");
             final String description = rs.getString("description");
             final String location = rs.getString("location");
-            final LocalDate startDate = JdbcSupport.getLocalDate(rs, "startDate");
-            final LocalDate endDate = JdbcSupport.getLocalDate(rs, "endDate");
+            final LocalDate startDate = JdbcSupport.getJavaLocalDate(rs, "startDate");
+            final LocalDate endDate = JdbcSupport.getJavaLocalDate(rs, "endDate");
             final Integer duration = rs.getInt("duration");
             final Integer typeId = rs.getInt("typeId");
             final EnumOptionData type = CalendarEnumerations.calendarType(typeId);

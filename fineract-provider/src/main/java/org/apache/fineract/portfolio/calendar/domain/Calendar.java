@@ -20,6 +20,8 @@ package org.apache.fineract.portfolio.calendar.domain;
 
 import static org.apache.fineract.portfolio.calendar.CalendarConstants.CALENDAR_RESOURCE_NAME;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashSet;
@@ -49,9 +51,6 @@ import org.apache.fineract.portfolio.calendar.exception.CalendarParameterUpdateN
 import org.apache.fineract.portfolio.calendar.service.CalendarUtils;
 import org.apache.fineract.portfolio.common.domain.NthDayType;
 import org.apache.fineract.useradministration.domain.AppUser;
-import org.joda.time.LocalDate;
-import org.joda.time.LocalDateTime;
-import org.joda.time.LocalTime;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -130,13 +129,13 @@ public class Calendar extends AbstractAuditableCustom<AppUser, Long> {
         this.location = StringUtils.defaultIfEmpty(location, null);
 
         if (null != startDate) {
-            this.startDate = startDate.toDateTimeAtStartOfDay().toDate();
+            this.startDate = DateUtils.toDateAtStartOfDay(startDate);
         } else {
             this.startDate = null;
         }
 
         if (null != endDate) {
-            this.endDate = endDate.toDateTimeAtStartOfDay().toDate();
+            this.endDate = DateUtils.toDateAtStartOfDay(endDate);
         } else {
             this.endDate = null;
         }
@@ -182,8 +181,8 @@ public class Calendar extends AbstractAuditableCustom<AppUser, Long> {
         final String title = command.stringValueOfParameterNamed(CALENDAR_SUPPORTED_PARAMETERS.TITLE.getValue());
         final String description = command.stringValueOfParameterNamed(CALENDAR_SUPPORTED_PARAMETERS.DESCRIPTION.getValue());
         final String location = command.stringValueOfParameterNamed(CALENDAR_SUPPORTED_PARAMETERS.LOCATION.getValue());
-        final LocalDate startDate = command.localDateValueOfParameterNamed(CALENDAR_SUPPORTED_PARAMETERS.START_DATE.getValue());
-        final LocalDate endDate = command.localDateValueOfParameterNamed(CALENDAR_SUPPORTED_PARAMETERS.END_DATE.getValue());
+        final LocalDate startDate = command.javaLocalDateValueOfParameterNamed(CALENDAR_SUPPORTED_PARAMETERS.START_DATE.getValue());
+        final LocalDate endDate = command.javaLocalDateValueOfParameterNamed(CALENDAR_SUPPORTED_PARAMETERS.END_DATE.getValue());
         final Integer duration = command.integerValueSansLocaleOfParameterNamed(CALENDAR_SUPPORTED_PARAMETERS.DURATION.getValue());
         final Integer typeId = command.integerValueSansLocaleOfParameterNamed(CALENDAR_SUPPORTED_PARAMETERS.TYPE_ID.getValue());
         final boolean repeating = command.booleanPrimitiveValueOfParameterNamed(CALENDAR_SUPPORTED_PARAMETERS.REPEATING.getValue());
@@ -192,9 +191,9 @@ public class Calendar extends AbstractAuditableCustom<AppUser, Long> {
                 .getValue());
         final Integer secondReminder = command.integerValueSansLocaleOfParameterNamed(CALENDAR_SUPPORTED_PARAMETERS.SECOND_REMINDER
                 .getValue());
-       final LocalDateTime time= command.localTimeValueOfParameterNamed(CALENDAR_SUPPORTED_PARAMETERS.MEETING_TIME.getValue());
+       final LocalDateTime time = DateUtils.toJavaLocalDateTime(command.localTimeValueOfParameterNamed(CALENDAR_SUPPORTED_PARAMETERS.MEETING_TIME.getValue()));
        if(time!=null){
-        meetingtime=time.toDate();
+        meetingtime=DateUtils.toDate(time);
        }
         final String recurrence = Calendar.constructRecurrence(command, null);
 
@@ -206,7 +205,7 @@ public class Calendar extends AbstractAuditableCustom<AppUser, Long> {
 
         final Map<String, Object> actualChanges = new LinkedHashMap<>(9);
 
-        final LocalDate currentDate = DateUtils.getLocalDateOfTenant();
+        final LocalDate currentDate = DateUtils.getJavaLocalDateOfTenant();
 
         if (newMeetingStartDate.isBefore(currentDate)) {
             final String defaultUserMessage = "New meeting effective from date cannot be in past";
@@ -221,7 +220,7 @@ public class Calendar extends AbstractAuditableCustom<AppUser, Long> {
         } else {
 
             actualChanges.put(CALENDAR_SUPPORTED_PARAMETERS.START_DATE.getValue(), newMeetingStartDate.toString());
-            this.startDate = newMeetingStartDate.toDate();
+            this.startDate = DateUtils.toDateAtStartOfDay(newMeetingStartDate);
 
             /*
              * If meeting start date is changed then there is possibilities of
@@ -239,7 +238,7 @@ public class Calendar extends AbstractAuditableCustom<AppUser, Long> {
              */
 
             if (calendarFrequencyType.isWeekly()) {
-                repeatsOnDay = newMeetingStartDate.getDayOfWeek();
+                repeatsOnDay = newMeetingStartDate.getDayOfWeek().getValue();
             } else if (calendarFrequencyType.isMonthly()) {
                 repeatsOnDay = newMeetingStartDate.getDayOfMonth();
             }
@@ -279,11 +278,11 @@ public class Calendar extends AbstractAuditableCustom<AppUser, Long> {
         final String dateFormatAsInput = command.dateFormat();
         final String localeAsInput = command.locale();
         final String startDateParamName = CALENDAR_SUPPORTED_PARAMETERS.START_DATE.getValue();
-        if (command.isChangeInLocalDateParameterNamed(startDateParamName, getStartDateLocalDate())) {
+        if (command.isChangeInJavaLocalDateParameterNamed(startDateParamName, getStartDateLocalDate())) {
 
             final String valueAsInput = command.stringValueOfParameterNamed(startDateParamName);
-            final LocalDate newValue = command.localDateValueOfParameterNamed(startDateParamName);
-            final LocalDate currentDate = DateUtils.getLocalDateOfTenant();
+            final LocalDate newValue = command.javaLocalDateValueOfParameterNamed(startDateParamName);
+            final LocalDate currentDate = DateUtils.getJavaLocalDateOfTenant();
 
             if (newValue.isBefore(currentDate)) {
                 final String defaultUserMessage = "New meeting effective from date cannot be in past";
@@ -298,19 +297,19 @@ public class Calendar extends AbstractAuditableCustom<AppUser, Long> {
                 actualChanges.put(startDateParamName, valueAsInput);
                 actualChanges.put("dateFormat", dateFormatAsInput);
                 actualChanges.put("locale", localeAsInput);
-                this.startDate = newValue.toDate();
+                this.startDate = DateUtils.toDateAtStartOfDay(newValue);
             }
         }
 
         final String endDateParamName = CALENDAR_SUPPORTED_PARAMETERS.END_DATE.getValue();
-        if (command.isChangeInLocalDateParameterNamed(endDateParamName, getEndDateLocalDate())) {
+        if (command.isChangeInJavaLocalDateParameterNamed(endDateParamName, getEndDateLocalDate())) {
             final String valueAsInput = command.stringValueOfParameterNamed(endDateParamName);
             actualChanges.put(endDateParamName, valueAsInput);
             actualChanges.put("dateFormat", dateFormatAsInput);
             actualChanges.put("locale", localeAsInput);
 
-            final LocalDate newValue = command.localDateValueOfParameterNamed(endDateParamName);
-            this.endDate = newValue.toDate();
+            final LocalDate newValue = command.javaLocalDateValueOfParameterNamed(endDateParamName);
+            this.endDate = DateUtils.toDateAtStartOfDay(newValue);
         }
 
         final String durationParamName = CALENDAR_SUPPORTED_PARAMETERS.DURATION.getValue();
@@ -411,9 +410,9 @@ public class Calendar extends AbstractAuditableCustom<AppUser, Long> {
         if (command.isChangeInTimeParameterNamed(CALENDAR_SUPPORTED_PARAMETERS.MEETING_TIME.getValue(), this.meetingtime,timeFormat)) {
             final String newValue = command.stringValueOfParameterNamed(CALENDAR_SUPPORTED_PARAMETERS.MEETING_TIME.getValue());
             actualChanges.put(CALENDAR_SUPPORTED_PARAMETERS.MEETING_TIME.getValue(), newValue);
-            LocalDateTime timeInLocalDateTimeFormat=command.localTimeValueOfParameterNamed(time);
+            LocalDateTime timeInLocalDateTimeFormat=DateUtils.toJavaLocalDateTime(command.localTimeValueOfParameterNamed(time));
             if(timeInLocalDateTimeFormat!=null){
-            this.meetingtime= timeInLocalDateTimeFormat.toDate();
+            this.meetingtime= DateUtils.toDate(timeInLocalDateTimeFormat);
             }
            
         }
@@ -429,7 +428,7 @@ public class Calendar extends AbstractAuditableCustom<AppUser, Long> {
         if (calendarStartDate != null & this.startDate != null) {
             if (!calendarStartDate.equals(this.getStartDateLocalDate())) {
                 actualChanges.put("startDate", calendarStartDate);
-                this.startDate = calendarStartDate.toDate();
+                this.startDate = DateUtils.toDateAtStartOfDay(calendarStartDate);
             }
         }
 
@@ -496,7 +495,7 @@ public class Calendar extends AbstractAuditableCustom<AppUser, Long> {
     public LocalDate getStartDateLocalDate() {
         LocalDate startDateLocalDate = null;
         if (this.startDate != null) {
-            startDateLocalDate = LocalDate.fromDateFields(this.startDate);
+            startDateLocalDate = DateUtils.toJavaLocalDate(this.startDate);
         }
         return startDateLocalDate;
     }
@@ -504,7 +503,7 @@ public class Calendar extends AbstractAuditableCustom<AppUser, Long> {
     public LocalDate getEndDateLocalDate() {
         LocalDate endDateLocalDate = null;
         if (this.endDate != null) {
-            endDateLocalDate = LocalDate.fromDateFields(this.endDate);
+            endDateLocalDate = DateUtils.toJavaLocalDate(this.endDate);
         }
         return endDateLocalDate;
     }
@@ -647,11 +646,11 @@ public class Calendar extends AbstractAuditableCustom<AppUser, Long> {
 
         final CalendarFrequencyType frequencyType = CalendarUtils.getFrequency(this.recurrence);
         final Integer interval = new Integer(CalendarUtils.getInterval(this.recurrence));
-        final String newRecurrence = Calendar.constructRecurrence(frequencyType, interval, startDate.getDayOfWeek(), null);
+        final String newRecurrence = Calendar.constructRecurrence(frequencyType, interval, startDate.getDayOfWeek().getValue(), null);
 
         this.recurrence = newRecurrence;
-        this.startDate = startDate.toDate();
-        this.endDate = endDate.toDate();
+        this.startDate = DateUtils.toDateAtStartOfDay(startDate);
+        this.endDate = DateUtils.toDateAtStartOfDay(endDate);
     }
 
     public Set<CalendarHistory> getCalendarHistory() {

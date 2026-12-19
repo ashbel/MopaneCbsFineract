@@ -18,6 +18,7 @@
  */
 package org.apache.fineract.portfolio.calendar.domain;
 
+import java.time.LocalDate;
 import java.util.Date;
 
 import jakarta.persistence.Column;
@@ -28,8 +29,8 @@ import jakarta.persistence.Table;
 import jakarta.persistence.Temporal;
 import jakarta.persistence.TemporalType;
 
-import org.joda.time.LocalDate;
 import org.apache.fineract.infrastructure.core.domain.AbstractPersistableCustom;
+import org.apache.fineract.infrastructure.core.service.DateUtils;
 
 @Entity
 @Table(name = "m_calendar_history")
@@ -105,7 +106,7 @@ public class CalendarHistory extends AbstractPersistableCustom<Long> {
     public LocalDate getStartDateLocalDate() {
         LocalDate startDateLocalDate = null;
         if (this.startDate != null) {
-            startDateLocalDate = LocalDate.fromDateFields(this.startDate);
+            startDateLocalDate = DateUtils.toJavaLocalDate(this.startDate);
         }
         return startDateLocalDate;
     }
@@ -113,7 +114,7 @@ public class CalendarHistory extends AbstractPersistableCustom<Long> {
     public LocalDate getEndDateLocalDate() {
         LocalDate endDateLocalDate = null;
         if (this.endDate != null) {
-            endDateLocalDate = LocalDate.fromDateFields(this.endDate);
+            endDateLocalDate = DateUtils.toJavaLocalDate(this.endDate);
         }
         return endDateLocalDate;
     }
